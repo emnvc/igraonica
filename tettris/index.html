@@ -156,7 +156,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
     <div class="cols">
       <div>
         <h1 id="mname"></h1>
-        <p class="lead">Spoji dva dijela čiji brojevi daju cilj i oba nestaju. Pun red isto nestaje.</p>
+        <p class="lead">Spusti dio na drugi dio tako da se preklope (leže jedan na drugom), a brojevi daju cilj: oba nestaju. Pun red isto nestaje. Svakih 10 parova sve pada brže.</p>
         <div class="lbl" id="nml">Tvoje ime</div>
         <input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime" aria-labelledby="nml">
         <p class="err" id="err"></p>
@@ -362,14 +362,14 @@ function setTarget(){
 function hud(){
  $('#tgl').textContent='CILJ: '+(G.tg.op==='+'?'ZBIR':'RAZLIKA');
  $('#tgt').textContent=G.tg.T;
- $('#rule').innerHTML=G.tg.op==='+'?`Spoji dva dijela čiji zbir je <b>${G.tg.T}</b>. Oba nestaju! Pun red isto nestaje.`:`Spoji dva dijela čija razlika je <b>${G.tg.T}</b> (veći − manji). Oba nestaju! Pun red isto nestaje.`;
+ $('#rule').innerHTML=G.tg.op==='+'?`Spusti dio na dio čiji zbir je <b>${G.tg.T}</b>. Oba nestaju! Pun red isto nestaje.`:`Spusti dio na dio čija razlika je <b>${G.tg.T}</b> (veći − manji). Oba nestaju! Pun red isto nestaje.`;
  $('#score').textContent=G.score;
  $('#lvl').textContent=lvlName()+' · '+LV[G.lvl-1].d.toUpperCase();
  $('#lives').innerHTML='♥'.repeat(G.lives)+'<span class="x">'+'♥'.repeat(3-G.lives)+'</span>';
  $('#lives').setAttribute('aria-label','Životi: '+G.lives);
 }
 function start(){
- G={mode:'play',grid:newGrid(),pc:{},lvl:S.level,l0:S.level,phase:0,score:0,lives:3,pairs:0,lvPairs:0,phPairs:0,rows:0,
+ G={mode:'play',grid:newGrid(),pc:{},lvl:S.level,l0:S.level,phase:0,score:0,lives:3,pairs:0,spLv:0,lvPairs:0,phPairs:0,rows:0,
   cur:null,next:null,t:0,acc:0,parts:[],floats:[],flash:[],chain:0,soft:false,paused:false,landed:0,wait:0,shake:0};
  if(location.hash==='#dbg')window.G=G;
  setTarget();
@@ -384,7 +384,7 @@ function spawn(){
  if(!fits(p.cells,p.x,p.y)){loseLife();return}
  drawNext();
 }
-function interval(){return BASE[G.lvl-1]*SP[S.speed][1]*Math.max(.7,1-G.lvPairs*.012)}
+function interval(){return Math.max(170,BASE[G.lvl-1]*SP[S.speed][1]*Math.pow(.86,Math.floor(G.pairs/10))*Math.max(.85,1-G.lvPairs*.012))}
 function move(dx){if(!G.cur||G.mode!=='play')return;if(fits(G.cur.cells,G.cur.x+dx,G.cur.y)){G.cur.x+=dx;snd('move')}}
 function rotate(){if(!G.cur||G.mode!=='play')return;const c=rot(G.cur.cells);const[w0,h0]=dims(G.cur.cells),[w1,h1]=dims(c);
  const bx=G.cur.x+Math.floor((w0-w1)/2),by=G.cur.y+Math.floor((h0-h1)/2);
@@ -405,8 +405,10 @@ function findPairs(prefer){
  const ids=Object.keys(m).map(Number);
  if(prefer&&m[prefer]){ids.splice(ids.indexOf(prefer),1);ids.unshift(prefer)}
  for(const id of ids){if(used.has(id))continue;
-  const cnt={};for(const[x,y]of m[id])for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||X>=CW||Y<0||Y>=RH)continue;const o=G.grid[Y][X];if(o&&o!==id&&!used.has(o)&&ok(G.pc[id].n,G.pc[o].n))cnt[o]=(cnt[o]||0)+1}
-  const best=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const cnt={};for(const[x,y]of m[id])for(const[dx,dy]of[[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||X>=CW||Y<0||Y>=RH)continue;const o=G.grid[Y][X];if(o&&o!==id&&!used.has(o)&&ok(G.pc[id].n,G.pc[o].n))cnt[o]=(cnt[o]||0)+1}
+  // dijelovi se moraju preklopiti: jedan leži na drugom preko bar 2 kockice (1 ako je neki dio širok samo 1 stupac)
+  const cw=k=>new Set(m[k].map(p=>p[0])).size;
+  const best=Object.keys(cnt).map(Number).filter(o=>cnt[o]>=Math.min(2,cw(id),cw(o))).sort((a,b)=>cnt[b]-cnt[a])[0];
   if(best){used.add(id);used.add(best);out.push([id,best])}
  }
  return{out,m};
@@ -451,6 +453,7 @@ function gravityStep(){
  return moved;
 }
 function progress(){
+ const sp=Math.floor(G.pairs/10);if(sp>(G.spLv||0)){G.spLv=sp;if(!(S.auto&&G.lvPairs>=10&&G.lvl<5)){snd('up');banner('Brže! Brzina '+(sp+1))}}
  if(S.auto&&G.lvPairs>=10&&G.lvl<5){G.lvl++;G.lvPairs=0;G.phPairs=0;setTarget();snd('up');banner('Nivo '+G.lvl+'! '+LV[G.lvl-1].d);say('Nivo '+G.lvl);return}
  if(S.mode===2&&G.phPairs>=6){G.phase++;G.phPairs=0;setTarget();banner('Sada '+(G.tg.op==='+'?'zbir ':'razlika ')+G.tg.T);say('Novi cilj: '+(G.tg.op==='+'?'zbir ':'razlika ')+G.tg.T)}
  hud();
@@ -459,7 +462,7 @@ function loseLife(){
  G.lives--;hud();snd('life');G.shake=1;
  if(G.lives<=0){gameOver();return}
  banner('Polje je puno! Još '+G.lives+(G.lives===1?' život':' života'));
- for(let y=0;y<RH;y++)for(let x=0;x<CW;x++)if(G.grid[y][x]){burst(x+.5,y+.5,G.pc[G.grid[y][x]].col,RM?0:1)}
+ for(let y=0;y<RH;y++)for(let x=0;x<CW;x++)if(G.grid[y][x]){const q=G.pc[G.grid[y][x]];burst(x+.5,y+.5,q?q.col:'#ffffff',RM?0:1)}
  G.grid=newGrid();G.pc={};G.cur=null;G.mode='clear';G.wait=900;
 }
 function gameOver(){

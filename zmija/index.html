@@ -343,7 +343,9 @@ function newRound(first){
   const g=lvl().gen();G.v=g.v;G.start=g.v;G.T=g.T;G.path=[];G.hint=null;G.roundT=0;G.idle=0;G.lostInRound=false;
   for(const t of G.tiles)t.gone=t.gone||performance.now();
   G.tiles=G.tiles.filter(t=>performance.now()-t.gone<400);
-  if(first||G.snake.length>3){const h=G.snake[0];G.snake.length=Math.min(G.snake.length,3)}
+  // na najvišem cilju (1000) zmija više ne kraći: raste dalje, samo ako zauzme previše polja skrati se na 35% ploče
+  const top=!first&&G.level>=LV.length,cap=top?Math.max(3,Math.floor(L.cols*L.rows*.35)):3;
+  if(G.snake.length>cap)G.snake.length=cap;
   addTile.force=1;for(const p of g.parts)addTile(p);addTile.force=0;
   const r=G.T-G.v;let over=lvl().col?9:0;
   while(G.tiles.filter(t=>!t.gone).length<NT){let d=lvl().dec();if(over<2&&R()<.6){d=clamp(r+rnd(1,Math.max(2,Math.round(r*.4))),r+1,lvl().hi*1.4|0);if(lvl().step)d=Math.ceil(d/10)*10;over++}if(d<1)continue;addTile(d)}

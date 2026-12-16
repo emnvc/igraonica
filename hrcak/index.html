@@ -126,7 +126,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
     <label class="nm" for="nm">Tvoje ime <input id="nm" maxlength="16" autocomplete="off" placeholder="upiši ime"></label>
     <p id="err" role="alert" style="margin:0 0 4px;color:#C0392B;font-weight:700;min-height:1em"></p>
     <p class="how" style="margin:0 0 4px">Riješi račun na vrhu ekrana. Ako je tačan odgovor u mjehuriću gore, skoči. Ako je dolje, samo trči kroz njega.</p>
-    <label class="tog"><input type="checkbox" id="auto" checked><span>Nivo raste sam<small>Poslije 5 otvorenih prstenova ide sljedeći nivo.</small></span></label>
+    <label class="tog"><input type="checkbox" id="auto" checked><span>Nivo raste sam<small>Svaka 4 otvorena prstena hrčak trči brže. Kad stigne do najveće brzine, ide sljedeći nivo računa.</small></span></label>
     <div class="row"><button class="big" id="go">Trči ▶</button></div>
    </div>
    <div>
@@ -328,8 +328,8 @@ function sfx(k){
 }
 
 /* ================= math ================= */
-const LV={A:[['+ i − do 10','1. razred'],['+ i − do 20, s prelazom','1.–2. r.'],['Tablica množenja','2.–3. r.'],['Dijeljenje','3. r.'],['+ i − do 100','3.–4. r.'],['Jednačine s nepoznatim','4.–5. r.']],
- C:[['Skupi tačno do 10','1. r.'],['Skupi tačno do 20','1.–2. r.'],['Desetice do 100','2. r.'],['Skupi tačno do 100','2.–3. r.'],['Oduzimaj do nule','2.–3. r.'],['Množi do cilja','3.–4. r.']]};
+const LV={A:[['+ i − do 10','7 + 2'],['+ i − do 20, s prelazom','8 + 6'],['Tablica množenja','6 · 7'],['Dijeljenje','42 : 6'],['+ i − do 100','45 + 38'],['Jednačine s nepoznatim','? + 7 = 15']],
+ C:[['Skupi tačno do 10','10'],['Skupi tačno do 20','20'],['Desetice do 100','100'],['Skupi tačno do 100','100'],['Oduzimaj do nule','0'],['Množi do cilja','×']]};
 function qA(lv){
  let t,a,b,ans;const s=R()<.5;
  if(lv===0){if(s){a=rnd(1,8);b=rnd(1,10-a);t=`${a} + ${b}`;ans=a+b}else{a=rnd(3,10);b=rnd(1,a-1);t=`${a} − ${b}`;ans=a-b}}
@@ -371,13 +371,16 @@ const opTxt=(op,v)=>(op==='+'?'+':op==='−'?'-':'×')+v;
 let G=null,ready=false,lastT=0;
 const inp={jump:false,jumpBuf:0,down:false};
 const SPEED={A:[95,105,110,115,120,125],C:[88,94,98,102,104,108]};
+// brzina raste u koracima (svaka 4 otvorena prstena); tek kad se dostigne najveća brzina na kojoj se još realno igra, ide sljedeći nivo računa
+const VMIN=95,VMAX=160,VSTEP=13,PER_STEP=4;
+const vStart=lv=>VMIN+lv*2;
 const GRAV=950,JV=315;
 function newGame(){
  const name=($('#nm').value.trim()||'Igrač').slice(0,16);store.set('hr.name',name);
  G={name,mode:sel.mode,lv:sel.lv,auto:$('#auto').checked,score:0,rings:0,lives:3,time:0,
   px:40,py:GY,vy:0,ground:true,coyote:0,slide:0,ball:false,inv:0,spd:0,slow:1,ang:0,trail:[],
   st:'run',stT:0,objs:[],parts:[],pops:[],gates:[],nextGate:520,genX:0,cur:null,lvGates:0,opened:0,first:0,total:0,ringsAll:0,bounceGate:null,paused:false};
- G.spd=SPEED[G.mode][G.lv];
+ G.spd=vStart(G.lv);G.spdSt=0;
  store.set('hr.mode',G.mode);store.set('hr.lv',G.lv);store.set('hr.auto',G.auto);
  genUntil(W+400);
  renderLives();$('#hud').classList.add('on');show(null);setBanner();
@@ -548,9 +551,10 @@ function reachGate(g){
 }
 function onGateDone(g,ok){
  g.done=true;
- G.spd=Math.min(SPEED[G.mode][G.lv]+20,G.spd+1.5);
  if(ok)G.lvGates++;
- if(G.auto&&G.lvGates>=5&&G.lv<5){G.lv++;G.lvGates=0;G.spd=SPEED[G.mode][G.lv];sfx('level');setTimeout(()=>toast('Nivo '+(G.lv+1)+'!',1.6),500);
+ const atMax=G.spd>=VMAX-.01;
+ if(G.lvGates>=PER_STEP&&!atMax){G.lvGates=0;G.spdSt++;G.spd=Math.min(VMAX,G.spd+VSTEP);sfx('level');setTimeout(()=>toast(G.spd>=VMAX-.01?'Najveća brzina!':'Brže!',1.4),500)}
+ else if(G.auto&&G.lvGates>=PER_STEP&&atMax&&G.lv<5){G.lv++;G.lvGates=0;G.spdSt=0;G.spd=vStart(G.lv);sfx('level');setTimeout(()=>toast('Nivo '+(G.lv+1)+'!',1.6),500);
   // regenerate upcoming gates at new level
   const keep=G.objs.filter(o=>o.x<=g.x+120||o.t==='lr');G.objs=keep;G.gates=G.gates.filter(q=>q.x<=g.x);G.genX=g.x+120;G.nextGate=g.x+520;}
  setTimeout(()=>{if(G&&G.st!=='over')setBanner()},ok?1100:200);

@@ -127,7 +127,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
  <div id="prog" class="pp"></div>
  <div id="topr"><div id="lives" aria-label="Životi"></div><div id="score">★ 0</div></div>
  <div id="tools"><button class="pp" id="mute" aria-label="Zvuk">🔊</button><button class="pp" id="pz" aria-label="Pauza">⏸</button></div>
- <div id="trayh" class="hide">Tapni dasku koja tačno stane</div>
+ <div id="trayh" class="hide">Tapni pravu dasku!</div>
  <div id="tray" class="hide" role="group" aria-label="Ponuđene daske"></div>
  <button class="pad pp" id="brk" aria-label="Koči">KOČI</button>
  <button class="pad pp" id="gas" aria-label="Gas">GAS</button>
@@ -148,10 +148,10 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
    <button class="big" id="go">Vozi ▶</button>
   </div>
   <div class="how pp">
-   <p><b>Kako se igra:</b> vozi do mosta, pa tapni dasku koja tačno popunjava rupu. Daske su nacrtane u pravoj veličini, pa i oko pomaže.</p>
+   <p><b>Kako se igra:</b> vozi do mosta, pa tapni dasku koja tačno popunjava rupu. Kod razlomaka prebroji jednake dijelove mosta i izaberi pravi razlomak. Pogrešna daska košta život, zato prvo razmisli.</p>
    <p><b>Laptop:</b> strelica desno ili D je gas, strelica lijevo ili A je kočnica (kad stojiš, vozi unazad). Tipke 1, 2, 3 biraju dasku. P je pauza.</p>
    <p><b>Tablet:</b> dugmad GAS i KOČI u donjim uglovima, dasku tapni prstom.</p>
-   <p>Pazi: naglo dodaš gas i biciklo se propne na zadnji točak, naglo zakočiš i preletiš naprijed. Pad ili rijeka koštaju život. Imaš 3 života.</p>
+   <p>Pazi: naglo dodaš gas i biciklo se propne na zadnji točak, naglo zakočiš i preletiš naprijed. Pad, rijeka ili pogrešna daska koštaju život. Imaš 3 života.</p>
   </div>
   <div class="row">
    <button class="sec pp" id="tb">Top 10 lista</button>
@@ -215,8 +215,8 @@ const grain=document.createElement('canvas');grain.width=grain.height=180;
 
 /* ---------- levels ---------- */
 const LV=[
- [['Dijeljenje na 2 (polovina)','10 : 2 · 2. razred'],['Tablice 2, 5 i 10','35 : 5 · 2. razred'],['Tablice 3 i 4','24 : 3 · 2. razred'],['Cijela tablica do 100','56 : 7 · 3. razred'],['Desetice i stotice','240 : 6 · 3. i 4. razred'],['Koliko dasaka? (nepoznati djelilac)','48 : ? = 6 · 4. razred']],
- [['Polovina mosta','fali 1/2 · 2. razred'],['Polovine i četvrtine','fali 1/4 · 3. razred'],['Trećine, petine, osmine','fali 1/5 · 4. razred'],['Fali više dijelova','fali 3/8 · 4. razred'],['Razlomak od broja','most 20 m, fali 1/4 → 5 m · 4. razred'],['Jednaki razlomci','fali 2/4, stane i 1/2 · 5. razred']]];
+ [['Dijeljenje na 2 (polovina)','10 : 2'],['Tablice 2, 5 i 10','35 : 5'],['Tablice 3 i 4','24 : 3'],['Cijela tablica do 100','56 : 7'],['Desetice i stotice','240 : 6'],['Koliko dasaka? (nepoznati djelilac)','48 : ? = 6']],
+ [['Polovina mosta','fali 1/2'],['Polovine i četvrtine','fali 1/4'],['Trećine, petine, osmine','fali 1/5'],['Fali više dijelova','fali 3/8'],['Razlomak od broja','most 20 m, fali 1/4 → 5 m'],['Jednaki razlomci','fali 2/4, stane i 1/2']]];
 let selMode=store.get('mb.mode',0),selLv=store.get('mb.lv',0);
 function renderLv(){for(const m of [0,1]){$('#lv'+m).innerHTML=LV[m].map((l,i)=>`<button class="lv" data-m="${m}" data-l="${i}" aria-pressed="${m===selMode&&i===selLv}"><span class="n">${i+1}</span><span><b>${l[0]}</b><small>${l[1]}</small></span></button>`).join('')}}
 renderLv();
@@ -270,7 +270,7 @@ function makeTask(mode,lv){
   t1x=true;
  }
  const dj=n<5?`${n} jednaka dijela`:`${n} jednakih dijelova`;
- if(!t1x){t1=`Most ima ${dj}.`;t2='Koji komad fali?'}else{t1=`Most ima ${dj}, fali ${a}/${n}.`;t2='Koji komad je isto toliko dug?'}
+ if(!t1x){t1='Prebroji jednake dijelove mosta.';t2='Koji komad fali?'}else{t1=`Most ima ${dj}, fali ${a}/${n}.`;t2='Koji komad je isto toliko dug?'}
  for(const o of opts)o.len=o.v;
  return{mode,lv,kind:'frac',n,a,t1,t2,opts:shuffle(opts),correct:a/n};
 }
@@ -319,7 +319,11 @@ function genChunk(){
  const hillLen=rnd(900,1300),end=x+hillLen;
  x+=genX===0?520:rnd(80,160);pts.push([x,0]);
  while(x<end-260){
-  const w=rnd(200,380),h=Math.min(w*.2,rnd(24,70));
+  // brdašca različitih veličina: mala grba, srednje brdo, veliko strmo brdo (na težim nivoima češće i više)
+  const big=.2+lvNow*.05,r=R();let w,h;
+  if(r<big){w=rnd(320,460);h=Math.min(w*.24,rnd(85,112))}
+  else if(r<big+.35){w=rnd(200,320);h=Math.min(w*.2,rnd(40,72))}
+  else{w=rnd(100,170);h=Math.min(w*.22,rnd(14,32))}
   for(let i=1;i<=Math.ceil(w/20);i++){const t=Math.min(1,i*20/w);pts.push([x+t*w,-h*(1-Math.cos(2*Math.PI*t))/2])}
   x+=w;const flat=rnd(40,160);x+=flat;pts.push([x,0]);
   if(R()<.6)decor.push({k:'tree',x:x-flat/2,s:.8+R()*.5,c:pick(['#2f8b47','#3c9b52','#2a7a3f'])});
@@ -336,7 +340,7 @@ function genChunk(){
  const b={bx,span:SPAN,task,idx,staza:Math.floor(idx/5),num:idx%5,done:false,tries:0,used:[],planks:[],gapA:0,gapB:SPAN,placing:false};
  if(task.kind==='frac'||task.kind==='fracL'){
   const n=task.n,a=task.a;const m0=rnd(0,n-a);b.gapA=m0*SPAN/n;b.gapB=(m0+a)*SPAN/n;
-  for(let i=0;i<n;i++){if(i>=m0&&i<m0+a)continue;b.planks.push({x:i*SPAN/n,w:SPAN/n,lab:task.kind==='fracL'?task.segLab:'1/'+n})}
+  for(let i=0;i<n;i++){if(i>=m0&&i<m0+a)continue;b.planks.push({x:i*SPAN/n,w:SPAN/n,lab:'',seg:1})}
   // collision for built parts (contiguous runs)
   if(m0>0)addSeg(bx,0,bx+b.gapA,0,'p');
   if(m0+a<n)addSeg(bx+b.gapB,0,bx+SPAN,0,'p');
@@ -371,7 +375,8 @@ function collideCircle(p,r){
  return hit;
 }
 function dist(a,b,L,wa,wb){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,k=(d-L)/d/(wa+wb);a.x+=dx*k*wa;a.y+=dy*k*wa;b.x-=dx*k*wb;b.y-=dy*k*wb}
-const PH={air:900,roll:.12,endo:9,af:1.8,jerk:1.1,g:1500,acc:1800,max:580,tq:2200,brk:3.2,rev:260,revMax:130};
+const PH0={max:580,acc:1800};
+const PH={air:650,roll:.12,endo:9,af:1.8,jerk:1.1,g:1500,acc:1800,max:580,tq:2200,brk:4.6,rev:260,revMax:130};
 function stepBike(B,dt,inp){
  const pts=[B.R,B.F,B.H];
  const ux0=B.F.x-B.R.x,uy0=B.F.y-B.R.y,ul=Math.hypot(ux0,uy0),ux=ux0/ul,uy=uy0/ul,upx=uy,upy=-ux;
@@ -450,7 +455,7 @@ function buildTray(b){
   return `<button class="opt pp key" data-i="${i}" data-k="${i+1}" style="--r:${rots[i]}" ${used?'disabled':''} aria-label="Daska ${esc(o.lab)}">${inner}</button>`}).join('');
  layoutTray();
 }
-function layoutTray(){if(!trayFor)return;document.querySelectorAll('#tray .pl').forEach(el=>{const L=+el.dataset.len*SPAN*SC;el.style.width=L+'px'})}
+function layoutTray(){if(!trayFor)return;const same=trayFor.task.kind==='frac'||trayFor.task.kind==='fracL';document.querySelectorAll('#tray .pl').forEach(el=>{const L=(same?.26:+el.dataset.len)*SPAN*SC;el.style.width=L+'px'})}
 $('#tray').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||o.disabled)return;choose(+o.dataset.i)});
 function choose(i){
  const b=trayFor;if(!b||b.done||b.placing||G.state!=='ride'||b.used.includes(i))return;
@@ -482,7 +487,10 @@ function resolvePending(dt){
  } else {
   for(const f of falling)if(f.b===b&&f.st!=='fall'){f.st='fall';f.vy=-120-R()*80;f.va=(R()-.5)*5}
   b.used.push(P.i);b.placing=false;
-  sfx('bad');toast(b.task.kind==='count'?'Ne odgovara! Probaj drugi broj.':'Ne stane! Probaj drugu dasku.','bad',1300);
+  // pogrešna daska košta život (da se ne bira nasumice)
+  G.lives--;G.shake=RM?0:.25;
+  sfx('bad');toast((b.task.kind==='count'?'Ne odgovara!':'Ne stane!')+' −1 život','bad',1400);
+  if(G.lives<=0){updHud();G.state='crash';G.stateT=0;return}
   if(b.used.length>=b.task.opts.length-1){} // only correct remains
   buildTray(b);
  }
@@ -563,6 +571,7 @@ function update(dt){
  G.t+=dt;G.stateT+=dt;if(G.inv>0)G.inv-=dt;if(G.shake>0)G.shake-=dt;
  if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}
  const B=G.bike;
+ {const cb=curBridge()||bridges[bridges.length-1];const L=cb?lvOf(cb):G.lv;PH.max=PH0.max+L*25;PH.acc=PH0.acc+L*60}
  const sub=4,h=dt/sub;
  for(let i=0;i<sub;i++){
   const r=stepBike(B,h,G.state==='ride'?inp:{gas:false,brk:false});
@@ -676,7 +685,7 @@ function drawWorld(){
  }
  // bridges deck + crane
  for(const b of bridges){if(b.bx+b.span<x0||b.bx>x1)continue;
-  for(const p of b.planks)plank(b.bx+p.x,0,p.w,p.lab,0,p.fresh?'#e9b06b':null);
+  for(const p of b.planks)plank(b.bx+p.x,0,p.w,p.lab,0,p.fresh?'#e9b06b':null,p.seg);
   if(!b.done){
    ctx.save();ctx.setLineDash([10,8]);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(b.bx+b.gapA+3,2,b.gapB-b.gapA-6,20);ctx.restore();
    txt('?',b.bx+(b.gapA+b.gapB)/2,18,22,'#fff');
@@ -689,8 +698,9 @@ function drawWorld(){
  }
  for(const f of falling){if(f.st==='drop'&&f.t<f.delay)continue;plank(f.x,f.y,f.w,f.lab,f.ang,f.ok?'#e9b06b':'#d89a5b')}
 }
-function plank(x,y,w,lab,ang,col){
- ctx.save();ctx.translate(x+w/2,y+11);ctx.rotate(ang);paper(true);rr(-w/2+1,-11,w-2,22,col||'#d89a5b');paper(false);
+function plank(x,y,w,lab,ang,col,seg){
+ ctx.save();ctx.translate(x+w/2,y+11);ctx.rotate(ang);paper(true);rr(-w/2+(seg?3:1),-11,w-(seg?6:2),22,col||'#d89a5b');paper(false);
+ if(seg){ctx.fillStyle='#5b3b22';ctx.fillRect(-w/2-1,-13,3,26);ctx.fillRect(w/2-2,-13,3,26)}
  ctx.fillStyle='rgba(91,59,34,.25)';ctx.fillRect(-w/2+6,-2,w-12,2);
  if(lab&&w>34)txt(lab,0,6,w>60?17:13,'#5b3b22');ctx.restore();
 }
