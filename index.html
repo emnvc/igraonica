@@ -20,7 +20,8 @@ html{background:#E4E8EC}
 .b{position:absolute;left:0;top:0;display:grid;place-items:center;font-family:Fredoka,'Baloo 2';font-weight:700;color:#fff;border-radius:40%;will-change:transform;box-shadow:var(--clay)}
 header{position:relative;z-index:5;display:flex;justify-content:flex-end;padding:24px clamp(16px,4vw,56px) 0}
 .lang{position:relative}
-#snd{width:60px;height:60px;border-radius:22px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer}#snd:focus-visible{outline:4px solid var(--blue);outline-offset:4px}#snd .off{display:none}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
+#snd{width:60px;height:60px;border-radius:22px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer}#snd:focus-visible{outline:4px solid var(--blue);outline-offset:4px}#snd .off{display:none}
+#snd.wait{animation:sndw 1.6s ease-in-out infinite}@keyframes sndw{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){#snd.wait{animation:none}}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
 #globe{width:60px;height:60px;border-radius:22px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s}
 #globe:active{transform:scale(.92)}
 #menu{position:absolute;right:0;top:72px;background:#fff;border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:4px;width:190px;
@@ -213,14 +214,20 @@ grid.addEventListener('pointercancel',()=>grid.querySelectorAll('.card').forEach
 let AC=null,sndOn=true;try{sndOn=sessionStorage.getItem('igraonica.sound')!=='0'}catch(e){}
 const sndBtn=$('snd');sndBtn.setAttribute('aria-pressed',sndOn);
 function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
-addEventListener('pointerdown',ac,{once:true,capture:true});addEventListener('keydown',ac,{once:true,capture:true});
+/* zvuk smije početi tek poslije prvog dodira/klika (pravilo preglednika; prelazak mišem se ne računa). Do tada zvučnik lagano pulsira. */
+const UNL=['pointerdown','pointerup','click','touchend','keydown'];
+function unlock(){ac();if(AC&&AC.state==='running'){done()}else if(AC){AC.resume().then(()=>{if(AC.state==='running')done()}).catch(()=>{})}}
+let unlockedAt=0;
+function done(){if(!unlockedAt)unlockedAt=performance.now();sndBtn.classList.remove('wait');UNL.forEach(t=>removeEventListener(t,unlock,true))}
+UNL.forEach(t=>addEventListener(t,unlock,true));if(sndOn)sndBtn.classList.add('wait');
 function tone(f,d,type,vol,f2,delay){if(!sndOn||!AC||AC.state!=='running')return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.7);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
 function plink(i){const f=SCALE[i%SCALE.length];tone(f,.35,'sine',.12);tone(f*2,.18,'triangle',.04)}
 function boing(i){const b=[262,330,392,440,523,587][i%6];tone(b,.28,'sine',.16,b*2);tone(b*3,.12,'triangle',.03,null,.05)}
-sndBtn.addEventListener('click',()=>{sndOn=!sndOn;sndBtn.setAttribute('aria-pressed',sndOn);try{sessionStorage.setItem('igraonica.sound',sndOn?'1':'0')}catch(e){}ac();if(sndOn)plink(4)});
+sndBtn.addEventListener('click',()=>{if(sndOn&&performance.now()-unlockedAt<800){ac();plink(4);return} /* prvi dodir na zvučnik samo pali zvuk */
+ sndOn=!sndOn;sndBtn.setAttribute('aria-pressed',sndOn);try{sessionStorage.setItem('igraonica.sound',sndOn?'1':'0')}catch(e){}ac();if(sndOn)plink(4)});
 let lastCard=null;
 grid.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(c&&c!==lastCard){lastCard=c;boing([...grid.children].indexOf(c))}});
 grid.addEventListener('pointerleave',()=>{lastCard=null});
