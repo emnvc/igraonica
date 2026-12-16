@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bajk avantura</title>
+<meta name="claude:search" content="Dječija igra dijeljenja i razlomaka u stilu izrezanog papira. Voziš biciklo s pravom fizikom (gas, kočnica, propinjanje na zadnji točak, prevrtanje) preko staza s mostovima. Na svakom mostu fali dio, a dijete bira dasku koja tačno stane: dijeljenje (tablice, desetice, nepoznati djelilac) ili razlomci (polovine, četvrtine, više dijelova, razlomak od broja, jednaki razlomci). 6 nivoa po načinu, od 2. do 5. razreda. Tri života, lokalna top 10 lista. Za laptop i tablet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#8ccff0;--paper:#fffaf0;--ink:#2b2b2b;--mut:#6b6b6b;--red:#e2432f;--blue:#1f7ad6;--green:#3fae5a;--dgreen:#1f6b33;--yel:#f2c230;--wood:#d89a5b;--grain:none;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--sky);color:var(--ink);font:600 19px/1.3 Fredoka,'Baloo 2',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;padding:0;background:none}
+:focus-visible{outline:4px dashed var(--blue);outline-offset:3px}
+.pp{background-color:var(--paper);background-image:var(--grain);background-blend-mode:multiply;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#hud.on{display:block}
+#task{position:absolute;left:14px;top:12px;padding:10px 22px 12px;clip-path:polygon(1% 4%,99% 0,100% 52%,98% 100%,2% 97%,0 50%);transform:rotate(-1deg);text-align:center;max-width:46vw}
+#t1{font-size:clamp(16px,2vw,24px)}
+#t2{font-size:clamp(22px,2.8vw,34px);color:var(--red)}
+#topr{position:absolute;right:14px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#lives{display:flex;gap:6px}
+#lives svg{width:36px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#lives .x path{fill:#c9c3b8}
+#score{background-color:var(--ink);color:var(--yel);padding:6px 18px;font-size:24px;transform:rotate(1.5deg);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+#prog{position:absolute;left:50%;top:12px;transform:translateX(-50%) rotate(.6deg);padding:6px 16px;font-size:18px;white-space:nowrap}
+#tools{position:absolute;right:14px;top:112px;display:flex;gap:8px;pointer-events:auto}
+#tools button{width:46px;height:46px;font-size:20px;display:grid;place-items:center}
+#tray{position:absolute;left:50%;transform:translateX(-50%);top:120px;width:max-content;display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;gap:14px;align-items:flex-end;pointer-events:auto;transition:opacity .2s}
+#tray.hide{opacity:0;pointer-events:none}
+.opt{padding:10px 12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transform:rotate(var(--r,0deg))}
+.opt .pl{height:26px;background-color:var(--wood);background-image:var(--grain);background-blend-mode:multiply;box-shadow:0 2px 3px rgba(0,0,0,.35);display:grid;place-items:center;font-size:17px;color:#5b3b22;min-width:24px}
+.opt .lb{font-size:24px;line-height:1}
+.opt .nk{font-size:34px;line-height:1}
+.opt:hover{transform:rotate(var(--r,0deg)) translateY(-3px)}
+.opt[disabled]{opacity:.35;cursor:default;transform:rotate(var(--r,0deg))}
+.opt.key::after{content:attr(data-k);position:absolute;top:-10px;left:-8px;background:var(--ink);color:#fff;font-size:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.opt{position:relative}
+#trayh{position:absolute;left:50%;top:98px;transform:translateX(-50%);font-size:16px;color:var(--ink);background:rgba(255,250,240,.85);padding:2px 10px;white-space:nowrap}
+#trayh.hide{display:none}
+.pad{position:absolute;bottom:18px;width:min(17vw,124px);height:min(17vw,124px);border-radius:50%;font-size:clamp(20px,2.4vw,28px);pointer-events:auto;touch-action:none;display:grid;place-items:center}
+#brk{left:18px;color:var(--red)}
+#gas{right:18px;color:var(--dgreen)}
+.pad.on{transform:scale(.93);box-shadow:0 1px 1px rgba(0,0,0,.35)}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-2deg);padding:12px 26px;font-size:clamp(22px,3vw,36px);opacity:0;white-space:nowrap;transition:opacity .15s steps(2)}
+#toast.on{opacity:1}
+#toast.good{color:var(--dgreen)}#toast.bad{color:var(--red)}
+
+/* screens */
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;overflow:auto;background:rgba(140,207,240,.55)}
+.scr.on{display:flex}
+#menu{background:var(--sky);background-image:var(--grain);background-blend-mode:multiply;align-items:flex-start}
+.mw{width:min(1180px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:20px}
+.ttl{background-color:var(--yel);padding:8px 40px 10px;font-size:clamp(30px,4.6vw,54px);font-weight:700;clip-path:polygon(0 6%,100% 0,99% 94%,1% 100%);transform:rotate(-.8deg)}
+.namebox{padding:8px 18px;display:flex;gap:10px;align-items:center;transform:rotate(.5deg)}
+.namebox label{color:var(--mut)}
+.namebox input{border:0;background:transparent;font-size:24px;width:min(300px,50vw);outline:none;border-bottom:3px dashed #c9c3b8}
+.namebox input:focus{border-bottom-color:var(--blue)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.col{padding:14px 18px 16px}
+.col:first-child{transform:rotate(-.6deg)}.col:last-child{transform:rotate(.6deg)}
+.ch{color:#fff;font-size:clamp(24px,3vw,36px);text-align:center;padding:6px 10px;margin:-2px -4px 10px;box-shadow:0 2px 3px rgba(0,0,0,.35);background-image:var(--grain);background-blend-mode:multiply}
+.c0 .ch{background-color:var(--red)}.c1 .ch{background-color:var(--blue)}
+.lv{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 8px;margin:2px 0}
+.lv .n{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:22px;box-shadow:0 2px 3px rgba(0,0,0,.35);background-image:var(--grain);background-blend-mode:multiply}
+.c0 .lv .n{background-color:var(--yel)}.c1 .lv .n{background-color:var(--green);color:#fff}
+.lv b{display:block;font-size:20px;font-weight:600}
+.lv small{display:block;color:var(--mut);font-size:15px;font-weight:500}
+.lv[aria-pressed=true]{background:rgba(242,194,48,.35);box-shadow:inset 0 0 0 3px var(--ink)}
+.c1 .lv[aria-pressed=true]{background:rgba(31,122,214,.15)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}
+.tog{display:flex;gap:10px;align-items:center;padding:10px 16px;cursor:pointer;background-color:var(--ink);color:#fff;font-size:17px}
+.tog input{width:22px;height:22px;accent-color:var(--yel)}
+.tog small{display:block;color:#cfcfcf;font-weight:500;font-size:14px}
+.big{background-color:var(--yel);background-image:var(--grain);background-blend-mode:multiply;box-shadow:0 2px 3px rgba(0,0,0,.35);padding:12px 38px;font-size:28px;font-weight:700;transform:rotate(-1deg)}
+.big:active{transform:rotate(-1deg) translateY(2px);box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.sec{padding:10px 18px;font-size:18px;text-decoration:none;color:var(--ink);display:inline-block}
+.how{padding:10px 18px;font-size:16px;font-weight:500;width:100%}
+.how b{font-weight:700}
+.how p{margin:4px 0}
+.panel{padding:22px 26px;width:min(820px,100%)}
+.panel h2{margin:0 0 10px;font-size:32px}
+.ov{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.bigs{font-size:58px;color:var(--red);line-height:1;margin:6px 0 10px}
+.stats{color:var(--mut);font-weight:500;margin-bottom:14px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ol.top{margin:0;padding:0;list-style:none;counter-reset:t}
+ol.top li{counter-increment:t;display:flex;gap:10px;padding:5px 6px;border-bottom:2px dashed #e2dccf;font-size:18px}
+ol.top li::before{content:counter(t)'.';width:28px;color:var(--mut)}
+ol.top li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.top li .md{color:var(--mut);font-weight:500;font-size:15px}
+ol.top li.me{background:rgba(242,194,48,.45)}
+ol.top li.empty::before{content:none}
+@media (max-width:760px),(orientation:portrait),(max-height:500px){
+ .cols,.ov{grid-template-columns:1fr}
+ #task{max-width:60vw}
+ #prog{top:auto;bottom:max(22px,env(safe-area-inset-bottom));font-size:14px;padding:5px 12px}
+}
+@media (orientation:portrait) and (max-width:600px){
+ #tray{top:168px;gap:10px}
+ #trayh{top:142px;font-size:14px}
+ #prog{font-size:12px;bottom:130px}
+ #brk,#gas{width:96px;height:96px;font-size:20px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #tray{top:96px}
+ #trayh{top:60px;font-size:14px}
+ #task{padding:6px 14px 8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Igra: biciklo i mostovi"></canvas>
+
+<div id="hud" aria-live="polite">
+ <div id="task" class="pp"><div id="t1"></div><div id="t2"></div></div>
+ <div id="prog" class="pp"></div>
+ <div id="topr"><div id="lives" aria-label="Životi"></div><div id="score">★ 0</div></div>
+ <div id="tools"><button class="pp" id="mute" aria-label="Zvuk">🔊</button><button class="pp" id="pz" aria-label="Pauza">⏸</button></div>
+ <div id="trayh" class="hide">Tapni dasku koja tačno stane</div>
+ <div id="tray" class="hide" role="group" aria-label="Ponuđene daske"></div>
+ <button class="pad pp" id="brk" aria-label="Koči">KOČI</button>
+ <button class="pad pp" id="gas" aria-label="Gas">GAS</button>
+ <div id="toast" class="pp"></div>
+</div>
+
+<section class="scr on" id="menu">
+ <div class="mw">
+  <div class="ttl pp" id="mname"></div>
+  <div class="namebox pp"><label for="nm">Tvoje ime:</label><input id="nm" maxlength="16" autocomplete="off" placeholder="upiši ime"></div>
+  <p id="err" role="alert" style="margin:-4px 0 6px;color:#C0392B;font-weight:700;text-align:center;min-height:1em"></p>
+  <div class="cols">
+   <div class="col pp c0"><div class="ch">÷ Dijeljenje</div><div id="lv0"></div></div>
+   <div class="col pp c1"><div class="ch">½ Razlomci</div><div id="lv1"></div></div>
+  </div>
+  <div class="row">
+   <label class="tog"><input type="checkbox" id="auto" checked><span>Nivo raste sam<small>Poslije svake staze (5 mostova) ide sljedeći nivo.</small></span></label>
+   <button class="big" id="go">Vozi ▶</button>
+  </div>
+  <div class="how pp">
+   <p><b>Kako se igra:</b> vozi do mosta, pa tapni dasku koja tačno popunjava rupu. Daske su nacrtane u pravoj veličini, pa i oko pomaže.</p>
+   <p><b>Laptop:</b> strelica desno ili D je gas, strelica lijevo ili A je kočnica (kad stojiš, vozi unazad). Tipke 1, 2, 3 biraju dasku. P je pauza.</p>
+   <p><b>Tablet:</b> dugmad GAS i KOČI u donjim uglovima, dasku tapni prstom.</p>
+   <p>Pazi: naglo dodaš gas i biciklo se propne na zadnji točak, naglo zakočiš i preletiš naprijed. Pad ili rijeka koštaju život. Imaš 3 života.</p>
+  </div>
+  <div class="row">
+   <button class="sec pp" id="tb">Top 10 lista</button>
+   <a class="sec pp" href="../" target="_top">Napusti igru</a>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="pause">
+ <div class="panel pp" style="width:min(440px,100%);text-align:center">
+  <h2>Pauza</h2>
+  <div class="act" style="flex-direction:column;align-items:stretch">
+   <button class="big" id="res">Nastavi</button>
+   <button class="sec pp" id="quit">Završi igru</button>
+   <a class="sec pp" href="../" target="_top">Napusti igru</a>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="over">
+ <div class="panel pp">
+  <div class="ov">
+   <div>
+    <h2 id="ovt">Bravo!</h2>
+    <div class="bigs" id="ovs">0</div>
+    <div class="stats" id="ovst"></div>
+    <div class="act">
+     <button class="big" id="again">Vozi ponovo</button>
+     <button class="sec pp" id="tomenu">Promijeni nivo</button>
+     <a class="sec pp" href="../" target="_top">Napusti igru</a>
+    </div>
+   </div>
+   <div><h2>Top 10</h2><ol class="top" id="ovtop"></ol></div>
+  </div>
+ </div>
+</section>
+
+<section class="scr" id="board">
+ <div class="panel pp" style="width:min(560px,100%)">
+  <h2>Top 10</h2>
+  <ol class="top" id="btop"></ol>
+  <div class="act" style="margin-top:14px"><button class="sec pp" id="bclose">Zatvori</button></div>
+ </div>
+</section>
+
+<script>
+{
+const NAME='Bajk avantura';
+const $=s=>document.querySelector(s);
+const R=Math.random,rnd=(a,b)=>a+Math.floor(R()*(b-a+1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.title=NAME;$('#mname').textContent=NAME;
+
+/* ---------- paper grain ---------- */
+const grain=document.createElement('canvas');grain.width=grain.height=180;
+{const g=grain.getContext('2d'),id=g.createImageData(180,180);for(let i=0;i<id.data.length;i+=4){const v=226+Math.floor(R()*30);id.data[i]=v;id.data[i+1]=v;id.data[i+2]=v-4;id.data[i+3]=255}g.putImageData(id,0,0);
+ document.documentElement.style.setProperty('--grain','url('+grain.toDataURL()+')')}
+
+/* ---------- levels ---------- */
+const LV=[
+ [['Dijeljenje na 2 (polovina)','10 : 2 · 2. razred'],['Tablice 2, 5 i 10','35 : 5 · 2. razred'],['Tablice 3 i 4','24 : 3 · 2. razred'],['Cijela tablica do 100','56 : 7 · 3. razred'],['Desetice i stotice','240 : 6 · 3. i 4. razred'],['Koliko dasaka? (nepoznati djelilac)','48 : ? = 6 · 4. razred']],
+ [['Polovina mosta','fali 1/2 · 2. razred'],['Polovine i četvrtine','fali 1/4 · 3. razred'],['Trećine, petine, osmine','fali 1/5 · 4. razred'],['Fali više dijelova','fali 3/8 · 4. razred'],['Razlomak od broja','most 20 m, fali 1/4 → 5 m · 4. razred'],['Jednaki razlomci','fali 2/4, stane i 1/2 · 5. razred']]];
+let selMode=store.get('mb.mode',0),selLv=store.get('mb.lv',0);
+function renderLv(){for(const m of [0,1]){$('#lv'+m).innerHTML=LV[m].map((l,i)=>`<button class="lv" data-m="${m}" data-l="${i}" aria-pressed="${m===selMode&&i===selLv}"><span class="n">${i+1}</span><span><b>${l[0]}</b><small>${l[1]}</small></span></button>`).join('')}}
+renderLv();
+document.querySelector('.cols').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;selMode=+b.dataset.m;selLv=+b.dataset.l;store.set('mb.mode',selMode);store.set('mb.lv',selLv);renderLv();sfx('tick')});
+$('#nm').value=store.get('mb.name','');
+$('#auto').checked=store.get('mb.auto',true);
+
+/* ---------- task generator ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function fr(p,q){return{v:p/q,lab:p+'/'+q}}
+function uniqOpts(correct,cands,valid){const out=[correct];for(const c of shuffle(cands)){if(out.length>=3)break;if(valid&&!valid(c))continue;if(out.every(o=>Math.abs(o.v-c.v)>1e-6))out.push(c)}return out}
+function makeTask(mode,lv){
+ if(mode===0){
+  let k,d;
+  if(lv===0){k=2;d=rnd(2,10)}
+  else if(lv===1){k=pick([2,5,10]);d=rnd(2,10)}
+  else if(lv===2){k=pick([3,4]);d=rnd(2,10)}
+  else if(lv===3){k=rnd(3,10);d=rnd(3,10)}
+  else if(lv===4){k=rnd(2,9);d=10*rnd(2,9)}
+  else {k=rnd(3,9);d=rnd(3,10)}
+  const L=k*d;
+  if(lv===5){
+   const c=[k-1,k+1,k+2,k-2].filter(x=>x>=2);
+   const opts=uniqOpts({v:k,lab:String(k),count:k},c.map(x=>({v:x,lab:String(x),count:x})));
+   return{mode,lv,kind:'count',L,d,k,t1:`Most je dug ${L} m. Daske su duge ${d} m.`,t2:`${L} : ? = ${d}`,opts:shuffle(opts),correct:k};
+  }
+  const step=lv===4?10:1;
+  const c=[d-step,d+step,d+2*step,d-2*step,k!==d?k:-1].filter(x=>x>=1);
+  const opts=uniqOpts({v:d,lab:d+' m',len:d/L},c.map(x=>({v:x,lab:x+' m',len:x/L})));
+  return{mode,lv,kind:'div',L,d,k,t1:`Most je dug ${L} m. Treba ${k} iste daske.`.replace(' iste daske',k>4?' istih dasaka':' iste daske'),t2:`${L} : ${k} = ?`,opts:shuffle(opts),correct:d};
+ }
+ // fractions
+ let n,a,opts,t1='',t2='',t1x=false,L=0;
+ const unit=[2,3,4,5,6,8];
+ if(lv===0){n=2;a=1;opts=uniqOpts(fr(1,2),[fr(1,3),fr(1,4),fr(2,3),fr(1,5)])}
+ else if(lv===1){n=pick([2,4,4]);a=1;opts=uniqOpts(fr(1,n),[fr(1,2),fr(1,4),fr(1,3),fr(1,8),fr(3,4)])}
+ else if(lv===2){n=pick([3,5,6,8]);a=1;opts=uniqOpts(fr(1,n),unit.map(x=>fr(1,x)))}
+ else if(lv===3){n=pick([3,4,5,6,8]);a=rnd(2,n-1);opts=uniqOpts(fr(a,n),[fr(n-a,n),fr(1,n),fr(a+1,n),fr(a-1,n),fr(a,n+1),fr(a,n-1)],c=>c.v>0&&c.v<1)}
+ else if(lv===4){
+  n=pick([2,4,5,10]);a=rnd(1,n-1);const m=n===10?rnd(1,5):rnd(2,10);L=n*m;const x=a*m;
+  const mk=v=>({v,lab:v+' m',len:v/L});
+  opts=uniqOpts(mk(x),[mk(L-x),mk(m),mk(x+m),mk(x-m),mk(a),mk(n)],c=>c.v>0&&c.v<L);
+  t1=`Most je dug ${L} m. Fali ${a}/${n} mosta.`;t2='Koliko metara fali?';
+  return{mode,lv,kind:'fracL',n,a,L,t1,t2,opts:shuffle(opts),correct:x,seg:L/n,segLab:m+' m'};
+ }
+ else{
+  const base=pick([[1,2],[1,3],[2,3],[1,4],[3,4]]);const c=base[1]===2?pick([2,3,4]):2;
+  n=base[1]*c;a=base[0]*c;
+  const simple=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[1,6]].map(p=>fr(p[0],p[1]));
+  opts=uniqOpts(fr(base[0],base[1]),simple);
+  t1x=true;
+ }
+ const dj=n<5?`${n} jednaka dijela`:`${n} jednakih dijelova`;
+ if(!t1x){t1=`Most ima ${dj}.`;t2='Koji komad fali?'}else{t1=`Most ima ${dj}, fali ${a}/${n}.`;t2='Koji komad je isto toliko dug?'}
+ for(const o of opts)o.len=o.v;
+ return{mode,lv,kind:'frac',n,a,t1,t2,opts:shuffle(opts),correct:a/n};
+}
+
+/* ---------- audio ---------- */
+let AC=null,muted=store.get('mb.mute',false);
+$('#mute').textContent=muted?'🔇':'🔊';
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type='square',v=.08,t0=0,f2){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.15,fq=900){const a=ac();if(!a||muted)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(R()*2-1)*(1-i/x.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=fq;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+function sfx(k){switch(k){
+ case'tick':tone(660,.05,'triangle',.06);break;
+ case'ok':[523,659,784,1046].forEach((f,i)=>tone(f,.13,'triangle',.09,i*.08));break;
+ case'bad':tone(220,.25,'square',.06,0,140);break;
+ case'thunk':tone(140,.12,'square',.08,0,90);noise(.06,.08,500);break;
+ case'splash':noise(.6,.22,1400);tone(300,.3,'sine',.06,0,120);break;
+ case'crash':noise(.35,.25,700);tone(180,.3,'sawtooth',.06,0,70);break;
+ case'flag':[392,523,659,784,659,1046].forEach((f,i)=>tone(f,.14,'triangle',.08,i*.09));break;
+ case'wheelie':tone(880,.06,'triangle',.05);break;
+ case'over':[392,330,262].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.2));break;
+}}
+
+/* ---------- canvas & view ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let VW=1280,VH=720,SC=1,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;SC=Math.min(h/720,w/(w<h?680:960));VW=w/SC;VH=h/SC;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);layoutTray()}
+addEventListener('resize',resize);
+const grainPat=ctx.createPattern(grain,'repeat');
+
+/* ---------- world ---------- */
+const WR=27,HR=17,RIVER=165,SPAN=420;
+let segs,buckets,groundPts,bridges,genX,decor,falling,parts;
+const BK=120;
+function addSeg(x1,y1,x2,y2,tag){const s={x1,y1,x2,y2,tag};segs.push(s);const a=Math.floor(Math.min(x1,x2)/BK)-1,b=Math.floor(Math.max(x1,x2)/BK)+1;for(let i=a;i<=b;i++){(buckets.get(i)||buckets.set(i,[]).get(i)).push(s)}return s}
+function nearSegs(x){return buckets.get(Math.floor(x/BK))||[]}
+function groundY(x){ // top of ground below x (approx, for camera/decor)
+ let best=1e9;for(const s of nearSegs(x)){if(s.x1===s.x2)continue;const lo=Math.min(s.x1,s.x2),hi=Math.max(s.x1,s.x2);if(x>=lo&&x<=hi){const t=(x-s.x1)/(s.x2-s.x1),y=s.y1+t*(s.y2-s.y1);if(y<best)best=y}}return best}
+function addGround(pts){ // continuous polyline land
+ for(let i=0;i<pts.length-1;i++)addSeg(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],'g');
+ groundPts.push(pts);
+}
+function genChunk(){
+ const G0=G;const lvNow=G0.genLv;
+ // hills
+ let x=genX;const pts=[[x,0]];
+ const hillLen=rnd(900,1300),end=x+hillLen;
+ x+=genX===0?520:rnd(80,160);pts.push([x,0]);
+ while(x<end-260){
+  const w=rnd(200,380),h=Math.min(w*.2,rnd(24,70));
+  for(let i=1;i<=Math.ceil(w/20);i++){const t=Math.min(1,i*20/w);pts.push([x+t*w,-h*(1-Math.cos(2*Math.PI*t))/2])}
+  x+=w;const flat=rnd(40,160);x+=flat;pts.push([x,0]);
+  if(R()<.6)decor.push({k:'tree',x:x-flat/2,s:.8+R()*.5,c:pick(['#2f8b47','#3c9b52','#2a7a3f'])});
+ }
+ const bx=end+500;
+ pts.push([bx,0]);
+ addGround(pts);
+ addSeg(bx,0,bx,RIVER+200,'w');
+ decor.push({k:'stop',x:bx-90});
+ if(R()<.5)decor.push({k:'bush',x:bx-300});
+ // bridge
+ const idx=G0.bridgeCount++;
+ const task=makeTask(G0.mode,lvNow);
+ const b={bx,span:SPAN,task,idx,staza:Math.floor(idx/5),num:idx%5,done:false,tries:0,used:[],planks:[],gapA:0,gapB:SPAN,placing:false};
+ if(task.kind==='frac'||task.kind==='fracL'){
+  const n=task.n,a=task.a;const m0=rnd(0,n-a);b.gapA=m0*SPAN/n;b.gapB=(m0+a)*SPAN/n;
+  for(let i=0;i<n;i++){if(i>=m0&&i<m0+a)continue;b.planks.push({x:i*SPAN/n,w:SPAN/n,lab:task.kind==='fracL'?task.segLab:'1/'+n})}
+  // collision for built parts (contiguous runs)
+  if(m0>0)addSeg(bx,0,bx+b.gapA,0,'p');
+  if(m0+a<n)addSeg(bx+b.gapB,0,bx+SPAN,0,'p');
+  if(b.gapA>0)addSeg(bx+b.gapA,0,bx+b.gapA,14,'pe');
+  if(b.gapB<SPAN)addSeg(bx+b.gapB,0,bx+b.gapB,14,'pe');
+ }
+ bridges.push(b);
+ const ex=bx+SPAN;addSeg(ex,0,ex,RIVER+200,'w');
+ const last=b.num===4;
+ const land=[[ex,0],[ex+(last?520:360),0]];addGround(land);
+ if(last)decor.push({k:'flag',x:ex+300,staza:b.staza});
+ genX=ex+(last?520:360);
+ // auto level for subsequent stazas
+ if(last&&G0.auto&&G0.genLv<5)G0.genLv++;
+}
+
+/* ---------- bike physics (position based, 3 points) ---------- */
+const LOC={R:[0,0],F:[104,0],H:[36,-92]};
+function mkBike(x,y){
+ const p=k=>({x:x+LOC[k][0],y:y+LOC[k][1],px:0,py:0,vx:0,vy:0,c:false,nx:0,ny:-1});
+ const b={R:p('R'),F:p('F'),H:p('H'),rot:0,air:0,wheelie:0};
+ b.dRF=104;b.dRH=Math.hypot(36,92);b.dFH=Math.hypot(68,92);return b;
+}
+function collideCircle(p,r){
+ let hit=false;
+ for(const s of nearSegs(p.x)){
+  const dx=s.x2-s.x1,dy=s.y2-s.y1,l2=dx*dx+dy*dy;let t=((p.x-s.x1)*dx+(p.y-s.y1)*dy)/l2;t=clamp(t,0,1);
+  const cx=s.x1+t*dx,cy=s.y1+t*dy;let ex=p.x-cx,ey=p.y-cy;const d=Math.hypot(ex,ey);
+  if(d<r){let nx,ny;if(d<1e-6){nx=-dy;ny=dx;const L=Math.hypot(nx,ny);nx/=L;ny/=L;if(ny>0){nx=-nx;ny=-ny}}else{nx=ex/d;ny=ey/d}
+   p.x+=nx*(r-d);p.y+=ny*(r-d);hit=true;p.nx=nx;p.ny=ny}
+ }
+ return hit;
+}
+function dist(a,b,L,wa,wb){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,k=(d-L)/d/(wa+wb);a.x+=dx*k*wa;a.y+=dy*k*wa;b.x-=dx*k*wb;b.y-=dy*k*wb}
+const PH={air:900,roll:.12,endo:9,af:1.8,jerk:1.1,g:1500,acc:1800,max:580,tq:2200,brk:3.2,rev:260,revMax:130};
+function stepBike(B,dt,inp){
+ const pts=[B.R,B.F,B.H];
+ const ux0=B.F.x-B.R.x,uy0=B.F.y-B.R.y,ul=Math.hypot(ux0,uy0),ux=ux0/ul,uy=uy0/ul,upx=uy,upy=-ux;
+ const speed=B.R.vx*ux+B.R.vy*uy;
+ // drive on rear wheel
+ if(B.R.c&&!B.dead){
+  const tx=-B.R.ny,ty=B.R.nx;// tangent (forward if nx,ny is up-ish)
+  const vt=B.R.vx*tx+B.R.vy*ty;
+  if(inp.gas&&vt<PH.max){B.R.vx+=tx*PH.acc*dt;B.R.vy+=ty*PH.acc*dt}
+   if(inp.gas){B.gT=(B.gT||0)+dt;const q=(B.gT<.25?PH.jerk:1)*PH.tq*clamp(1-speed/PH.max,0.25,1)*clamp(1+Math.min(0,B.ang||0)*PH.af,0.2,1);B.F.vx+=upx*q*dt;B.F.vy+=upy*q*dt;B.R.vx-=upx*q*.25*dt;B.R.vy-=upy*q*.25*dt}
+ }
+ for(const w of [B.R,B.F]){
+  if(!w.c||B.dead)continue;
+  const tx=-w.ny,ty=w.nx;let vt=w.vx*tx+w.vy*ty;const vn=w.vx*w.nx+w.vy*w.ny;
+  let nvt=vt*Math.exp(-PH.roll*dt);
+  if(inp.brk&&!inp.gas){
+   if(Math.abs(vt)>30)nvt=vt*Math.exp(-PH.brk*dt);
+   else if(w===B.R){nvt=Math.max(vt-PH.rev*dt,-PH.revMax)} // slow reverse
+  }
+  w.vx+=tx*(nvt-vt);w.vy+=ty*(nvt-vt);
+ }
+ if(!inp.gas)B.gT=0;
+ if(!B.R.c&&!B.F.c&&!B.dead){const q=Math.sin(B.ang||0)*PH.air*dt;B.F.vx+=upx*q;B.F.vy+=upy*q;B.R.vx-=upx*q;B.R.vy-=upy*q}
+ // hard braking at speed lifts the rear a bit (endo)
+ if(inp.brk&&!inp.gas&&B.F.c&&speed>150&&!B.dead){const q=(speed-150)*PH.endo;B.R.vx+=upx*q*dt;B.R.vy+=upy*q*dt}
+ for(const p of pts){p.vy+=PH.g*dt;p.px=p.x;p.py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.c=false}
+ for(let it=0;it<6;it++){
+  dist(B.R,B.F,B.dRF,1,1);dist(B.R,B.H,B.dRH,1,.8);dist(B.F,B.H,B.dFH,1,.8);
+  if(collideCircle(B.R,WR))B.R.c=true;
+  if(collideCircle(B.F,WR))B.F.c=true;
+ }
+ const hh={x:B.H.x,y:B.H.y-6,nx:0,ny:-1};
+ const headHit=collideCircle(hh,HR);
+ for(const p of pts){p.vx=(p.x-p.px)/dt;p.vy=(p.y-p.py)/dt;if(p.c){const vn=p.vx*p.nx+p.vy*p.ny;if(vn>0){p.vx-=p.nx*vn;p.vy-=p.ny*vn}}}
+ const ang=Math.atan2(B.F.y-B.R.y,B.F.x-B.R.x);
+ B.ang=ang;B.speed=speed;
+ // wheel rotation
+ B.rot+=speed*dt/WR;
+ return{headHit,flip:Math.abs(ang)>2.0};
+}
+
+/* ---------- game state ---------- */
+let G=null,KEY='mb.scores';
+const inp={gas:false,brk:false};
+function newGame(){
+ G={mode:selMode,lv:selLv,genLv:selLv,auto:$('#auto').checked,name:($('#nm').value.trim()||'Igrač').slice(0,16),
+  score:0,lives:3,bridgeCount:0,crossed:0,stazas:0,correct:0,first:0,wheelieT:0,t:0,state:'ride',stateT:0,cam:{x:-200,y:0},ckX:60,paused:false,lastBridgeDone:-1,shake:0,rider:null};
+ segs=[];buckets=new Map();groundPts=[];bridges=[];genX=0;decor=[];falling=[];parts=[];
+ addGround([[-900,0],[0,0]]);addSeg(-900,0,-900,-600,'w');
+ decor.push({k:'start',x:40});
+ genChunk();genChunk();
+ G.bike=mkBike(60,-WR);
+ store.set('mb.name',G.name);store.set('mb.auto',G.auto);
+ updHud();show(null);$('#hud').classList.add('on');
+ toast('Kreni! Drži GAS','good',1400);
+}
+function curBridge(){return bridges.find(b=>!b.done&&b.bx+b.span>G.bike.R.x-40)}
+function lvOf(b){return b.task.lv}
+function updHud(){
+ const b=curBridge();
+ if(b){$('#t1').textContent=b.task.t1;$('#t2').textContent=b.task.t2}
+ $('#score').textContent='★ '+G.score;
+ const heart='<path d="M2 10a8 8 0 0 1 16 0a8 8 0 0 1 16 0q0 11-16 21q-16-10-16-21z" fill="#e2432f"/>';
+ $('#lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 36 32" class="${i<G.lives?'':'x'}">${heart}</svg>`).join('');
+ $('#lives').setAttribute('aria-label','Životi: '+G.lives);
+ const bb=b||bridges[bridges.length-1];
+ $('#prog').textContent=`${G.mode?'Razlomci':'Dijeljenje'} · Nivo ${lvOf(bb)+1} · Most ${bb.num+1} od 5`;
+}
+let trayFor=null;
+function buildTray(b){
+ trayFor=b;const tr=$('#tray');
+ const rots=['-1.5deg','1deg','-.5deg'];
+ tr.innerHTML=b.task.opts.map((o,i)=>{
+  const used=b.used.includes(i);
+  const inner=b.task.kind==='count'?`<span class="nk">${o.lab}</span><span>dasaka</span>`:`<span class="pl" data-len="${o.len}"></span><span class="lb">${esc(o.lab)}</span>`;
+  return `<button class="opt pp key" data-i="${i}" data-k="${i+1}" style="--r:${rots[i]}" ${used?'disabled':''} aria-label="Daska ${esc(o.lab)}">${inner}</button>`}).join('');
+ layoutTray();
+}
+function layoutTray(){if(!trayFor)return;document.querySelectorAll('#tray .pl').forEach(el=>{const L=+el.dataset.len*SPAN*SC;el.style.width=L+'px'})}
+$('#tray').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||o.disabled)return;choose(+o.dataset.i)});
+function choose(i){
+ const b=trayFor;if(!b||b.done||b.placing||G.state!=='ride'||b.used.includes(i))return;
+ const o=b.task.opts[i];if(!o)return;ac();
+ const ok=Math.abs(o.v-(b.task.kind==='count'?b.task.k:b.task.kind==='div'?b.task.d:b.task.kind==='fracL'?b.task.correct:b.task.correct))<1e-6;
+ b.placing=true;b.tries++;
+ const pieces=[];
+ if(b.task.kind==='div'||b.task.kind==='count'){
+  const n=b.task.kind==='count'?o.v:b.task.k;const w=(b.task.kind==='count'?b.task.d:o.v)/b.task.L*SPAN;
+  for(let j=0;j<n;j++)pieces.push({x:j*w,w,lab:b.task.kind==='count'?b.task.d+' m':o.lab});
+ } else pieces.push({x:b.gapA,w:o.len*SPAN/(b.task.kind==='fracL'?1:1)*(b.task.kind==='fracL'?1:1),lab:o.lab});
+ if(b.task.kind==='fracL')pieces[0].w=o.v/b.task.L*SPAN;
+ pieces.forEach((p,j)=>{falling.push({b,x:b.bx+p.x,w:p.w,lab:p.lab,y:-330,ty:0,ang:0,va:0,vy:0,st:'drop',delay:j*.08,ok,t:0})});
+ if(ok)addSeg(b.bx+b.gapA,0,b.bx+b.gapB,0,'p');
+ G.pending={b,ok,i,n:pieces.length,t:0,end:pieces.length*.08+.6};
+ sfx('tick');
+}
+function resolvePending(dt){
+ const P=G.pending;if(!P)return;P.t+=dt;if(P.t<P.end)return;
+ const b=P.b;G.pending=null;
+ if(P.ok){
+  for(const f of falling)if(f.b===b&&f.st!=='fall'){f.st='set';b.planks.push({x:f.x-b.bx,w:f.w,lab:f.lab,fresh:1})}
+  falling=falling.filter(f=>f.b!==b||f.st==='fall');
+  b.done=true;b.placing=false;
+  const pts=b.tries===1?100:b.tries===2?50:20;G.score+=pts;G.correct++;if(b.tries===1)G.first++;
+  sfx('ok');toast(b.tries===1?`Tačno! +${pts}`:`Sad je dobro! +${pts}`,'good',1100);
+  burst(b.bx+(b.gapA+b.gapB)/2,-10,'#f2c230',16);
+  $('#tray').classList.add('hide');$('#trayh').classList.add('hide');trayFor=null;
+ } else {
+  for(const f of falling)if(f.b===b&&f.st!=='fall'){f.st='fall';f.vy=-120-R()*80;f.va=(R()-.5)*5}
+  b.used.push(P.i);b.placing=false;
+  sfx('bad');toast(b.task.kind==='count'?'Ne odgovara! Probaj drugi broj.':'Ne stane! Probaj drugu dasku.','bad',1300);
+  if(b.used.length>=b.task.opts.length-1){} // only correct remains
+  buildTray(b);
+ }
+ updHud();
+}
+function burst(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(R()-.5)*420,vy:-R()*420,c:pick([c,'#fff','#3fae5a','#e2432f']),t:0,s:6+R()*7,ang:R()*6})}
+let toastT=0;
+function toast(s,cls,ms){const t=$('#toast');t.textContent=s;t.className='pp on '+(cls||'');toastT=ms/1000}
+
+function loseLife(why){
+ if(G.state!=='ride')return;
+ if(G.bike.R.y>30||G.bike.F.y>30)why='water';
+ G.state='crash';G.stateT=0;G.lives--;if(window.T)(T.log=T.log||[]).push([why,G.bike.R.x|0,G.bike.R.y|0,+G.bike.ang.toFixed(2),G.bike.speed|0]);G.shake=RM?0:.35;
+ const B=G.bike;B.dead=true;
+ G.rider={x:B.H.x,y:B.H.y,vx:B.H.vx*.6,vy:Math.min(B.H.vy,-200)-150,ang:0};
+ if(why==='water'){sfx('splash');for(let i=0;i<20;i++)parts.push({x:B.R.x,y:RIVER-10,vx:(R()-.5)*300,vy:-R()*500,c:'#bfe3ff',t:0,s:6+R()*6,ang:0})}
+ else sfx('crash');
+ toast(why==='water'?'Pljus! U rijeci si.':'Au! Pao si.','bad',1200);//'Pljus! U rijeci si.':'Au! Pao si.','bad',1200);
+ updHud();
+}
+function respawn(){
+ // checkpoint: before the current bridge if we passed the hills, else last checkpoint
+ const b=curBridge();
+ let x=G.ckX;if(b&&G.bike.R.x>b.bx-560)x=b.bx-400;
+ G.bike=mkBike(x,-WR-2);G.state='ride';G.inv=1.2;G.rider=null;
+}
+function endGame(){
+ G.state='over';sfx('over');$('#hud').classList.remove('on');
+ const e={id:Date.now()+''+rnd(0,999),n:G.name,s:G.score,m:G.mode,l:Math.max(...bridges.filter(b=>b.done).map(b=>b.task.lv),G.lv)+1,ts:Date.now()};
+ const pl=G.score>0?addScore(e):0;
+ $('#ovt').textContent=G.score>0?'Bravo, '+G.name+'!':'Probaj opet!';
+ $('#ovs').textContent='★ '+G.score;
+ $('#ovst').innerHTML=`Popravljenih mostova: ${G.correct} (od prve: ${G.first})<br>Pređenih staza: ${G.stazas}<br>${pl?'Mjesto na listi: '+pl+'.':'Probaj opet za top 10!'}`;
+ renderTop($('#ovtop'),e.id);show('over');
+}
+
+/* ---------- scores ---------- */
+const scores=()=>store.get(KEY,[]).slice(0,10);
+function addScore(e){const l=scores();l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEY,top);return top.findIndex(x=>x.id===e.id)+1}
+function renderTop(el,id){const l=scores();if(!l.length){el.innerHTML='<li class="empty">Lista je još prazna. Odigraj prvu igru i budi prvi na listi!</li>';return}
+ el.innerHTML=l.map(x=>`<li class="${x.id===id?'me':''}"><span class="nm">${esc(x.n)}</span><span class="md">${x.m?'½':'÷'} niv. ${x.l}</span><b>${x.s}</b></li>`).join('')}
+
+/* ---------- screens ---------- */
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+$('#go').onclick=()=>{if(!$('#nm').value.trim()){$('#err').textContent='Upiši svoje ime da te upišemo na listu.';$('#nm').focus();return}$('#err').textContent='';ac();newGame()};
+$('#again').onclick=()=>{ac();newGame()};
+$('#tomenu').onclick=()=>{G=null;renderLv();show('menu')};
+$('#tb').onclick=()=>{renderTop($('#btop'));show('board')};
+$('#bclose').onclick=()=>show('menu');
+function pause(on){if(!G||G.state==='over')return;G.paused=on;show(on?'pause':null);if(on){inp.gas=inp.brk=false;padUI()}}
+$('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
+$('#quit').onclick=()=>{G.paused=false;G.lives=0;endGame()};
+$('#mute').onclick=()=>{muted=!muted;store.set('mb.mute',muted);$('#mute').textContent=muted?'🔇':'🔊'};
+
+/* ---------- input ---------- */
+function padUI(){$('#gas').classList.toggle('on',inp.gas);$('#brk').classList.toggle('on',inp.brk)}
+function bindPad(el,k){
+ const on=e=>{e.preventDefault();ac();inp[k]=true;padUI()},off=e=>{e.preventDefault();inp[k]=false;padUI()};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture&&el.setPointerCapture(e.pointerId);on(e)});
+ el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+bindPad($('#gas'),'gas');bindPad($('#brk'),'brk');
+const KG=['ArrowRight','KeyD','ArrowUp','KeyW'],KB=['ArrowLeft','KeyA','ArrowDown','KeyS','Space'];
+addEventListener('keydown',e=>{
+ if(!G||G.state==='over'||document.activeElement===$('#nm'))return;
+ if(KG.includes(e.code)){inp.gas=true;padUI();e.preventDefault()}
+ else if(KB.includes(e.code)){inp.brk=true;padUI();e.preventDefault()}
+ else if(e.code==='KeyP'||e.code==='Escape')pause(!G.paused);
+ else if(/^Digit[1-3]$/.test(e.code)||/^Numpad[1-3]$/.test(e.code)){choose(+e.code.slice(-1)-1)}
+});
+addEventListener('keyup',e=>{if(KG.includes(e.code)){inp.gas=false;padUI()}if(KB.includes(e.code)){inp.brk=false;padUI()}});
+addEventListener('blur',()=>{inp.gas=inp.brk=false;padUI();if(G&&G.state==='ride'&&!G.paused)pause(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.state==='ride'&&!G.paused)pause(true)});
+
+/* ---------- update ---------- */
+function update(dt){
+ G.t+=dt;G.stateT+=dt;if(G.inv>0)G.inv-=dt;if(G.shake>0)G.shake-=dt;
+ if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}
+ const B=G.bike;
+ const sub=4,h=dt/sub;
+ for(let i=0;i<sub;i++){
+  const r=stepBike(B,h,G.state==='ride'?inp:{gas:false,brk:false});
+  if(G.state==='ride'&&(r.headHit||r.flip))loseLife(r.headHit?'head':'flip');
+ }
+ if(G.state==='crash')for(const p of [B.R,B.F,B.H])if(p.y>RIVER+25){p.y=RIVER+25;p.vy=0;p.vx*=.9}
+ if(G.state==='ride'&&B.R.y>RIVER-20&&B.F.y>RIVER-60)loseLife('water');
+ // wheelie bonus
+ if(G.state==='ride'&&B.R.c&&!B.F.c&&B.speed>40){G.wheelieT+=dt;if(G.wheelieT>.5){G.wheelieT-=.5;G.score+=5;sfx('wheelie');floatTxt(B.R.x,B.R.y-150,'+5')}}
+ else G.wheelieT=Math.max(0,G.wheelieT-dt);
+ // bridge logic
+ const b=curBridge();
+ if(b&&!b.done&&G.state==='ride'){
+  if(B.R.x>b.bx-850&&trayFor!==b){buildTray(b);updHud()}
+  const show_=B.R.x>b.bx-850;$('#tray').classList.toggle('hide',!show_);$('#trayh').classList.toggle('hide',!show_||b.tries>0);
+ }
+ for(const br of bridges){
+  if(br.done&&!br.crossed&&B.R.x>br.bx+br.span+30&&G.state==='ride'){
+   br.crossed=true;G.crossed++;G.score+=20;G.ckX=br.bx+br.span+120;
+   if(br.num===4){G.stazas++;G.score+=100;sfx('flag');toast('Staza pređena! +100','good',1500);burst(br.bx+br.span+300,-160,'#f2c230',30)}
+   updHud();
+  }
+ }
+ resolvePending(dt);
+ // falling planks
+ for(const f of falling){f.t+=dt;
+  if(f.st==='drop'){if(f.t>f.delay){f.vy+=2400*dt;f.y+=f.vy*dt;if(f.y>=f.ty){f.y=f.ty;f.vy=0;f.st='land';sfx('thunk');
+     // wrong size feedback: pieces that overflow tilt
+     if(!f.ok&&f.x+f.w>f.b.bx+f.b.span+2){f.ang=-.25;f.y=-14}
+   }}}
+  else if(f.st==='fall'){f.vy+=1800*dt;f.y+=f.vy*dt;f.ang+=f.va*dt;if(f.y>RIVER&&!f.spl){f.spl=1;for(let i=0;i<6;i++)parts.push({x:f.x+f.w/2,y:RIVER-6,vx:(R()-.5)*200,vy:-R()*260,c:'#bfe3ff',t:0,s:5+R()*4,ang:0})}}
+ }
+ falling=falling.filter(f=>!(f.st==='fall'&&f.y>RIVER+300));
+ for(const p of parts){p.t+=dt;p.vy+=1300*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=dt*5}
+ parts=parts.filter(p=>p.t<1.4);
+ for(const ft of floats){ft.t+=dt;ft.y-=40*dt}floats=floats.filter(f=>f.t<.9);
+ // crash flow
+ if(G.state==='crash'){
+  const rd=G.rider;if(rd){rd.vy+=1500*dt;rd.x+=rd.vx*dt;rd.y+=rd.vy*dt;const gy=groundY(rd.x);if(gy<1e8&&rd.y>gy-18){rd.y=gy-18;rd.vy*=-.3;rd.vx*=.6}if(rd.y>RIVER+40)rd.y=RIVER+40}
+  if(G.stateT>1.5){if(G.lives<=0){endGame();return}respawn()}
+ }
+ // world gen
+ if(B.R.x>genX-2600)genChunk();
+ // camera
+ let tx=B.R.x-VW*.3;
+ const cb=bridges.find(q=>q.bx+q.span>B.R.x-40);
+ if(cb&&B.R.x>cb.bx-900&&G.state==='ride')tx=Math.max(tx,Math.min(B.R.x-90,cb.bx+cb.span+190-VW));
+ const ty=Math.min(B.R.y,0)-VH*(VH>900?.55:.62);
+ G.cam.x+=(tx-G.cam.x)*Math.min(1,dt*5);G.cam.y+=(ty-G.cam.y)*Math.min(1,dt*3);
+ // trim old segments rarely
+ if(segs.length>1600){const cut=B.R.x-3000;segs=segs.filter(s=>Math.max(s.x1,s.x2)>cut);buckets=new Map();const old=segs;segs=[];for(const s of old)addSeg(s.x1,s.y1,s.x2,s.y2,s.tag);groundPts=groundPts.filter(p=>p[p.length-1][0]>cut)}
+}
+let floats=[];function floatTxt(x,y,s){floats.push({x,y,s,t:0})}
+
+/* ---------- drawing ---------- */
+const SH='rgba(0,0,0,.35)';
+function paper(on){if(on){ctx.shadowColor=SH;ctx.shadowBlur=3*SC*DPR;ctx.shadowOffsetY=2*SC*DPR}else{ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0}}
+function poly(pts,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fill()}
+function rr(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+const MOUNT=[];{let x=0;while(x<2400){const w=180+R()*220,h=120+R()*140;MOUNT.push([x,w,h]);x+=w*.6}}
+const HILLS=[];{let x=0;while(x<2000){const w=260+R()*300;HILLS.push([x,w,40+R()*60]);x+=w*.7}}
+const CLOUDS=Array.from({length:7},(_,i)=>({x:i*360+R()*120,y:40+R()*140,s:.7+R()*.6}));
+const step8=t=>Math.floor(t*(RM?0:8));
+function drawBg(){
+ const cx=G?G.cam.x:0,cy=G?G.cam.y:-430;
+ rr(0,0,VW,VH,'#8ccff0');
+ paper(true);
+ // sun
+ ctx.fillStyle='#fff3b8';ctx.beginPath();ctx.arc(VW-170,120,56,0,7);ctx.fill();
+ // clouds
+ for(const c of CLOUDS){const x=((c.x-cx*.08)%2520+2520)%2520-200,y=c.y;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,y,70*c.s,24*c.s,0,0,7);ctx.ellipse(x+34*c.s,y-16*c.s,42*c.s,26*c.s,0,0,7);ctx.fill()}
+ // mountains
+ const by=VH*.62+(-cy-VH*.62)*.25+60;
+ for(const [mx,w,h] of MOUNT){const x=((mx-cx*.22)%2400+2400)%2400-300;poly([[x,by],[x+w/2,by-h],[x+w,by]],'#9fb6c9');poly([[x+w/2,by-h],[x+w/2-w*.12,by-h+h*.24],[x+w/2+w*.12,by-h+h*.24]],'#fff')}
+ rr(0,by,VW,VH,'#9fb6c9');
+ const hy=VH*.62+(-cy-VH*.62)*.5+90;
+ ctx.fillStyle='#86c86f';ctx.beginPath();ctx.moveTo(0,VH);for(const [hx,w,h] of HILLS){const x=((hx-cx*.45)%2000+2000)%2000-300;ctx.moveTo(x,hy);ctx.quadraticCurveTo(x+w/2,hy-h*2,x+w,hy);ctx.lineTo(x+w,VH);ctx.lineTo(x,VH);ctx.closePath()}ctx.fill();
+ rr(0,hy,VW,VH,'#86c86f');
+ paper(false);
+}
+function drawTree(x,y,s,c){paper(true);rr(x-6*s,y-40*s,12*s,40*s,'#7a4b2a');poly([[x,y-150*s],[x+42*s,y-36*s],[x-42*s,y-36*s]],c);poly([[x,y-150*s],[x+30*s,y-80*s],[x-30*s,y-80*s]],c);paper(false)}
+function drawWorld(){
+ const x0=G.cam.x-200,x1=G.cam.x+VW+200;
+ // river under bridges
+ for(const b of bridges){if(b.bx+b.span<x0||b.bx>x1)continue;
+  rr(b.bx,0,b.span,RIVER,'#b98a63');ctx.fillStyle='#a77a55';for(let i=0;i<3;i++)ctx.fillRect(b.bx,30+i*45,b.span,16);
+  paper(true);rr(b.bx-2,RIVER,b.span+4,700,'#2f7fd1');paper(false);
+  ctx.fillStyle='#7cc0f2';const ph=step8(G.t)%2*14;for(let i=0;i<4;i++)ctx.fillRect(b.bx+30+i*100+ph,RIVER+26+(i%2)*30,60,8);
+  // pillars
+  paper(true);
+  const n=b.task.kind==='frac'||b.task.kind==='fracL'?b.task.n:Math.min(b.task.k||3,6);
+  for(let i=1;i<n;i++)rr(b.bx+i*b.span/n-9,10,18,RIVER-10,'#6b4630');
+  if(n<2)rr(b.bx+b.span/2-9,10,18,RIVER-10,'#6b4630');
+  paper(false);
+ }
+ // ground pieces
+ for(const pts of groundPts){if(pts[pts.length-1][0]<x0||pts[0][0]>x1)continue;
+  paper(true);ctx.fillStyle='#8a5a3b';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const p of pts)ctx.lineTo(p[0],p[1]);ctx.lineTo(pts[pts.length-1][0],900);ctx.lineTo(pts[0][0],900);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#5aa84a';ctx.lineWidth=16;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]+6);for(const p of pts)ctx.lineTo(p[0],p[1]+6);ctx.stroke();paper(false);
+  // dirt stones
+  ctx.fillStyle='#7a4e33';for(let i=0;i<pts.length;i+=7){const p=pts[i];ctx.fillRect(p[0]+((i*37)%30),p[1]+40+((i*53)%80),14,9)}
+ }
+ // decor
+ for(const d of decor){if(d.x<x0||d.x>x1)continue;
+  const gy=groundY(d.x);
+  if(d.k==='tree')drawTree(d.x,gy+4,d.s,d.c);
+  else if(d.k==='bush'){paper(true);ctx.fillStyle='#3c9b52';ctx.beginPath();ctx.arc(d.x,gy-6,26,Math.PI,0);ctx.arc(d.x+30,gy-6,20,Math.PI,0);ctx.fill();paper(false)}
+  else if(d.k==='stop'){paper(true);rr(d.x-4,-110,8,110,'#5b3b22');ctx.fillStyle='#e2432f';ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;ctx.lineTo(d.x+Math.cos(a)*30,-130+Math.sin(a)*30)}ctx.fill();paper(false);txt('STOP',d.x,-124,16,'#fff')}
+  else if(d.k==='flag'||d.k==='start'){paper(true);rr(d.x-4,-150,8,150,'#5b3b22');const wv=step8(G.t)%2?6:0;poly([[d.x+4,-150],[d.x+70,-140+wv],[d.x+56,-125],[d.x+70,-110+wv],[d.x+4,-110]],d.k==='flag'?'#f2c230':'#3fae5a');paper(false);
+   if(d.k==='flag')txt('CILJ',d.x+36,-160,18,'#2b2b2b');else txt('START',d.x+36,-160,18,'#2b2b2b')}
+ }
+ // bridges deck + crane
+ for(const b of bridges){if(b.bx+b.span<x0||b.bx>x1)continue;
+  for(const p of b.planks)plank(b.bx+p.x,0,p.w,p.lab,0,p.fresh?'#e9b06b':null);
+  if(!b.done){
+   ctx.save();ctx.setLineDash([10,8]);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(b.bx+b.gapA+3,2,b.gapB-b.gapA-6,20);ctx.restore();
+   txt('?',b.bx+(b.gapA+b.gapB)/2,18,22,'#fff');
+  }
+  // rope rails
+  ctx.strokeStyle='#5d3a1a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.bx,-55);ctx.quadraticCurveTo(b.bx+b.span/2,-25,b.bx+b.span,-55);ctx.stroke();
+  // crane
+  const cx=b.bx+b.span+110;paper(true);rr(cx-10,-380,20,380,'#f2a12e');rr(b.bx-40,-392,b.span+180,16,'#f2c230');rr(cx-16,-410,32,30,'#d9822b');paper(false);
+  if(!b.done){ctx.strokeStyle='#333';ctx.lineWidth=3;const hx=b.bx+(b.gapA+b.gapB)/2;ctx.beginPath();ctx.moveTo(hx,-376);ctx.lineTo(hx,-330);ctx.stroke();ctx.fillStyle='#333';ctx.fillRect(hx-8,-332,16,8)}
+ }
+ for(const f of falling){if(f.st==='drop'&&f.t<f.delay)continue;plank(f.x,f.y,f.w,f.lab,f.ang,f.ok?'#e9b06b':'#d89a5b')}
+}
+function plank(x,y,w,lab,ang,col){
+ ctx.save();ctx.translate(x+w/2,y+11);ctx.rotate(ang);paper(true);rr(-w/2+1,-11,w-2,22,col||'#d89a5b');paper(false);
+ ctx.fillStyle='rgba(91,59,34,.25)';ctx.fillRect(-w/2+6,-2,w-12,2);
+ if(lab&&w>34)txt(lab,0,6,w>60?17:13,'#5b3b22');ctx.restore();
+}
+function txt(s,x,y,sz,c){ctx.font=`700 ${sz}px Fredoka,'Baloo 2',system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(s,x,y)}
+
+function drawWheel(p,rot){paper(true);ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.arc(p.x,p.y,WR,0,7);ctx.fill();paper(false);ctx.fillStyle='#d9e4ec';ctx.beginPath();ctx.arc(p.x,p.y,WR-8,0,7);ctx.fill();
+ ctx.strokeStyle='#8a9aa6';ctx.lineWidth=3;for(let i=0;i<3;i++){const a=rot+i*Math.PI/3;ctx.beginPath();ctx.moveTo(p.x+Math.cos(a)*(WR-9),p.y+Math.sin(a)*(WR-9));ctx.lineTo(p.x-Math.cos(a)*(WR-9),p.y-Math.sin(a)*(WR-9));ctx.stroke()}
+ ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill()}
+function drawBike(B){
+ const blink=G.inv>0&&step8(G.t)%2;if(blink)ctx.globalAlpha=.45;
+ drawWheel(B.R,B.rot);drawWheel(B.F,B.rot);
+ ctx.save();ctx.translate(B.R.x,B.R.y);ctx.rotate(B.ang);
+ // frame
+ paper(true);ctx.strokeStyle='#1f7ad6';ctx.lineWidth=8;ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(48,-4);ctx.lineTo(88,-48);ctx.lineTo(28,-48);ctx.closePath();ctx.moveTo(88,-48);ctx.lineTo(104,0);ctx.moveTo(28,-48);ctx.lineTo(22,-60);ctx.moveTo(86,-52);ctx.lineTo(90,-70);ctx.lineTo(104,-70);ctx.stroke();
+ rr(10,-66,28,8,'#222');paper(false);
+ if(!B.dead)drawRider(B,false);
+ ctx.restore();
+ if(B.dead&&G.rider)drawRiderFree(G.rider);
+ ctx.globalAlpha=1;
+}
+function mouthState(B){return B.dead||(!B.F.c&&B.R.c&&B.speed>30)||(!B.R.c&&!B.F.c)||inp.brk&&B.speed>220}
+function drawRider(B){
+ const moving=Math.abs(B.speed)>15;
+ const sway=moving&&!RM?(step8(G.t*0.75)%2?1:-1)*6*Math.PI/180:0;
+ const pedal=step8(G.t)%4;
+ // legs (stubby rectangles) towards pedal at (48,-4)
+ paper(true);
+ ctx.save();ctx.translate(30,-52);ctx.rotate(.5+(pedal%2?.12:-.12));rr(-7,0,15,40,'#3b5ba5');ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(6,40,14,8,0,Math.PI,0);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(36,-52);ctx.rotate(.2+(pedal%2?-.12:.12));rr(-7,0,15,40,'#334f92');ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(6,40,14,8,0,Math.PI,0);ctx.fill();ctx.restore();
+ // body (sways as a whole, stop-motion)
+ ctx.save();ctx.translate(30,-56);ctx.rotate(sway+.15);
+ poly([[-22,4],[22,4],[15,-46],[-15,-46]],'#e2432f');rr(-3,-44,6,46,'#b8321f');
+ // arm + mitten to handlebar
+ ctx.save();ctx.translate(10,-38);ctx.rotate(.35);rr(0,-6,56,12,'#e2432f');ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(60,0,9,0,7);ctx.fill();ctx.beginPath();ctx.arc(56,-9,5,0,7);ctx.fill();ctx.restore();
+ // head
+ ctx.save();ctx.translate(4,-80);
+ ctx.fillStyle='#f6d2b0';ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.fill();
+ ctx.fillStyle='#3fae5a';ctx.beginPath();ctx.arc(0,-4,36,Math.PI,0);ctx.lineTo(36,0);ctx.lineTo(-36,0);ctx.fill();rr(34,-10,18,8,'#3fae5a');rr(-3,-40,6,34,'#ffffff');
+ paper(false);
+ const bl=(Math.floor(G.t*8)%26)===0;
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,10,7,0,7);ctx.arc(16,10,7,0,7);ctx.fill();
+ ctx.fillStyle='#111';if(bl){ctx.fillRect(-12,9,12,3);ctx.fillRect(10,9,12,3)}else{ctx.beginPath();ctx.arc(-3,10,3,0,7);ctx.arc(19,10,3,0,7);ctx.fill()}
+ if(mouthState(B)){ctx.fillStyle='#7a2a1a';ctx.beginPath();ctx.ellipse(8,24,7,6,0,0,7);ctx.fill()}else{ctx.fillStyle='#7a2a1a';ctx.fillRect(2,23,12,3)}
+ ctx.fillStyle='rgba(242,160,138,.7)';ctx.beginPath();ctx.arc(-18,20,5,0,7);ctx.fill();
+ ctx.restore();ctx.restore();
+}
+function drawRiderFree(r){
+ ctx.save();ctx.translate(r.x,r.y);ctx.rotate(step8(G.stateT)*Math.PI/4);paper(true);
+ poly([[-18,20],[18,20],[12,-16],[-12,-16]],'#e2432f');
+ ctx.fillStyle='#f6d2b0';ctx.beginPath();ctx.arc(0,-40,28,0,7);ctx.fill();ctx.fillStyle='#3fae5a';ctx.beginPath();ctx.arc(0,-44,30,Math.PI,0);ctx.fill();paper(false);
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,-34,6,0,7);ctx.arc(10,-34,6,0,7);ctx.fill();ctx.fillStyle='#111';ctx.fillRect(-9,-35,6,2);ctx.fillRect(7,-35,6,2);
+ ctx.fillStyle='#7a2a1a';ctx.beginPath();ctx.ellipse(2,-20,6,7,0,0,7);ctx.fill();
+ ctx.restore();
+}
+function render(){
+ ctx.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+ if(!G){drawMenuBg();return}
+ drawBg();
+ ctx.save();
+ let sx=0,sy=0;if(G.shake>0){sx=(R()-.5)*12;sy=(R()-.5)*12}
+ ctx.translate(-G.cam.x+sx,-G.cam.y+sy);
+ drawWorld();drawBike(G.bike);
+ for(const p of parts){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-p.t/1.4);ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);ctx.restore()}
+ for(const f of floats)txt(f.s,f.x,f.y,22,'#1f6b33');
+ ctx.restore();
+ // grain overlay
+ ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.55;ctx.fillStyle=grainPat;ctx.fillRect(0,0,innerWidth,innerHeight);ctx.restore();
+}
+function drawMenuBg(){rr(0,0,VW,VH,'#8ccff0')}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){
+ let dt=Math.min(.05,(now-last)/1000);last=now;
+ if(G&&!G.paused&&G.state!=='over')update(dt);
+ if(G&&G.state!=='over')render();
+ requestAnimationFrame(loop);
+}
+resize();requestAnimationFrame(loop);
+if(location.hash==='#dbg'){window.T={stepBike,mkBike,nearSegs,collideCircle,get G(){return G},inp,makeTask,choose,PH,curBridge,newGame,bridges:()=>bridges}}
+}
+</script>
+</body>
+</html>

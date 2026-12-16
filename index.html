@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tvoja pametna igraonica</title>
+<meta name="claude:search" content="Početna stranica dječije igraonice s matematičkim igrama za osnovnu školu. Dijete bira jednu od četiri igre: sabiranje u svemiru, oduzimanje pod vodom, množenje u utrci autića ili sabiranje sa zmijom na kariranom papiru. Mekani 3D glineni stil sa šarenim brojevima koji se odmiču od kursora i karticama koje se naginju. Landing page, game launcher, math games hub.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#253041;--soft:#556175;--violet:#7C6CF2;--sun:#FFC93C;--teal:#2DC6B8;--blue:#4C86FF;--orange:#FF8A4C;
+ --clay:inset -10px -14px 22px rgba(30,40,60,.16),inset 10px 12px 20px rgba(255,255,255,.65),16px 22px 40px rgba(30,40,60,.16)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font:700 17px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);overflow-x:clip;position:relative;
+ background:radial-gradient(1000px 700px at 50% 0%,#fff 0,rgba(255,255,255,0) 70%),linear-gradient(#F1F3F5,#E4E8EC)}
+html{background:#E4E8EC}
+.clay{box-shadow:var(--clay)}
+#blobs{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.b{position:absolute;left:0;top:0;display:grid;place-items:center;font-family:Fredoka,'Baloo 2';font-weight:700;color:#fff;border-radius:40%;will-change:transform;box-shadow:var(--clay)}
+header{position:relative;z-index:5;display:flex;justify-content:flex-end;padding:24px clamp(16px,4vw,56px) 0}
+.lang{position:relative}
+#snd{width:60px;height:60px;border-radius:22px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer}#snd:focus-visible{outline:4px solid var(--blue);outline-offset:4px}#snd .off{display:none}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
+#globe{width:60px;height:60px;border-radius:22px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s}
+#globe:active{transform:scale(.92)}
+#menu{position:absolute;right:0;top:72px;background:#fff;border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:4px;width:190px;
+ transform-origin:top right;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+#menu[hidden]{display:flex;opacity:0;transform:scale(.6);pointer-events:none}
+#menu button{font:800 17px Nunito,sans-serif;color:var(--ink);text-align:left;background:none;border:0;border-radius:16px;padding:11px 16px;cursor:pointer;min-height:44px}
+#menu button:hover{background:#F1F3F6}
+#menu button[aria-checked=true]{background:#E6EBF1}
+main{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 40px}
+.hero{text-align:center;margin-top:clamp(8px,4vw,40px)}
+h1{font-family:Fredoka,'Baloo 2';font-weight:700;font-size:clamp(44px,7.2vw,92px);line-height:1.05;letter-spacing:-1px;margin:0;user-select:none}
+h1 .w{display:inline-block;white-space:nowrap;margin:0 .12em}
+h1 .l{display:inline-block;transform-origin:50% 90%}
+h1 .l.wob{animation:wob .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wob{0%{transform:none}25%{transform:scale(1.18,.82) translateY(4px)}55%{transform:scale(.9,1.14) translateY(-10px) rotate(-6deg)}80%{transform:scale(1.04,.97) rotate(2deg)}100%{transform:none}}
+.w1{color:#FFC93C;text-shadow:0 2px 0 #F5B526,0 4px 0 #EBA41C,0 6px 0 #DC9212,0 8px 0 #CB810A,0 18px 26px rgba(150,90,0,.3)}
+.w2{color:#2DC6B8;text-shadow:0 2px 0 #23B3A6,0 4px 0 #1CA295,0 6px 0 #149084,0 8px 0 #0E7E73,0 18px 26px rgba(0,90,80,.3)}
+.w3{color:#4C86FF;text-shadow:0 2px 0 #3F75EE,0 4px 0 #3366DD,0 6px 0 #2857CA,0 8px 0 #1F49B6,0 18px 26px rgba(20,50,140,.3)}
+.lead{font-size:clamp(18px,2vw,23px);max-width:640px;margin:22px auto 0;line-height:1.45;color:var(--soft)}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,3.5vw,46px);margin-top:clamp(32px,5vw,56px);perspective:1000px}
+.card{flex:1 1 290px;max-width:400px;--r:0deg;--y:0px;border-radius:44px;background:#fff;padding:16px 16px 22px;display:flex;flex-direction:column;
+ transform:rotate(var(--r)) translateY(var(--y));transition:transform .5s cubic-bezier(.3,1.5,.5,1);will-change:transform;text-decoration:none;color:inherit}
+.card.live{transition:transform .08s linear}
+.art{aspect-ratio:3/2;border-radius:30px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.card h2{font-family:Fredoka,'Baloo 2';font-weight:600;font-size:clamp(24px,2.2vw,28px);line-height:1.15;margin:18px 8px 6px}
+.card p{margin:0 8px;color:var(--soft);font-size:17px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:auto 8px 0;padding-top:20px}
+.op{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,'Baloo 2';font-weight:700;font-size:36px;color:#fff}
+.play{font-family:Fredoka,'Baloo 2';font-weight:600;font-size:22px;padding:13px 34px;border-radius:24px;color:#fff;min-height:52px;display:inline-flex;align-items:center;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.card:hover .play,.card:focus-visible .play{transform:scale(1.07)}
+.card:active .play{transform:scale(.94)}
+.g1 .op,.g1 .play{background:var(--violet)}.g2 .op,.g2 .play{background:#20B3A6}.g3 .op,.g3 .play{background:var(--blue)}.g4 .op,.g4 .play{background:#3E9B5A}.g5 .op,.g5 .play{background:#6A5CFF}.g6 .op,.g6 .play{background:#E0306F}.g7 .op,.g7 .play{background:#E2432F}.g8 .op,.g8 .play{background:#2150D6}
+.card:focus-visible,#globe:focus-visible,#menu button:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+@media(min-width:980px){.g1{--r:-1.5deg}.g2{--y:12px}.g3{--r:1.5deg;--y:-6px}.g4{--r:-1deg;--y:8px}.g5{--r:1deg;--y:-4px}.g6{--r:-1deg;--y:6px}.g7{--r:1deg;--y:-6px}.g8{--r:-1deg;--y:4px}}
+footer{position:relative;z-index:2;text-align:center;font-size:clamp(17px,1.7vw,21px);font-weight:800;color:#475569;padding:20px 20px 34px;max-width:1140px;margin:0 auto}
+@media(max-width:700px){.hide-sm{display:none}}@media(max-width:979px){.mid{display:none}}
+
+.hdr{display:flex;gap:14px;align-items:flex-start}
+.beta{position:relative}
+#betaBtn{font:700 20px Fredoka,'Baloo 2',sans-serif;color:#fff;background:var(--orange);border:0;border-radius:22px;height:60px;padding:0 22px;cursor:pointer}
+#betaTip{position:absolute;right:0;top:72px;width:min(300px,80vw);background:#fff;border-radius:22px;padding:14px 16px;font-size:16px;line-height:1.45;color:var(--ink);
+ opacity:0;transform:scale(.7);transform-origin:top right;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s;z-index:6}
+.beta:hover #betaTip,.beta.open #betaTip,#betaBtn:focus-visible+#betaTip{opacity:1;transform:none}
+@media(max-width:600px){#betaTip{position:fixed;left:12px;right:12px;width:auto;top:96px;transform-origin:top center}}
+#betaBtn:focus-visible,#repBtn:focus-visible,#rep button:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+#repBtn{display:block;margin:14px auto 0;font:600 19px Fredoka,'Baloo 2',sans-serif;color:var(--ink);background:#fff;border:0;border-radius:22px;padding:12px 28px;min-height:52px;cursor:pointer}
+#rep{border:0;border-radius:32px;padding:26px;width:min(480px,92vw);color:var(--ink);background:#fff;box-shadow:var(--clay)}
+#rep::backdrop{background:rgba(37,48,65,.45)}
+#rep h3{font:600 26px Fredoka,'Baloo 2',sans-serif;margin:0 0 14px}
+#rep label{display:block;font-size:15px;margin:12px 0 5px}
+#rep input,#rep select,#rep textarea{width:100%;font:700 16px Nunito,sans-serif;color:var(--ink);background:#F1F3F6;border:2px solid transparent;border-radius:16px;padding:12px 14px}
+#rep input:focus,#rep select:focus,#rep textarea:focus{outline:none;border-color:var(--blue)}
+#rep textarea{min-height:110px;resize:vertical}
+#rep .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#rep .btns button{font:600 18px Fredoka,'Baloo 2',sans-serif;border:0;border-radius:18px;padding:11px 22px;min-height:48px;cursor:pointer}
+#repSend{background:var(--blue);color:#fff}#repCancel{background:#E6EBF1;color:var(--ink)}
+#repMsg{margin:12px 0 0;font-size:15px;min-height:1em}#repMsg.err{color:#C2410C}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html,body{-webkit-text-size-adjust:100%}
+</style>
+</head>
+<body>
+<div id="blobs" aria-hidden="true"></div>
+<header>
+ <div class="hdr">
+ <div class="beta" id="beta">
+  <button id="betaBtn" class="clay" aria-describedby="betaTip">Beta</button>
+  <div id="betaTip" class="clay" role="tooltip"></div>
+ </div>
+ <button id="snd" class="clay" aria-pressed="true" aria-label="Zvuk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#253041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+ <div class="lang">
+  <button id="globe" class="clay" aria-haspopup="true" aria-expanded="false" aria-controls="menu" aria-label="Jezik">
+   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#253041" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>
+  </button>
+  <div id="menu" class="clay" role="menu" hidden></div>
+ </div>
+ </div>
+</header>
+<main>
+ <section class="hero">
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+ </section>
+ <section class="grid" id="grid"></section>
+</main>
+<footer><div id="foot"></div><button id="repBtn" class="clay"></button></footer>
+<dialog id="rep">
+ <form id="repForm" novalidate>
+  <h3 id="repTitle"></h3>
+  <label for="rName" id="lName"></label><input id="rName" autocomplete="name" maxlength="80">
+  <label for="rMail" id="lMail"></label><input id="rMail" type="email" autocomplete="email" maxlength="120">
+  <label for="rGame" id="lGame"></label><select id="rGame"></select>
+  <label for="rDesc" id="lDesc"></label><textarea id="rDesc" maxlength="2000"></textarea>
+  <p id="repMsg" role="status"></p>
+  <div class="btns"><button type="button" id="repCancel"></button><button type="submit" id="repSend"></button></div>
+ </form>
+</dialog>
+<script>
+{
+const GAMES=[
+ {c:'g1',op:'+',img:'img/galaxy.webp',url:'galaxy/'},
+ {c:'g2',op:'−',img:'img/podmornica.webp',url:'podmornica/'},
+ {c:'g3',op:'×',img:'img/trka.png',url:'trka/'},
+ {c:'g4',op:'+',img:'img/zmija.webp',url:'zmija/'},
+ {c:'g5',op:'−',img:'img/lavirint.webp',url:'lavirint/'},
+ {c:'g6',op:'±',img:'img/tettris.webp',url:'tettris/'},
+ {c:'g7',op:'÷',img:'img/most.webp',url:'most/'},
+ {c:'g8',op:'=',img:'img/hrcak.webp',url:'hrcak/'}];
+const T={
+ bs:{beta:'Sve opcije i igre na platformi nisu u cjelosti testirane. Platforma je u beta fazi, pa su moguće greške. Ako uočiš grešku, prijavi je i pomozi nam da unaprijedimo platformu i omogućimo djeci što bolje iskustvo.',rep:'Prijavi grešku',repT:'Prijavi grešku',rName:'Ime',rMail:'Email',rGame:'Igra',rDesc:'Opis greške',rOther:'Početna stranica / ostalo',rSend:'Pošalji',rCancel:'Odustani',rThanks:'Hvala! Prijava je zapisana.',rNeed:'Upiši ime, ispravan email i opis greške.',name:'Bosanski',title:['Tvoja','pametna','igraonica'],lead:'Dobrodošli na platformu na kojoj kroz igru nadograđujemo znanje i razvijamo logičko razmišljanje.',play:'Igraj',lang:'Jezik',
+  games:[['Galaktičko sabiranje','Vodi raketu do planete s tačnim zbirom.'],['Podvodno oduzimanje','Zaroni do ribice koja nosi tačan rezultat.'],['Utrka množenja','Vozi u traci sa tačnim rezultatom.'],['Zmija','Skupljaj brojeve i saberi tačno do cilja.'],['MOON-MAN','Jedi brojeve i oduzimaj tačno do cilja.'],['Tettris','Spoji dva dijela čiji zbir ili razlika daje cilj.'],['Bajk avantura','Biciklom preko mostova: nađi dasku koja tačno stane.'],['Super Hrčak','Skači, kliži i otvori prsten tačnim računom.']],
+  foot:'Izaberi igru, upiši svoje ime i skupljaj bodove. Najboljih 10 rezultata ostaje sačuvano na rang listi.'},
+ hr:{beta:'Sve opcije i igre na platformi nisu u cijelosti testirane. Platforma je u beta fazi, pa su moguće pogreške. Ako uočiš pogrešku, prijavi je i pomozi nam da unaprijedimo platformu i omogućimo djeci što bolje iskustvo.',rep:'Prijavi pogrešku',repT:'Prijavi pogrešku',rName:'Ime',rMail:'E-mail',rGame:'Igra',rDesc:'Opis pogreške',rOther:'Početna stranica / ostalo',rSend:'Pošalji',rCancel:'Odustani',rThanks:'Hvala! Prijava je zapisana.',rNeed:'Upiši ime, ispravan e-mail i opis pogreške.',name:'Hrvatski',title:['Tvoja','pametna','igraonica'],lead:'Dobrodošli na platformu na kojoj kroz igru nadograđujemo znanje i razvijamo logičko razmišljanje.',play:'Igraj',lang:'Jezik',
+  games:[['Galaktičko zbrajanje','Vodi raketu do planeta s točnim zbrojem.'],['Podvodno oduzimanje','Zaroni do ribice koja nosi točan rezultat.'],['Utrka množenja','Vozi u traci s točnim rezultatom.'],['Zmija','Skupljaj brojeve i zbroji točno do cilja.'],['MOON-MAN','Jedi brojeve i oduzimaj točno do cilja.'],['Tettris','Spoji dva dijela čiji zbroj ili razlika daje cilj.'],['Bajk avantura','Biciklom preko mostova: nađi dasku koja točno stane.'],['Super Hrčak','Skači, kliži i otvori prsten točnim računom.']],
+  foot:'Izaberi igru, upiši svoje ime i skupljaj bodove. Najboljih 10 rezultata ostaje spremljeno na ljestvici.'},
+ sr:{beta:'Sve opcije i igre na platformi nisu u celosti testirane. Platforma je u beta fazi, pa su moguće greške. Ako uočiš grešku, prijavi je i pomozi nam da unapredimo platformu i omogućimo deci što bolje iskustvo.',rep:'Prijavi grešku',repT:'Prijavi grešku',rName:'Ime',rMail:'Imejl',rGame:'Igra',rDesc:'Opis greške',rOther:'Početna strana / ostalo',rSend:'Pošalji',rCancel:'Odustani',rThanks:'Hvala! Prijava je zapisana.',rNeed:'Upiši ime, ispravan imejl i opis greške.',name:'Srpski',title:['Tvoja','pametna','igraonica'],lead:'Dobrodošli na platformu na kojoj kroz igru nadograđujemo znanje i razvijamo logičko razmišljanje.',play:'Igraj',lang:'Jezik',
+  games:[['Galaktičko sabiranje','Vodi raketu do planete sa tačnim zbirom.'],['Podvodno oduzimanje','Zaroni do ribice koja nosi tačan rezultat.'],['Trka množenja','Vozi u traci sa tačnim rezultatom.'],['Zmija','Skupljaj brojeve i saberi tačno do cilja.'],['MOON-MAN','Jedi brojeve i oduzimaj tačno do cilja.'],['Tettris','Spoji dva dijela čiji zbir ili razlika daje cilj.'],['Bajk avantura','Biciklom preko mostova: nađi dasku koja tačno staje.'],['Super Hrčak','Skači, kliži i otvori prsten tačnim računom.']],
+  foot:'Izaberi igru, upiši svoje ime i skupljaj poene. Najboljih 10 rezultata ostaje sačuvano na rang listi.'},
+ en:{beta:'Not all features and games on the platform are fully tested yet. The platform is in beta, so errors are possible. If you spot an error, please report it and help us improve the platform and give children the best possible experience.',rep:'Report a bug',repT:'Report a bug',rName:'Name',rMail:'Email',rGame:'Game',rDesc:'What went wrong',rOther:'Home page / other',rSend:'Send',rCancel:'Cancel',rThanks:'Thank you! Your report is saved.',rNeed:'Enter your name, a valid email and a description.',name:'English',title:['Your','smart','playroom'],lead:'Welcome to a platform where we grow knowledge and build logical thinking through play.',play:'Play',lang:'Language',
+  games:[['Galactic addition','Fly the rocket to the planet with the right sum.'],['Underwater subtraction','Dive to the fish that carries the right answer.'],['Multiplication race','Drive in the lane with the right answer.'],['Snake','Collect numbers that add up exactly to the target.'],['MOON-MAN','Eat numbers and count down exactly to the target.'],['Tettris','Join two pieces whose sum or difference hits the target.'],['Bike adventure','Ride your bike over bridges: find the plank that fits exactly.'],['Super Hamster','Jump, slide and open the ring with the right answer.']],
+  foot:'Pick a game, type your name and collect points. The top 10 scores stay saved on the leaderboard.'}};
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang='bs';try{const s=localStorage.getItem('igraonica.lang');if(T[s])lang=s}catch(e){}
+
+function render(){
+ const t=T[lang];document.documentElement.lang=lang;
+ $('title').innerHTML=t.title.map((w,i)=>'<span class="w w'+(i+1)+'">'+[...w].map(ch=>'<span class="l">'+ch+'</span>').join('')+'</span>').join(' ');
+ $('lead').textContent=t.lead;$('betaTip').textContent=t.beta;$('repBtn').textContent=t.rep;$('repTitle').textContent=t.repT;$('lName').textContent=t.rName;$('lMail').textContent=t.rMail;$('lGame').textContent=t.rGame;$('lDesc').textContent=t.rDesc;$('repSend').textContent=t.rSend;$('repCancel').textContent=t.rCancel;{const g=$('rGame'),v=g.value;g.innerHTML='';[...t.games.map(x=>x[0]),t.rOther].forEach((n,i)=>{const o=document.createElement('option');o.value=i<t.games.length?(T.bs.games[i][0]):'ostalo';o.textContent=n;g.appendChild(o)});if(v)g.value=v}$('foot').textContent=t.foot;$('globe').setAttribute('aria-label',t.lang);
+ $('grid').innerHTML=GAMES.map((g,i)=>'<a class="card clay '+g.c+'" href="'+g.url+'" ><div class="art"><img src="'+g.img+'" alt="" loading="lazy"></div><h2>'+t.games[i][0]+'</h2><p>'+t.games[i][1]+'</p><div class="row"><span class="op clay" aria-hidden="true">'+g.op+'</span><span class="play clay">'+t.play+'</span></div></a>').join('');
+ $('menu').innerHTML=Object.keys(T).map(k=>'<button role="menuitemradio" aria-checked="'+(k===lang)+'" data-k="'+k+'">'+T[k].name+'</button>').join('');
+ document.title=t.title.join(' ').replace(/^./,c=>c.toUpperCase());
+}
+render();
+
+/* language menu */
+const menu=$('menu'),globe=$('globe');
+function setOpen(o){menu.hidden=!o;globe.setAttribute('aria-expanded',o);if(o)menu.querySelector('[aria-checked=true]').focus()}
+globe.addEventListener('click',e=>{e.stopPropagation();setOpen(menu.hidden)});
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.k;try{localStorage.setItem('igraonica.lang',lang)}catch(_){}render();setOpen(false);globe.focus()});
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.lang'))setOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setOpen(false);globe.focus()}});
+
+
+/* beta bubble: hover on laptop, tap on tablet */
+const beta=$('beta');
+$('betaBtn').addEventListener('click',e=>{e.stopPropagation();beta.classList.toggle('open')});
+document.addEventListener('click',e=>{if(!e.target.closest('#beta'))beta.classList.remove('open')});
+
+/* bug reports. FIREBASE: upiši podatke projekta ovdje kad ga napravimo (Firestore, kolekcija "greske").
+   Dok je projectId prazan, prijave se čuvaju na ovom uređaju (igraonica.reports) i šalju se same kad baza proradi. */
+const FIREBASE={projectId:'pametnaigraonica',apiKey:'AIzaSyDE8fPahrGMEPHvjRLketz_2zUCzuRMP9w',collection:'greske'};
+const QK='igraonica.reports';
+const loadQ=()=>{try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}};
+const saveQ=q=>{try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}};
+async function sendOne(r){
+ const url='https://firestore.googleapis.com/v1/projects/'+FIREBASE.projectId+'/databases/(default)/documents/'+FIREBASE.collection+'?key='+FIREBASE.apiKey;
+ const f={};for(const k in r)f[k]={stringValue:String(r[k])};
+ const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});
+ if(!res.ok)throw new Error(res.status);
+}
+async function flush(){if(!FIREBASE.projectId)return;const q=loadQ(),left=[];
+ for(const r of q){try{await sendOne(r)}catch(e){left.push(r)}}saveQ(left)}
+flush();
+const rep=$('rep'),msg=$('repMsg');
+$('repBtn').addEventListener('click',()=>{msg.textContent='';msg.className='';rep.showModal();$('rName').focus()});
+$('repCancel').addEventListener('click',()=>rep.close());$('repForm').addEventListener('input',()=>{if(msg.className==='err'){msg.textContent='';msg.className=''}});
+$('repForm').addEventListener('submit',async e=>{e.preventDefault();const t=T[lang];
+ const r={ime:$('rName').value.trim(),email:$('rMail').value.trim(),igra:$('rGame').value,opis:$('rDesc').value.trim(),jezik:lang,vrijeme:new Date().toISOString(),uredjaj:navigator.userAgent.slice(0,200)};
+ if(!r.ime||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)||!r.opis){msg.textContent=t.rNeed;msg.className='err';return}
+ const q=loadQ();q.push(r);saveQ(q);await flush();
+ msg.textContent=t.rThanks;msg.className='';$('rDesc').value='';setTimeout(()=>rep.close(),1600)});
+
+/* title letters wobble */
+function wob(l){if(!l||l.classList.contains('wob'))return;if(typeof plink==='function')plink([...$('title').querySelectorAll('.l')].indexOf(l));if(reduce)return;l.classList.add('wob');l.addEventListener('animationend',()=>l.classList.remove('wob'),{once:true})}
+$('title').addEventListener('pointerover',e=>wob(e.target.closest('.l')));
+$('title').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')wob(document.elementFromPoint(e.clientX,e.clientY)?.closest('.l'))});
+
+/* card tilt */
+const grid=$('grid');
+grid.addEventListener('pointermove',e=>{if(reduce)return;const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();
+ const nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;c.classList.add('live');
+ c.style.transform='rotateY('+(nx*14).toFixed(2)+'deg) rotateX('+(-ny*10).toFixed(2)+'deg) translateY(-14px) scale(1.03)'});
+grid.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget)){c.classList.remove('live');c.style.transform=''}});
+grid.addEventListener('pointercancel',()=>grid.querySelectorAll('.card').forEach(c=>{c.classList.remove('live');c.style.transform=''}));
+
+
+/* sounds: synthesized, start after the first click or tap (browser rule) */
+let AC=null,sndOn=true;try{sndOn=sessionStorage.getItem('igraonica.sound')!=='0'}catch(e){}
+const sndBtn=$('snd');sndBtn.setAttribute('aria-pressed',sndOn);
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+addEventListener('pointerdown',ac,{once:true,capture:true});addEventListener('keydown',ac,{once:true,capture:true});
+function tone(f,d,type,vol,f2,delay){if(!sndOn||!AC||AC.state!=='running')return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.7);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
+function plink(i){const f=SCALE[i%SCALE.length];tone(f,.35,'sine',.12);tone(f*2,.18,'triangle',.04)}
+function boing(i){const b=[262,330,392,440,523,587][i%6];tone(b,.28,'sine',.16,b*2);tone(b*3,.12,'triangle',.03,null,.05)}
+sndBtn.addEventListener('click',()=>{sndOn=!sndOn;sndBtn.setAttribute('aria-pressed',sndOn);try{sessionStorage.setItem('igraonica.sound',sndOn?'1':'0')}catch(e){}ac();if(sndOn)plink(4)});
+let lastCard=null;
+grid.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(c&&c!==lastCard){lastCard=c;boing([...grid.children].indexOf(c))}});
+grid.addEventListener('pointerleave',()=>{lastCard=null});
+
+/* floating clay blobs: spring away from pointer */
+const B=[
+ {t:'7',c:'--sun',s:92,x:.07,y:.33,r:-12},{t:'+',c:'--orange',s:62,x:.22,y:.12,round:1},{t:'',c:'--sun',s:34,x:.36,y:.07,round:1,sm:1},
+ {t:'',c:'--orange',s:28,x:.67,y:.13,round:1,sm:1},{t:'×',c:'--violet',s:60,x:.78,y:.33,round:1},{t:'−',c:'--blue',s:70,x:.04,y:.51,round:1},
+ {t:'9',c:'--sun',s:78,x:.93,y:.55,r:18},{t:'3',c:'--teal',s:100,x:.92,y:.71,r:10},{t:'=',c:'--teal',s:56,x:.03,y:.8,round:1,sm:1},
+ {t:'',c:'--orange',s:46,x:.87,y:.9,round:1,sm:1}];
+const layer=$('blobs');
+B.forEach((b,i)=>{const d=document.createElement('div');d.className='b'+(b.sm?' hide-sm':'')+(b.x>.1&&b.x<.9?' mid':'');
+ d.style.cssText='width:'+b.s+'px;height:'+b.s+'px;background:var('+b.c+');font-size:'+Math.round(b.s*.58)+'px;'+(b.round?'border-radius:50%;':'');
+ d.textContent=b.t;layer.appendChild(d);Object.assign(b,{el:d,ox:0,oy:0,vx:0,vy:0,ph:i*1.7,r:b.r||0})});
+let W=0,H=0;function size(){W=document.documentElement.clientWidth;H=Math.max(document.body.scrollHeight,innerHeight)}
+size();addEventListener('resize',size);new ResizeObserver(size).observe(document.body);
+let px=-9999,py=-9999;
+addEventListener('pointermove',e=>{px=e.pageX;py=e.pageY},{passive:true});
+addEventListener('pointerdown',e=>{px=e.pageX;py=e.pageY;
+ B.forEach(b=>{const hx=b.x*W,hy=b.y*H,dx=hx+b.ox-px,dy=hy+b.oy-py,d=Math.hypot(dx,dy)||1;if(d<260){const k=(1-d/260)*28;b.vx+=dx/d*k;b.vy+=dy/d*k}})},{passive:true});
+addEventListener('pointerleave',()=>{px=py=-9999});
+document.addEventListener('pointerout',e=>{if(!e.relatedTarget&&e.pointerType==='mouse'){px=py=-9999}});
+let t0=performance.now();
+function tick(now){const t=(now-t0)/1000;
+ B.forEach(b=>{const hx=b.x*W-b.s/2,hy=b.y*H-b.s/2;
+  if(!reduce){const cx=hx+b.s/2+b.ox,cy=hy+b.s/2+b.oy,dx=cx-px,dy=cy-py,d=Math.hypot(dx,dy)||1,R=170+b.s;
+   if(d<R){const f=(1-d/R)**2*3.2;b.vx+=dx/d*f;b.vy+=dy/d*f}
+   b.vx+=-b.ox*.045;b.vy+=-b.oy*.045;b.vx*=.86;b.vy*=.86;b.ox+=b.vx;b.oy+=b.vy}
+  const bob=reduce?0:Math.sin(t*1.3+b.ph)*6,sp=Math.min(Math.hypot(b.vx,b.vy)/30,.25),
+   ang=Math.atan2(b.vy,b.vx)*180/Math.PI;
+  b.el.style.transform='translate('+(hx+b.ox).toFixed(1)+'px,'+(hy+b.oy+bob).toFixed(1)+'px) rotate('+(b.r+b.vx*1.2).toFixed(1)+'deg) rotate('+ang.toFixed(0)+'deg) scale('+(1+sp)+','+(1-sp*.7)+') rotate('+(-ang).toFixed(0)+'deg)'});
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
