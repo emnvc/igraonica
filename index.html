@@ -42,6 +42,7 @@ h1 .l.wob{animation:wob .6s cubic-bezier(.3,1.5,.5,1)}
 .w2{color:#2DC6B8;text-shadow:0 2px 0 #23B3A6,0 4px 0 #1CA295,0 6px 0 #149084,0 8px 0 #0E7E73,0 18px 26px rgba(0,90,80,.3)}
 .w3{color:#4C86FF;text-shadow:0 2px 0 #3F75EE,0 4px 0 #3366DD,0 6px 0 #2857CA,0 8px 0 #1F49B6,0 18px 26px rgba(20,50,140,.3)}
 .lead{font-size:clamp(18px,2vw,23px);max-width:640px;margin:22px auto 0;line-height:1.45;color:var(--soft)}
+.lead2{margin-top:8px;font-size:clamp(16px,1.7vw,20px)}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,3.5vw,46px);margin-top:clamp(32px,5vw,56px);perspective:1000px}
 .card{flex:1 1 290px;max-width:400px;--r:0deg;--y:0px;border-radius:44px;background:#fff;padding:16px 16px 22px;display:flex;flex-direction:column;
  transform:rotate(var(--r)) translateY(var(--y));transition:transform .5s cubic-bezier(.3,1.5,.5,1);will-change:transform;text-decoration:none;color:inherit}
@@ -106,10 +107,11 @@ html,body{-webkit-text-size-adjust:100%}
  <section class="hero">
   <h1 id="title"></h1>
   <p class="lead" id="lead"></p>
+  <p class="lead lead2" id="foot"></p>
  </section>
  <section class="grid" id="grid"></section>
 </main>
-<footer><div id="foot"></div><button id="repBtn" class="clay"></button></footer>
+<footer><button id="repBtn" class="clay"></button></footer>
 <dialog id="rep">
  <form id="repForm" novalidate>
   <h3 id="repTitle"></h3>
