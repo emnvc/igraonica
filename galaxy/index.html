@@ -337,7 +337,9 @@ function resize(){
 const G={mode:'menu',t:0,ship:{x:0,y:0,vx:0,vy:0,tilt:0,tv:0,sq:0,sqv:0},planets:[],parts:[],floats:[],prob:null,level:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,inv:0,shake:0,wave:.4,paused:false,cd:0,probT:0,hintLv:0,fixT:0,fw:0,prac:false};
 const keys={l:0,r:0,u:0,d:0};let ptr=null;
 
-function speedMul(){const L=G.level,k=G.inLevel;return L===1?1+.06*(k%10):1+.028*k}
+const SPEEDS=[1,1.3,1.6];
+function speedStep(L,k){if(L===1){const j=k%10;return j<4?0:j<7?1:2}return k<7?0:k<14?1:2}
+function speedMul(){return SPEEDS[speedStep(G.level,G.inLevel)]}
 function spawnWave(){
   const p=gen(G.level,G.inLevel);G.prob=p;G.probT=0;G.hintLv=0;showProb(false);hint(0);
   const n=3,vals=shuffle([p.ans,...distract(p)]),cols=shuffle([0,1,2,3,4]),order=shuffle([0,1,2]);
@@ -396,6 +398,7 @@ function correct(p){
   if(G.streak%5===0&&G.inLevel<GOAL){setTimeout(()=>snd('combo'),180);burst(W/2,H*.35,40,null,420);float(W/2,H*.45,'Niz '+G.streak+'!','#ff7a1a',46);
     if(!G.prac&&G.streak%10===0&&G.lives<5){G.lives++;float(W/2,H*.53,'+1 život','#ff2fd2',34)}}
   if(G.level===1&&G.inLevel===10){setTimeout(()=>{banner('Do 20!');snd('up')},350)}
+  else if(G.inLevel<GOAL&&speedStep(G.level,G.inLevel)>speedStep(G.level,G.inLevel-1)){setTimeout(()=>{banner('Brže!');snd('up')},350)}
   if(G.inLevel>=GOAL){G.wave=1e9;setTimeout(levelDone,700)}
   hud();
 }
