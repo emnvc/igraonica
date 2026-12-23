@@ -328,19 +328,19 @@ function sfx(k){
 }
 
 /* ================= math ================= */
-const LV={A:[['+ i − do 10','7 + 2'],['+ i − do 20, s prelazom','8 + 6'],['Tablica množenja','6 · 7'],['Dijeljenje','42 : 6'],['+ i − do 100','45 + 38'],['Jednačine s nepoznatim','? + 7 = 15']],
+const LV={A:[['+ i − do 10','7 + 2'],['+ i − do 20, s prelazom','8 + 6'],['Tablica množenja','6 × 7'],['Dijeljenje','42 : 6'],['+ i − do 100','45 + 38'],['Jednačine s nepoznatim','? + 7 = 15']],
  C:[['Skupi tačno do 10','10'],['Skupi tačno do 20','20'],['Desetice do 100','100'],['Skupi tačno do 100','100'],['Oduzimaj do nule','0'],['Množi do cilja','×']]};
 function qA(lv){
  let t,a,b,ans;const s=R()<.5;
  if(lv===0){if(s){a=rnd(1,8);b=rnd(1,10-a);t=`${a} + ${b}`;ans=a+b}else{a=rnd(3,10);b=rnd(1,a-1);t=`${a} − ${b}`;ans=a-b}}
  else if(lv===1){if(s){a=rnd(3,9);b=rnd(11-a,9);t=`${a} + ${b}`;ans=a+b}else{a=rnd(11,18);b=rnd(a-9,9);t=`${a} − ${b}`;ans=a-b}}
- else if(lv===2){a=rnd(2,10);b=rnd(2,10);t=`${a} · ${b}`;ans=a*b}
+ else if(lv===2){a=rnd(2,10);b=rnd(2,10);t=`${a} × ${b}`;ans=a*b}
  else if(lv===3){b=rnd(2,10);ans=rnd(2,10);t=`${b*ans} : ${b}`}
  else if(lv===4){if(s){a=rnd(15,79);b=rnd(11,99-a);t=`${a} + ${b}`;ans=a+b}else{a=rnd(31,99);b=rnd(11,a-6);t=`${a} − ${b}`;ans=a-b}}
  else{const k=rnd(0,3);
   if(k===0){a=rnd(3,40);b=rnd(4,40);t=`? + ${b} = ${a+b}`;ans=a}
   else if(k===1){a=rnd(20,60);b=rnd(4,a-3);t=`${a} − ? = ${a-b}`;ans=b}
-  else if(k===2){a=rnd(2,10);b=rnd(2,10);t=`${a} · ? = ${a*b}`;ans=b}
+  else if(k===2){a=rnd(2,10);b=rnd(2,10);t=`${a} × ? = ${a*b}`;ans=b}
   else{b=rnd(2,9);a=rnd(2,10);t=`? : ${b} = ${a}`;ans=a*b}}
  const c=[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10];if(lv===2||lv===5){c.push(ans+(b||2),ans-(b||2))}
  const pool=c.filter(v=>v>=0&&v!==ans&&(lv>=4||Math.abs(v-ans)<10));
@@ -357,7 +357,7 @@ function qC(lv){
   else if(lv===2){g=mk(3,10,40,10);lo=10;hi=50;st=10}
   else if(lv===3){g=mk(3,5,35);lo=2;hi=40}
   else if(lv===4){op='−';g=mk(3,2,15);lo=1;hi=18}
-  else{op='·';g=mk(3,2,4);lo=2;hi=5}
+  else{op='×';g=mk(3,2,4);lo=2;hi=5}
   const sum=g.reduce((a,b)=>a+b,0),prod=g.reduce((a,b)=>a*b,1);
   if(lv===0&&sum>10)continue;if(lv===1&&(sum>20||sum<10))continue;if(lv===2&&sum>100)continue;if(lv===3&&(sum>100||sum<30))continue;
   if(op==='+'){start=0;var target=sum}else if(op==='−'){start=sum;target=0}else{start=1;target=prod}
@@ -443,7 +443,7 @@ function setBanner(state){
   const goal=q.op==='+'?`Skupi tačno ${q.target}`:q.op==='−'?`Od ${q.start} stigni do 0`:`Od 1 množenjem do ${q.target}`;
   $('#bq').textContent=goal;
   $('#bc').textContent=(q.op==='−'?'IMAŠ ':'IMAŠ ')+g.cur+' / '+q.target;
-  const over=(q.op==='+'||q.op==='·')?g.cur>q.target:g.cur<0;
+  const over=(q.op==='+'||q.op==='×')?g.cur>q.target:g.cur<0;
   $('#bs').textContent=state==='ok'?'Bravo! Prsten je otvoren.':state==='bad'?'Moglo je: '+q.pairs.map(p=>opTxt(q.op,p[0]).replace('-','−')).join('  '):over?'Previše! Prsten ostaje zatvoren.':'Iz svakog para uzmi jedan broj: gore skoči, dolje trči.';
   if(over&&!state)B.classList.add('bad');}
  if(state==='ok')B.classList.add('ok');if(state==='bad')B.classList.add('bad');
