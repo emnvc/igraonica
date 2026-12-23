@@ -64,7 +64,7 @@ footer{position:relative;z-index:2;text-align:center;font-size:clamp(17px,1.7vw,
 
 .hdr{display:flex;gap:14px;align-items:flex-start}
 .beta{position:relative}
-#betaBtn{font:700 20px Fredoka,'Baloo 2',sans-serif;color:#fff;background:var(--orange);border:0;border-radius:22px;height:60px;padding:0 22px;cursor:pointer}
+#betaBtn{white-space:nowrap;font:700 20px Fredoka,'Baloo 2',sans-serif;color:#fff;background:var(--orange);border:0;border-radius:22px;height:60px;padding:0 22px;cursor:pointer}
 #betaTip{position:absolute;right:0;top:72px;width:min(300px,80vw);background:#fff;border-radius:22px;padding:14px 16px;font-size:16px;line-height:1.45;color:var(--ink);
  opacity:0;transform:scale(.7);transform-origin:top right;pointer-events:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s;z-index:6}
 .beta:hover #betaTip,.beta.open #betaTip,#betaBtn:focus-visible+#betaTip{opacity:1;transform:none}
@@ -91,7 +91,7 @@ html,body{-webkit-text-size-adjust:100%}
 <header>
  <div class="hdr">
  <div class="beta" id="beta">
-  <button id="betaBtn" class="clay" aria-describedby="betaTip">Beta</button>
+  <button id="betaBtn" class="clay" aria-describedby="betaTip">Beta v2.0</button>
   <div id="betaTip" class="clay" role="tooltip"></div>
  </div>
  <button id="snd" class="clay" aria-pressed="false" aria-label="Zvuk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#253041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
