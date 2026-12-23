@@ -2,190 +2,229 @@
 <html lang="bs">
 <head>
 <style>@font-face{font-family:'Fredoka';src:url(../fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-stretch:75% 125%;font-display:swap}</style>
-<script src="../razred.js" data-igra="hrcak" data-key="hr.top"></script>
+<script src="../razred.js" data-igra="hrcak1" data-key="hr.scores.l1"></script>
+<script src="../razred.js" data-igra="hrcak2" data-key="hr.scores.l2"></script>
+<script src="../razred.js" data-igra="hrcak3" data-key="hr.scores.l3"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Super Hrčak</title>
-<meta name="claude:search" content="Dječija 16-bit brza platformska igra računanja. Bijeli hrčak s plavim šalom trči sam, dijete skače preko kestena i klizi ispod balvana, skuplja zlatne prstenove i otvara veliki prsten tačnim rezultatom. Tačan odgovor je u mjehuriću gore (skok) ili dolje (trčanje); pogrešan košta život. Nivoi: sabiranje, oduzimanje, množenje, dijeljenje, jednačine. 6 nivoa, 3 života, lokalna top 10 lista. Za laptop i tablet.">
+<meta name="claude:search" content="Dječija 16-bit platformska igra računanja. Bijeli hrčak s plavim šalom trči sam, a dijete otvara veliki prsten tačnim rezultatom: odgovor gore znači skok, odgovor dolje znači trčanje. Tri nivoa: plus i minus do 20, plus i minus do 100, množenje i dijeljenje, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#14122a;--deep:#1c2a78;--cob:#2150d6;--gold:#FFD700;--gold2:#c98a00;--grass:#00CC00;--white:#fff;--red:#ff3b3b;--sky:#86b2fb;
+:root{--navy:#14122a;--deep:#1c2a78;--gold:#FFD700;--gold2:#c98a00;--mut:#cfe0ff;
  --w:Fredoka,'Baloo 2',system-ui,sans-serif;--px:'Press Start 2P',monospace}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#1a3fbf;font-family:var(--w);color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#1a3fbf;font:600 18px/1.3 var(--w);color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #cv{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.hide{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* HUD */
-#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:2}
 #hud.on{display:block}
-#stats{position:absolute;left:14px;top:12px;font-family:var(--px);font-size:clamp(11px,1.6vw,18px);line-height:1.7;text-shadow:3px 3px 0 var(--navy)}
-#stats b{color:var(--gold);font-weight:400;display:inline-block;min-width:8.2em}
-#lives{position:absolute;right:14px;top:12px;display:flex;gap:6px}
-#lives img{width:clamp(26px,3.2vw,40px);image-rendering:pixelated}
-#lives img.off{opacity:.25;filter:grayscale(1)}
-#tools{position:absolute;right:14px;top:clamp(46px,6vw,64px);display:flex;gap:8px;pointer-events:auto}
-.tb{font:400 18px var(--w);width:46px;height:46px;border:3px solid var(--navy);background:var(--gold);color:var(--navy);box-shadow:inset -3px -3px 0 var(--gold2),inset 3px 3px 0 #fff3a6;cursor:pointer;display:grid;place-items:center}
-#banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--gold);color:var(--navy);border:4px solid var(--navy);box-shadow:inset 0 -5px 0 var(--gold2),inset 0 4px 0 #fff3a6,0 4px 0 rgba(20,18,42,.35);padding:8px 22px 10px;text-align:center;min-width:min(330px,60vw);max-width:62vw}
-#banner .q{font:700 clamp(24px,4vw,44px)/1.05 var(--w);letter-spacing:.02em;white-space:nowrap}
-#banner .s{font:600 clamp(13px,1.6vw,17px)/1.2 var(--w);margin-top:2px}
-#banner.ok{background:#4fd13a;box-shadow:inset 0 -5px 0 #2a8f1e,inset 0 4px 0 #9cff8a}
-#banner.bad{background:#ff6b5a;box-shadow:inset 0 -5px 0 #b8322a,inset 0 4px 0 #ffb0a6}
-#banner .cnt{font-family:var(--px);font-size:clamp(14px,2vw,22px);margin-top:4px}
-#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:800 clamp(28px,5vw,56px)/1 var(--w);color:#fff;text-shadow:4px 4px 0 var(--navy),-2px -2px 0 var(--navy),2px -2px 0 var(--navy),-2px 2px 0 var(--navy);opacity:0;transition:opacity .15s;white-space:nowrap}
+#stats{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));font:400 clamp(14px,1.8vw,20px)/1 var(--px);text-shadow:3px 3px 0 var(--navy);display:grid;gap:12px;justify-items:start}
+#stats .sc{color:var(--gold)}
+#stats .rg{display:flex;align-items:center;gap:8px}#stats .rg img{width:26px;image-rendering:pixelated}
+#right{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#lives{display:flex;gap:5px;min-height:28px;align-items:center;font:700 20px/1 var(--w);text-shadow:2px 2px 0 var(--navy)}
+#lives img{width:clamp(26px,3vw,38px);image-rendering:pixelated}
+#lives img.off{opacity:.3;filter:grayscale(1)}
+#tools{display:flex;gap:8px;pointer-events:auto}
+.tb{width:48px;height:48px;padding:0;border:3px solid var(--navy);background:var(--gold);color:var(--navy);box-shadow:inset -3px -3px 0 var(--gold2),inset 3px 3px 0 #fff3a6;display:grid;place-items:center}
+#pm{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:96vw}
+#prog{display:flex;align-items:center;gap:10px;font:400 14px/1 var(--px);text-shadow:2px 2px 0 var(--navy)}
+#prog .bar{width:clamp(120px,18vw,210px);height:16px;border:3px solid var(--navy);background:#fff}#prog .bar i{display:block;height:100%;width:0;background:#00b800;transition:width .3s steps(4)}
+.qr{display:flex;gap:10px;align-items:center}
+#q{background:var(--gold);color:var(--navy);border:4px solid var(--navy);box-shadow:inset 0 -5px 0 var(--gold2),inset 0 4px 0 #fff3a6;padding:9px 24px 13px;font:700 clamp(30px,4.4vw,48px)/1 var(--w);white-space:nowrap;text-align:center}
+#q.ok{background:#4fd13a;box-shadow:inset 0 -5px 0 #2a8f1e,inset 0 4px 0 #9cff8a}
+#q.bad{background:#ff8d7c;box-shadow:inset 0 -5px 0 #b8322a,inset 0 4px 0 #ffc2b9}
+#say{pointer-events:auto;flex:none;width:54px;height:54px}
+#hint{display:none;background:#e8f8ff;color:var(--navy);border:3px solid var(--navy);padding:7px 14px;font:600 clamp(17px,2vw,22px)/1.2 var(--w);text-align:center}
+#hint.on{display:block}
+.dots{display:flex;gap:4px;justify-content:center}
+.dots i{width:20px;height:20px;background:#e8231f;border:2px solid var(--navy);position:relative}
+.dots i.b{background:#2f6dff}.dots i.g{width:6px;background:none;border:0}
+.dots i.x{background:#fff}.dots i.x::before,.dots i.x::after{content:"";position:absolute;left:-2px;right:-2px;top:6px;height:3px;background:var(--navy);transform:rotate(45deg)}.dots i.x::after{transform:rotate(-45deg)}
+#toast{position:absolute;left:0;right:0;top:46%;text-align:center;font:800 clamp(34px,6vw,68px)/1 var(--w);color:var(--gold);text-shadow:4px 4px 0 var(--navy),-3px -3px 0 var(--navy),3px -3px 0 var(--navy),-3px 3px 0 var(--navy);opacity:0;transition:opacity .15s}
 #toast.on{opacity:1}
-.pad{position:absolute;bottom:18px;width:clamp(96px,14vw,140px);height:clamp(96px,14vw,140px);border-radius:50%;border:4px solid var(--navy);background:rgba(255,215,0,.82);color:var(--navy);font:800 clamp(16px,2vw,22px)/1 var(--w);pointer-events:auto;display:none;place-items:center;box-shadow:inset 0 -6px 0 var(--gold2),inset 0 5px 0 #fff3a6;touch-action:none}
-.pad span{display:block;font-size:1.8em;line-height:.9}
+.pad{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));width:clamp(100px,14vw,140px);height:clamp(100px,14vw,140px);border-radius:50%;border:4px solid var(--navy);background:rgba(255,215,0,.88);color:var(--navy);font:800 clamp(16px,2vw,22px)/1 var(--w);pointer-events:auto;display:none;place-items:center;box-shadow:inset 0 -6px 0 var(--gold2),inset 0 5px 0 #fff3a6;touch-action:none}
+.pad svg{display:block;margin:0 auto 5px;width:34px;height:26px}
 .pad.on{transform:translateY(3px);background:#fff3a6}
-#pslide{left:18px}#pjump{right:18px}
-body.touch .pad{display:grid}
+#pslide{left:max(18px,env(safe-area-inset-left))}#pjump{right:max(18px,env(safe-area-inset-right))}
+body.touch #pjump,body.touch.canslide #pslide,body.wait .pad{display:grid}
+body.wait .pad:not(.on){animation:zovi .9s step-end infinite}
+@keyframes zovi{50%{background:#fff}}
 /* screens */
-.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,18,42,.45);overflow:auto;touch-action:pan-y}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(20,18,42,.4);z-index:5}
 .scr.on{display:flex}
-.panel{background:var(--deep);border:5px solid var(--navy);box-shadow:inset 0 0 0 4px var(--gold),inset 0 0 0 8px var(--navy),8px 8px 0 rgba(20,18,42,.6);padding:26px 28px;width:min(900px,100%);max-height:100%;overflow:auto}
-h1{font:800 clamp(30px,4.6vw,52px)/1 var(--w);margin:0 0 4px;color:var(--gold);text-shadow:4px 4px 0 var(--navy)}
-.sub{font:600 17px/1.35 var(--w);color:#cfe0ff;margin:0 0 16px}
-h2{font:700 24px/1.1 var(--w);color:var(--gold);margin:0 0 10px;text-shadow:3px 3px 0 var(--navy)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.grid>*{min-width:0}
-@media(max-width:720px){.grid{grid-template-columns:1fr}}
-label.nm{display:flex;align-items:center;gap:10px;font:700 18px var(--w);margin-bottom:14px;min-width:0;max-width:100%}
-input#nm{flex:1;font:700 20px var(--w);padding:8px 12px;border:4px solid var(--navy);background:#fff;color:var(--navy);outline:none;min-width:0}
-input#nm:focus{box-shadow:0 0 0 3px var(--gold)}
-.modes{display:flex;gap:10px;margin-bottom:12px}
-.mode{flex:1;text-align:left;padding:10px 12px;border:4px solid var(--navy);background:#2b3f9e;color:#fff;cursor:pointer;font:700 18px/1.15 var(--w)}
-.mode small{display:block;font:500 14px/1.25 var(--w);color:#cfe0ff;margin-top:3px}
-.mode[aria-pressed="true"]{background:var(--gold);color:var(--navy);box-shadow:inset 0 -4px 0 var(--gold2)}
-.mode[aria-pressed="true"] small{color:#4a3a00}
-.lvs{display:grid;gap:6px}
-.lv{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 10px;border:3px solid var(--navy);background:#2b3f9e;color:#fff;cursor:pointer;font:600 16px/1.2 var(--w)}
-.lv b{font:400 12px var(--px);width:26px;height:26px;display:grid;place-items:center;background:var(--navy);color:var(--gold);flex:none}
-.lv small{color:#b9c9f5;margin-left:auto;font-size:13px;white-space:nowrap}
-.lv[aria-pressed="true"]{background:#fff3a6;color:var(--navy)}
-.lv[aria-pressed="true"] small{color:#5a4a10}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.tog{display:flex;gap:10px;align-items:flex-start;font:600 16px/1.3 var(--w);margin:12px 0;cursor:pointer}
-.tog input{width:22px;height:22px;accent-color:var(--gold);margin-top:2px}
-.tog small{display:block;color:#b9c9f5;font-weight:500;font-size:14px}
-.how{font:500 15px/1.45 var(--w);color:#dbe6ff}
-.how p{margin:0 0 7px}
-.how b{color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.big{font:800 24px/1 var(--w);padding:14px 30px;border:4px solid var(--navy);background:var(--grass);color:#fff;text-shadow:2px 2px 0 #00660a;box-shadow:inset 0 -5px 0 #008a00,inset 0 4px 0 #5cff5c;cursor:pointer}
-.sec{font:700 17px/1 var(--w);padding:11px 16px;border:3px solid var(--navy);background:#fff;color:var(--navy);text-decoration:none;cursor:pointer;box-shadow:inset 0 -4px 0 #c8cfe0}
-ol.top{margin:0;padding:0;list-style:none;counter-reset:t}
-ol.top li{counter-increment:t;display:flex;gap:10px;padding:6px 6px;border-bottom:2px dashed #3d54b8;font:600 17px var(--w);align-items:center}
-ol.top li::before{content:counter(t)'.';width:26px;color:var(--gold)}
-ol.top li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ol.top li .m{color:#b9c9f5;font-size:14px}
-ol.top li.me{background:rgba(255,215,0,.3)}
-ol.top li.empty::before{content:none}
-.bigs{font:400 clamp(26px,4vw,40px) var(--px);color:var(--gold);text-shadow:4px 4px 0 var(--navy);margin:6px 0 10px}
-.stats{font:600 17px/1.5 var(--w);color:#dbe6ff}
-@media (max-width:520px){.panel{padding:18px 16px}.lv small{display:none}}
-/* portrait phone: game on top, buttons in a bar below */
-@media (orientation:portrait) and (pointer:coarse){
+.panel{background:var(--deep);border:5px solid var(--navy);box-shadow:inset 0 0 0 4px var(--gold),inset 0 0 0 8px var(--navy);padding:clamp(24px,3vw,34px);width:min(980px,100%);max-height:calc(100dvh - 28px);overflow:auto;touch-action:pan-y}
+h1{font:800 clamp(32px,4.8vw,54px)/1 var(--w);margin:0 0 6px;color:var(--gold);text-shadow:4px 4px 0 var(--navy)}
+h2{font:700 28px/1.1 var(--w);color:var(--gold);margin:0 0 12px;text-shadow:3px 3px 0 var(--navy)}
+.toprow{display:flex;gap:28px;align-items:flex-end}.toprow>*{flex:1}
+.lead{margin:0;color:var(--mut)}
+.lbl{display:block;margin:0 0 6px;font-size:20px}
+input[type=text]{width:100%;height:56px;font-size:24px;padding:0 16px;border:4px solid var(--navy);border-radius:0;background:#fff;color:var(--navy);user-select:text;-webkit-user-select:text}
+input[type=text]:focus{outline:4px solid var(--gold);outline-offset:0}
+input[type=text]::placeholder{color:#6b7086}
+.err{color:#ffd0c8;min-height:1.3em;margin:4px 0}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv button{border:4px solid var(--navy);background:#2b3f9e;padding:14px 10px;text-align:center;color:#fff}
+.lv b{display:block;font-weight:600;color:var(--mut)}
+.lv i{display:block;font:800 32px/1.1 var(--w)}
+.lv span{display:block;color:var(--mut);line-height:1.2;margin:2px 0 8px}
+.lv small{display:block;font:700 28px/1.1 var(--w);white-space:nowrap;color:var(--gold)}
+.lv button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -6px 0 var(--gold2),inset 0 5px 0 #fff3a6;color:var(--navy)}
+.lv button[aria-pressed=true] :is(b,span,small){color:var(--navy)}
+.togs{display:flex;gap:6px 34px;flex-wrap:wrap;margin-top:12px}
+.tog{display:flex;align-items:center;gap:14px;cursor:pointer;min-height:48px;line-height:1.15;font-size:20px}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog i{flex:none;width:66px;height:36px;background:#fff;border:4px solid var(--navy);position:relative}
+.tog i::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;background:var(--navy);transition:transform .15s steps(3)}
+.tog input:checked+i{background:#00b800}.tog input:checked+i::after{transform:translateX(30px);background:#fff}
+.tog input:focus-visible+i{outline:4px solid #fff;outline-offset:2px}
+.tog small{display:block;color:var(--mut);font-size:16px}
+.big{width:100%;min-height:64px;font:800 26px/1 var(--w);border:4px solid var(--navy);background:#007d00;color:#fff;box-shadow:inset 0 -6px 0 #005a00,inset 0 4px 0 #35c435;padding:6px 14px}
+.sec{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;font:700 20px/1.1 var(--w);border:4px solid var(--navy);background:#fff;color:var(--navy);text-align:center;text-decoration:none;box-shadow:inset 0 -5px 0 #c8cfe0;padding:6px 10px}
+.big:active,.sec:active{transform:translateY(3px)}
+.row3{display:flex;gap:14px;margin-top:14px;align-items:stretch}.row3>*{flex:1 1 0}.row3 .big{flex-grow:1.7}
+.stack{display:grid;gap:12px}
+.keys{color:var(--mut);font-size:16px;margin:12px 0 0}
+.center{text-align:center}
+.score{font:400 clamp(38px,7vw,68px)/1.1 var(--px);color:var(--gold);text-shadow:5px 5px 0 var(--navy)}
+.msg{font-size:20px;margin:10px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stats div{flex:1 1 120px;padding:8px 14px;background:#2b3f9e;border:3px solid var(--navy)}
+.stats b{display:block;font-size:26px;line-height:1.2}.stats span{color:var(--mut);font-size:16px}
+.stars{display:flex;gap:14px;justify-content:center;margin-bottom:10px}.stars img{width:58px;image-rendering:pixelated}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.col3 h3{margin:0 0 8px;font:700 22px/1.1 var(--w);text-align:center;color:var(--gold)}.col3 h3 span{display:block;font-size:16px;font-weight:600;color:var(--mut)}
+ol.top{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+ol.top li{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 10px;background:#2b3f9e;border:3px solid var(--navy)}
+ol.top li .n{color:var(--gold)}
+ol.top li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.top li.me{background:var(--gold);color:var(--navy)}ol.top li.me .n{color:var(--navy)}
+ol.top li.empty{display:block;background:none;color:var(--mut);text-align:center}
+.tabs{display:none;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:48px;font-weight:700;background:#2b3f9e;border:4px solid var(--navy);color:#fff;padding:0}.tabs button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+.rotpic{display:flex;gap:20px;justify-content:center;align-items:center;margin:14px 0 18px}
+@media(max-width:700px){
+ .panel{padding:20px 20px}.toprow{flex-direction:column;align-items:stretch;gap:10px}.lead,.tog small,.keys{display:none}.err:empty{min-height:0}
+ .lv{grid-template-columns:1fr;gap:10px}.lv button{display:grid;grid-template-columns:1fr auto;text-align:left;padding:8px 14px;align-items:center;column-gap:10px}.lv b{font-size:16px;line-height:1.1}.lv i{font-size:25px}.lv span{margin:0;font-size:16px}.lv small{grid-column:2;grid-row:1/4;font-size:25px}
+ .togs{gap:0 30px}.tog{min-height:46px;font-size:18px}
+ .row3{flex-wrap:wrap;gap:10px}.row3 .big{flex:1 1 100%}
+ .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
+}
+/* uspravan ekran na dodir: igra gore, dugmad u traci dolje */
+@media(orientation:portrait) and (pointer:coarse){
  #cv{height:calc(100dvh - 150px)}
- #hud::after{content:'';position:absolute;left:0;right:0;bottom:0;height:150px;background:#14122a;z-index:-1}
+ #hud::after{content:'';position:absolute;left:0;right:0;bottom:0;height:150px;background:var(--navy);z-index:-1}
+ .pad{width:112px;height:112px}
 }
-@media (orientation:portrait){
- #hud.x::after{content:'';position:absolute;left:0;right:0;bottom:0;height:150px;background:#14122a;z-index:-1}
- #stats{font-size:10px;line-height:1.6;top:max(10px,env(safe-area-inset-top))}
- #stats b{min-width:7.6em}
- #banner{top:calc(max(10px,env(safe-area-inset-top)) + 62px);min-width:0;max-width:94vw;padding:6px 16px 8px}
- #banner .q{font-size:30px}
- #lives img{width:24px}
- #tools{top:calc(max(10px,env(safe-area-inset-top)) + 30px)}
- .tb{width:40px;height:40px}
- .pad{width:112px;height:112px;bottom:max(18px,env(safe-area-inset-bottom))}
+@media(max-width:700px) and (orientation:portrait){
+ #pm{top:calc(max(12px,env(safe-area-inset-top)) + 106px)}#q{font-size:32px;padding:8px 18px 12px}
+ .dots i{width:12px;height:12px;border-width:2px}.dots i.x::before,.dots i.x::after{top:3px;height:2px}.dots{gap:3px}
 }
-@media (orientation:landscape) and (max-height:500px){.pad{width:88px;height:88px;bottom:10px;opacity:.88}#pslide{left:max(12px,env(safe-area-inset-left))}#pjump{right:max(12px,env(safe-area-inset-right))}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+@media(max-height:500px){
+ .panel{padding:16px 22px}.lead,.keys,.lv span,.tog small{display:none}h1{font-size:28px;margin:0}h2{font-size:22px;margin:0 0 6px}.err{min-height:0;margin:3px 0}
+ .toprow{align-items:center}.toprow .lbl{display:none}input[type=text]{height:46px}.lv button{padding:5px 8px}.lv i{font-size:22px}.lv small{font-size:20px}.lv b{line-height:1.1}
+ .togs,.row3{margin-top:8px}.tog{min-height:44px;font-size:17px}.big,.sec{min-height:46px;font-size:18px}
+ .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
+ .stars img{width:32px}.stars{margin-bottom:4px}.score{font-size:32px}.stats{margin:6px 0}.stats div{padding:3px 10px}.stats b{font-size:20px}.msg{margin:4px 0;font-size:17px}
+ #pm{gap:5px}#prog{font-size:11px}#prog .bar{height:12px;width:110px}#q{font-size:28px;padding:5px 16px 9px}#say{width:46px;height:46px}#hint{font-size:16px;padding:4px 10px}.dots i{width:12px;height:12px}.dots i.x::before,.dots i.x::after{top:3px;height:2px}.dots{gap:3px}
+ .pad{width:92px;height:92px;bottom:10px}.rotpic{margin:6px 0 10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}body.wait .pad:not(.on){animation:none}}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="Igra: hrčak trči, skače i otvara prstenove"></canvas>
+<canvas id="cv" role="img" aria-label="Bijeli hrčak trči, ispred su dva mjehurića s brojevima i veliki zlatni prsten"></canvas>
 
 <div id="hud">
- <div id="stats" aria-hidden="true"><div><b>BODOVI</b><span id="hs">0</span></div><div><b>VRIJEME</b><span id="ht">0:00</span></div><div><b>PRSTENI</b><span id="hr">0</span></div></div>
- <div id="banner" aria-live="polite"><div class="q" id="bq"></div><div class="cnt hide" id="bc"></div><div class="s" id="bs"></div></div>
- <div id="lives" aria-label="Životi"></div>
- <div id="tools"><button class="tb" id="mute" aria-label="Zvuk">🔊</button><button class="tb" id="pz" aria-label="Pauza">⏸</button></div>
- <button class="pad" id="pslide" aria-label="Klizi"><div><span>▼</span>KLIZI</div></button>
- <button class="pad" id="pjump" aria-label="Skoči"><div><span>▲</span>SKOČI</div></button>
+ <div id="stats"><div class="sc" id="hs">0</div><div class="rg"><img id="ri" alt="Prstenovi"><span id="hr">0</span></div></div>
+ <div id="pm">
+  <div id="prog"><div class="bar"><i></i></div><span id="progt">0/20</span></div>
+  <div class="qr"><div id="q" aria-live="polite"></div><button class="tb" id="say" aria-label="Pročitaj zadatak naglas"><svg width="34" height="34" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 3h8v5H6v1H5v1H4V8H2z" fill="#14122a"/><path d="M4 5h1v1H4zM6 5h1v1H6zM8 5h1v1H8z" fill="#ffd700"/></svg></button></div>
+  <div id="hint" aria-live="polite"></div>
+ </div>
+ <div id="right"><div id="lives" role="img" aria-label="Životi"></div><div id="tools"><button class="tb" id="mute"></button><button class="tb" id="pz" aria-label="Pauza"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2h6v18H2zM12 2h6v18h-6z" fill="#14122a"/></svg></button></div></div>
+ <button class="pad" id="pslide"><div><svg id="pi" viewBox="0 0 34 26" aria-hidden="true"><path d="M3 4h28L17 24z" fill="#14122a"/></svg><span id="pt">KLIZI</span></div></button>
+ <button class="pad" id="pjump"><div><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 22h28L17 2z" fill="#14122a"/></svg>SKOČI</div></button>
  <div id="toast"></div>
+ <div class="sr" id="sro" aria-live="polite"></div>
 </div>
 
 <section class="scr on" id="menu">
  <div class="panel">
-  <h1>Super Hrčak</h1>
-  <p class="sub">Hrčak trči sam. Ti skačeš, kliziš i otvaraš velike prstenove tačnim računom.</p>
-  <div class="grid">
-   <div>
-    <label class="nm" for="nm">Tvoje ime <input id="nm" maxlength="16" autocomplete="off" placeholder="upiši ime"></label>
-    <p id="err" role="alert" style="margin:0 0 4px;color:#C0392B;font-weight:700;min-height:1em"></p>
-    <p class="how" style="margin:0 0 4px">Riješi račun na vrhu ekrana. Ako je tačan odgovor u mjehuriću gore, skoči. Ako je dolje, samo trči kroz njega.</p>
-    <label class="tog"><input type="checkbox" id="auto" checked><span>Nivo raste sam<small>Svaka 4 otvorena prstena hrčak trči brže. Kad stigne do najveće brzine, ide sljedeći nivo računa.</small></span></label>
-    <div class="row"><button class="big" id="go">Trči ▶</button></div>
-   </div>
-   <div>
-    <div class="lvs" id="lvs" role="group" aria-label="Nivo"></div>
-   </div>
+  <div class="toprow">
+   <div><h1>Super Hrčak</h1><p class="lead">Hrčak trči sam. Ako je tačan odgovor gore, skoči. Ako je dolje, pusti ga da trči.</p></div>
+   <div><label class="lbl" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
   </div>
-  <div class="how" style="margin-top:16px">
-   <p><b>Laptop:</b> strelica gore, W ili razmak je skok. Strelica dolje ili S je klizanje. P je pauza.</p>
-   <p><b>Tablet:</b> dugme SKOČI desno, KLIZI lijevo. Tap bilo gdje na igri je isto skok.</p>
-   <p>Gljivu preskoči, ispod balvana se provuci. Prstenovi te čuvaju: ako se udariš, ispadnu ti prstenovi. Bez prstenova gubiš život. Pogrešan odgovor uvijek košta život. Imaš 3 života.</p>
+  <p class="err" id="err" role="alert"></p>
+  <div class="lv" id="lv" role="group" aria-label="Izaberi nivo"></div>
+  <div class="togs">
+   <label class="tog"><input type="checkbox" id="prac"><i></i><span>Vježba<small>Bez života, hrčak čeka tvoj odgovor</small></span></label>
+   <label class="tog"><input type="checkbox" id="auto"><i></i><span>Sam pređi na sljedeći nivo<small>Isključeno: poslije nivoa biraš šta dalje</small></span></label>
   </div>
-  <div class="row"><button class="sec" id="tb">Top 10 lista</button><a class="sec" href="../" target="_top">Napusti igru</a></div>
+  <div class="row3"><button class="big" id="go">Kreni</button><button class="sec" id="tb">Rang liste</button><a class="sec" href="../" target="_top">Napusti igru</a></div>
+  <p class="keys">Laptop: strelica gore ili razmak je skok, strelica dolje je klizanje. Tablet: dugmad na ekranu.</p>
  </div>
 </section>
 
 <section class="scr" id="pause">
- <div class="panel" style="width:min(420px,100%);text-align:center">
+ <div class="panel center" style="width:min(440px,100%)">
   <h2>Pauza</h2>
-  <div class="row" style="flex-direction:column;align-items:stretch">
-   <button class="big" id="res">Nastavi</button>
-   <button class="sec" id="quit">Završi igru</button>
-   <a class="sec" href="../" target="_top">Napusti igru</a>
-  </div>
+  <div class="stack"><button class="big" id="res">Nastavi</button><button class="sec" id="quit">Završi igru</button><a class="sec" href="../" target="_top">Napusti igru</a></div>
+ </div>
+</section>
+
+<section class="scr" id="win">
+ <div class="panel center" style="width:min(680px,100%)">
+  <div class="stars" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
+  <h1 id="wt" style="overflow-wrap:anywhere">Bravo!</h1>
+  <h2 id="wl" style="color:#fff"></h2>
+  <p class="msg" id="wm"></p>
+  <div class="row3"><button class="big" id="wnext">Trči nivo 2</button><button class="sec" id="wagain">Ponovi nivo 1</button></div>
+  <div class="row3"><button class="sec" id="wtb">Rang liste</button><a class="sec" href="../" target="_top">Napusti igru</a></div>
+ </div>
+</section>
+
+<section class="scr" id="rot">
+ <div class="panel center" style="width:min(480px,100%)">
+  <h2>Okreni mobitel</h2>
+  <p style="margin:0">Hrčak vidi dalje kad je ekran položen.</p>
+  <div class="rotpic" aria-hidden="true"><svg width="66" height="112" shape-rendering="crispEdges"><rect x="4" y="4" width="58" height="104" fill="#fff" stroke="#14122a" stroke-width="6"/></svg><svg width="34" height="34" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z" fill="#ffd700"/></svg><svg width="124" height="70" shape-rendering="crispEdges"><rect x="4" y="4" width="116" height="62" fill="#fff" stroke="#14122a" stroke-width="6"/><rect x="7" y="48" width="110" height="15" fill="#00cc00"/><rect x="28" y="34" width="16" height="14" fill="#2f6dff"/></svg></div>
+  <button class="big" id="rgo">Počni</button>
  </div>
 </section>
 
 <section class="scr" id="over">
- <div class="panel">
-  <div class="grid">
-   <div>
-    <h2 id="ovt">Bravo!</h2>
-    <div class="bigs" id="ovs">0</div>
-    <div class="stats" id="ovst"></div>
-    <div class="row">
-     <button class="big" id="again">Trči ponovo</button>
-     <button class="sec" id="tomenu">Promijeni nivo</button>
-     <a class="sec" href="../" target="_top">Napusti igru</a>
-    </div>
-   </div>
-   <div><h2>Top 10</h2><ol class="top" id="ovtop"></ol></div>
-  </div>
+ <div class="panel" style="width:min(780px,100%)">
+  <h2 id="ovt">Bravo!</h2>
+  <div class="score" id="ovs">0</div>
+  <p class="msg" id="ovm"></p>
+  <div class="stats" id="ovst"></div>
+  <div class="row3"><button class="big" id="again">Trči ponovo</button><button class="sec" id="tomenu">Promijeni nivo</button><button class="sec" id="otb">Rang liste</button></div>
+  <a class="sec" style="margin-top:14px" href="../" target="_top">Napusti igru</a>
  </div>
 </section>
 
 <section class="scr" id="board">
- <div class="panel" style="width:min(560px,100%)">
-  <h2>Top 10</h2>
-  <ol class="top" id="btop"></ol>
-  <div class="row"><button class="sec" id="bclose">Zatvori</button></div>
+ <div class="panel">
+  <h2 class="center">Rang liste</h2>
+  <div class="tabs" id="btabs"></div>
+  <div class="cols3" id="bcols"></div>
+  <button class="sec" id="bclose">Zatvori</button>
  </div>
 </section>
 
 <script>
 {
-const NAME='Super Hrčak',KEY='hr.top';
 const $=s=>document.querySelector(s);
 const R=Math.random,rnd=(a,b)=>a+Math.floor(R()*(b-a+1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OUT='#14122a',PX='"Press Start 2P"';
 
 /* ================= canvas & scale ================= */
@@ -194,10 +233,10 @@ let W=400,H=225,GY=180;
 function resize(){
  const a=(cv.clientWidth||innerWidth)/(cv.clientHeight||innerHeight);
  if(a>=300/225){H=225;W=clamp(Math.round(225*a),300,520)}else{W=300;H=clamp(Math.round(300/a),225,720)}
- GY=H-45;cv.width=W;cv.height=H;x.imageSmoothingEnabled=false;
+ const oy=GY;GY=H-45;if(G&&GY!==oy){const d=GY-oy;G.py+=d;for(const o of G.objs)if(o.y!==undefined)o.y+=d}
+ cv.width=W;cv.height=H;x.imageSmoothingEnabled=false;
  if(ready)buildGroundStrip();
 }
-addEventListener('resize',resize);
 
 /* ================= pixel sprite maker ================= */
 function pix(w,h,draw,pal,outline=true){
@@ -260,8 +299,8 @@ function buildSprites(){
   g.fillStyle='#fff';g.fillRect(c-Rr+5,c-8,2,6);g.fillRect(c-12,c-Rr+5,6,2);},RP);
  SP.gateC=big(false);SP.gateO=big(true);
  // bubble
- SP.bub=pix(28,28,g=>{ell(g,14,14,13.5,13.5,'#7ad7ff');ell(g,14,14,11.5,11.5,'#e8f8ff');ell(g,8,8,3.4,2.2,'#ffffff',-.6)},['#7ad7ff','#e8f8ff','#ffffff']);
- SP.bubBad=pix(28,28,g=>{ell(g,14,14,13.5,13.5,'#ff6b5a');ell(g,14,14,11.5,11.5,'#ffe0dc')},['#ff6b5a','#ffe0dc']);
+ SP.bub=pix(40,40,g=>{ell(g,20,20,19.5,19.5,'#1a6fd0');ell(g,20,20,17.5,17.5,'#e8f8ff');ell(g,12,8.5,4,2,'#ffffff',-.6)},['#1a6fd0','#e8f8ff','#ffffff']);
+ SP.bubBad=pix(40,40,g=>{ell(g,20,20,19.5,19.5,'#ff6b5a');ell(g,20,20,17.5,17.5,'#ffe0dc')},['#ff6b5a','#ffe0dc']);
  // obstacles
  SP.burr=[0,1].map(f=>pix(18,16,g=>{ // red-white toadstool (f=1 squashed for hopping)
   const sq=f?1:0;
@@ -292,9 +331,8 @@ function buildSprites(){
  // hard-edge it
  const d=g.getImageData(0,0,400,80);for(let i=3;i<d.data.length;i+=4)d.data[i]=d.data[i]<110?0:255;g.putImageData(d,0,0);
  SP.mtn=m;
- $('#lives').innerHTML='';
- const url=(()=>{const c=document.createElement('canvas');c.width=SP.head.width*3;c.height=SP.head.height*3;const cc=c.getContext('2d');cc.imageSmoothingEnabled=false;cc.drawImage(SP.head,0,0,c.width,c.height);return c.toDataURL()})();
- for(let i=0;i<3;i++){const im=new Image();im.src=url;im.alt='';$('#lives').appendChild(im)}
+ const url=(s,k)=>{const q=document.createElement('canvas');q.width=s.width*k;q.height=s.height*k;const u=q.getContext('2d');u.imageSmoothingEnabled=false;u.drawImage(s,0,0,q.width,q.height);return q.toDataURL()};
+ SP.headUrl=url(SP.head,3);$('#ri').src=url(SP.ring[0],3);document.querySelectorAll('.stars img').forEach(im=>im.src=url(SP.gateO,1));
  buildGroundStrip();
 }
 function buildGroundStrip(){
@@ -314,6 +352,7 @@ const ac=()=>{if(!actx){try{actx=new(window.AudioContext||window.webkitAudioCont
 function tone(f,d,type='square',v=.06,t0=0,f2){const a=ac();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function sfx(k){
  if(k==='ring'){tone(1320,.07,'square',.045);tone(1980,.16,'square',.04,.06)}
+ else if(k==='tick')tone(660,.06);
  else if(k==='jump')tone(300,.16,'square',.05,0,700);
  else if(k==='spring')tone(220,.3,'square',.06,0,1100);
  else if(k==='slide')tone(160,.12,'triangle',.07,0,90);
@@ -327,253 +366,316 @@ function sfx(k){
  else if(k==='over')[392,330,262,196].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.18));
 }
 
-/* ================= math ================= */
-const LV={A:[['+ i − do 10','7 + 2'],['+ i − do 20, s prelazom','8 + 6'],['Tablica množenja','6 × 7'],['Dijeljenje','42 : 6'],['+ i − do 100','45 + 38'],['Jednačine s nepoznatim','? + 7 = 15']],
- C:[['Skupi tačno do 10','10'],['Skupi tačno do 20','20'],['Desetice do 100','100'],['Skupi tačno do 100','100'],['Oduzimaj do nule','0'],['Množi do cilja','×']]};
-function qA(lv){
- let t,a,b,ans;const s=R()<.5;
- if(lv===0){if(s){a=rnd(1,8);b=rnd(1,10-a);t=`${a} + ${b}`;ans=a+b}else{a=rnd(3,10);b=rnd(1,a-1);t=`${a} − ${b}`;ans=a-b}}
- else if(lv===1){if(s){a=rnd(3,9);b=rnd(11-a,9);t=`${a} + ${b}`;ans=a+b}else{a=rnd(11,18);b=rnd(a-9,9);t=`${a} − ${b}`;ans=a-b}}
- else if(lv===2){a=rnd(2,10);b=rnd(2,10);t=`${a} × ${b}`;ans=a*b}
- else if(lv===3){b=rnd(2,10);ans=rnd(2,10);t=`${b*ans} : ${b}`}
- else if(lv===4){if(s){a=rnd(15,79);b=rnd(11,99-a);t=`${a} + ${b}`;ans=a+b}else{a=rnd(31,99);b=rnd(11,a-6);t=`${a} − ${b}`;ans=a-b}}
- else{const k=rnd(0,3);
-  if(k===0){a=rnd(3,40);b=rnd(4,40);t=`? + ${b} = ${a+b}`;ans=a}
-  else if(k===1){a=rnd(20,60);b=rnd(4,a-3);t=`${a} − ? = ${a-b}`;ans=b}
-  else if(k===2){a=rnd(2,10);b=rnd(2,10);t=`${a} × ? = ${a*b}`;ans=b}
-  else{b=rnd(2,9);a=rnd(2,10);t=`? : ${b} = ${a}`;ans=a*b}}
- const c=[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10];if(lv===2||lv===5){c.push(ans+(b||2),ans-(b||2))}
- const pool=c.filter(v=>v>=0&&v!==ans&&(lv>=4||Math.abs(v-ans)<10));
- return{txt:/=/.test(t)?t:t+' = ?',ans,bad:pick(pool)};
+/* ================= nivoi i zadaci ================= */
+const GOAL=20,HALF=10,M='−',X='×';
+const LV=[
+ {n:'Lako',d:'Plus i minus do 20',ex:'8 + 6',f:1,next:'Sad do 20!'},
+ {n:'Srednje',d:'Plus i minus do 100',ex:'45 + 8',f:1.5,next:'Sad preko desetice!'},
+ {n:'Teško',d:'Množenje i dijeljenje',ex:'7 × 6',f:2,next:'Sad dijeljenje!'}];
+const RES={'+':(a,b)=>a+b,[M]:(a,b)=>a-b,[X]:(a,b)=>a*b,':':(a,b)=>a/b};
+const task=(a,op,b,k)=>{const ans=RES[op](a,b);return{a,op,b,ans,k,q:`${a} ${op} ${b} = ?`,full:`${a} ${op} ${b} = ${ans}`}};
+/* k = vrsta zadatka, po njoj se biraju pomoć i pogrešan broj */
+const MAKE={
+ a10:()=>{const a=rnd(1,8);return task(a,'+',rnd(a===1?2:1,10-a),'dots')},
+ s10:()=>{const a=rnd(3,10);return task(a,M,rnd(1,a-1),'dots')},
+ a20e:()=>{const u=rnd(1,7);return task(10+u,'+',rnd(1,9-u),'dots')},
+ s20e:()=>{const u=rnd(2,9);return task(10+u,M,rnd(1,u-1),'dots')},
+ a20:()=>{const a=rnd(3,9);return task(a,'+',rnd(11-a,9),'dots')},
+ s20:()=>{const a=rnd(11,17);return task(a,M,rnd(a-9,9),'dots')},
+ a100t:()=>{const a=rnd(1,7);return task(a*10,'+',rnd(1,9-a)*10,'tens')},
+ s100t:()=>{const a=rnd(3,9);return task(a*10,M,rnd(1,a-1)*10,'tens')},
+ a100u:()=>{const u=rnd(1,7);return task(rnd(2,8)*10+u,'+',rnd(1,9-u),'unit')},
+ s100u:()=>{const u=rnd(2,9);return task(rnd(2,9)*10+u,M,rnd(1,u-1),'unit')},
+ a100d:()=>{const t=rnd(2,6),u=rnd(1,7);return task(t*10+u,'+',rnd(1,8-t)*10+rnd(1,9-u),'split')},
+ s100d:()=>{const t=rnd(4,9),u=rnd(3,9);return task(t*10+u,M,rnd(1,t-1)*10+rnd(1,u-1),'split')},
+ a100c:()=>{const u=rnd(3,9);return task(rnd(2,8)*10+u,'+',rnd(11-u,9),'cross')},
+ s100c:()=>{const u=rnd(1,7);return task(rnd(3,9)*10+u,M,rnd(u+1,9),'cross')},
+ m1:()=>{const p=shuffle([rnd(2,5),rnd(2,9)]);return task(p[0],X,p[1],'mul')},
+ m2:()=>{const p=shuffle([rnd(6,9),rnd(3,9)]);return task(p[0],X,p[1],'mul')},
+ d1:()=>{const b=rnd(2,5),c=rnd(2,9);return task(b*c,':',b,'div')},
+ d2:()=>{const b=rnd(6,9),c=rnd(2,9);return task(b*c,':',b,'div')}};
+/* svaki nivo: dvije polovine po 10 zadataka, svaka od lakšeg ka težem */
+const PLAN=[
+ [['a10','a10','a10','s10','s10'],['a10','a10','s10','s10','s10'],['a20e','s20e','a20e','s20e'],['a20','a20','a20','s20','s20','s20']],
+ [['a100t','s100t','a100u','s100u'],['a100u','s100u','a100d','a100d','s100d','s100d'],['a100c','a100c','a100c','s100c','s100c'],['a100c','a100c','s100c','s100c','s100c']],
+ [['m1','m1','m1','m1','m1'],['m2','m2','m2','m2','m2'],['d1','d1','d1','d1','d1'],['d2','d2','d2','d2','d2']]];
+function deck(L){
+ const used=new Set(),out=[];
+ PLAN[L-1].forEach((g,i)=>{for(const k of shuffle(g.slice())){let p,id;
+  do{p=MAKE[k]();id=(p.op==='+'||p.op===X?[Math.min(p.a,p.b),Math.max(p.a,p.b)]:[p.a,p.b]).join(p.op)}while(used.has(id));
+  used.add(id);p.half=i<2?0:1;out.push(p)}});
+ return out;
 }
-function qC(lv){
- // returns {op,start,target,pairs:[[good,bad],...]}
- const mk=(n,lo,hi,step=1)=>{const g=[];for(let i=0;i<n;i++)g.push(rnd(lo/step,hi/step)*step);return g};
- const dec=(v,lo,hi,step=1)=>{let d;do{d=v+pick([-3,-2,-1,1,2,3])*step}while(d<lo||d>hi||d===v);return d};
- let op='+',start=0,g,lo,hi,st=1;
- for(;;){
-  if(lv===0){g=mk(2,1,5);lo=1;hi=6}
-  else if(lv===1){g=mk(3,2,9);lo=1;hi=10}
-  else if(lv===2){g=mk(3,10,40,10);lo=10;hi=50;st=10}
-  else if(lv===3){g=mk(3,5,35);lo=2;hi=40}
-  else if(lv===4){op='−';g=mk(3,2,15);lo=1;hi=18}
-  else{op='×';g=mk(3,2,4);lo=2;hi=5}
-  const sum=g.reduce((a,b)=>a+b,0),prod=g.reduce((a,b)=>a*b,1);
-  if(lv===0&&sum>10)continue;if(lv===1&&(sum>20||sum<10))continue;if(lv===2&&sum>100)continue;if(lv===3&&(sum>100||sum<30))continue;
-  if(op==='+'){start=0;var target=sum}else if(op==='−'){start=sum;target=0}else{start=1;target=prod}
-  return{op,start,target,pairs:g.map(v=>[v,dec(v,lo,hi,st)])};
- }
+/* pogrešan broj je tipična greška, uvijek različit od tačnog */
+function wrong(p){
+ const{a,b,ans}=p;let c;
+ if(p.k==='dots')c=[ans+1,ans-1,ans+2,ans-2].filter(v=>v<=20);
+ else if(p.k==='tens')c=[ans+10,ans-10];
+ else if(p.k==='unit')c=[ans+1,ans-1,ans+2,ans-2];
+ else if(p.k==='split')c=[ans+10,ans-10,ans+1,ans-1];
+ else if(p.k==='cross')c=[p.op==='+'?ans-10:ans+10,p.op==='+'?ans-10:ans+10,ans+1,ans-1];
+ else if(p.k==='mul')c=[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b];
+ else c=[ans+1,ans-1,ans+2];
+ return pick(c.filter(v=>v>0&&v<100&&v!==ans));
 }
-const applyOp=(op,cur,v)=>op==='+'?cur+v:op==='−'?cur-v:cur*v;
-const opTxt=(op,v)=>(op==='+'?'+':op==='−'?'-':'×')+v;
+function hintHTML(p,done){
+ const{a,b,op,ans}=p,e=done?ans:'?';
+ if(p.k==='dots'){let d='';const n=op==='+'?a+b:a;
+  for(let i=0;i<n;i++)d+=(i===10?'<i class="g"></i>':'')+`<i class="${op==='+'?(i<a?'':'b'):(i>=a-b?'x':'')}"></i>`;
+  return`<div class="dots">${d}</div>`}
+ if(p.k==='tens')return`${a/10} ${op} ${b/10} = ${done?ans/10:'?'} &nbsp;pa dodaj nulu`;
+ if(p.k==='unit')return`${a%10} ${op} ${b} = ${done?ans%10:'?'} &nbsp;desetice ostaju iste`;
+ const mid=(s,r)=>`${a} ${op} ${s} = ${RES[op](a,s)}, &nbsp;pa&nbsp; ${RES[op](a,s)} ${op} ${r} = ${e}`;
+ if(p.k==='split')return mid(b-b%10,b%10);
+ if(p.k==='cross'){const s=op==='+'?10-a%10:a%10;return mid(s,b-s)}
+ if(p.k==='mul'){const m=Math.max(a,b),k=Math.min(a,b);return k===2?`${m} + ${m} = ${e}`:Array.from({length:k-1},(_,i)=>m*(i+1)).join(', ')+', '+e}
+ return`${b} ${X} ${e} = ${a}`;
+}
 
-/* ================= game state ================= */
+/* ================= postavke i liste ================= */
+const S=Object.assign({name:store.get('hr.name',''),level:1,auto:false,prac:false},store.get('hr.set2',{}));S.level=clamp(S.level,1,3);
+const save=()=>store.set('hr.set2',S);
+const KEYS=['hr.scores.l1','hr.scores.l2','hr.scores.l3'];
+const scores=L=>store.get(KEYS[L-1],[]);
+function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEYS[L-1],top);return top.findIndex(q=>q.id===e.id)+1}
+let boardTab=1,lastId=null;
+function renderBoard(L){
+ boardTab=L||boardTab;
+ $('#btabs').innerHTML=LV.map((l,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${boardTab===i+1}">Nivo ${i+1}</button>`).join('');
+ $('#bcols').innerHTML=LV.map((l,i)=>{const s=scores(i+1).slice(0,10);
+  return`<div class="col3 ${boardTab===i+1?'on':''}"><h3>Nivo ${i+1}<span>${l.d}</span></h3><ol class="top">`+
+   (s.length?s.map((e,j)=>`<li class="${lastId&&e.id===lastId?'me':''}"><span class="n">${j+1}.</span><span class="nm">${esc(e.n)}${e.c>=GOAL?' <span role="img" aria-label="savladan nivo">★</span>':''}</span><b>${esc(e.s)}</b></li>`).join(''):'<li class="empty">Još nema rezultata.</li>')+'</ol></div>'}).join('');
+}
+$('#btabs').onclick=e=>{const b=e.target.closest('button');if(b)renderBoard(+b.dataset.t)};
+
+/* ================= stanje igre ================= */
 let G=null,ready=false,lastT=0;
-const inp={jump:false,jumpBuf:0,down:false};
-const SPEED={A:[95,105,110,115,120,125],C:[88,94,98,102,104,108]};
-// brzina raste u koracima (svaka 4 otvorena prstena); tek kad se dostigne najveća brzina na kojoj se još realno igra, ide sljedeći nivo računa
-const VMIN=95,VMAX=160,VSTEP=13,PER_STEP=4;
-const vStart=lv=>VMIN+lv*2;
-const GRAV=950,JV=315;
-function newGame(){
- const name=($('#nm').value.trim()||'Igrač').slice(0,16);store.set('hr.name',name);
- G={name,mode:sel.mode,lv:sel.lv,auto:$('#auto').checked,score:0,rings:0,lives:3,time:0,
-  px:40,py:GY,vy:0,ground:true,coyote:0,slide:0,ball:false,inv:0,spd:0,slow:1,ang:0,trail:[],
-  st:'run',stT:0,objs:[],parts:[],pops:[],gates:[],nextGate:520,genX:0,cur:null,lvGates:0,opened:0,first:0,total:0,ringsAll:0,bounceGate:null,paused:false};
- G.spd=vStart(G.lv);G.spdSt=0;
- store.set('hr.mode',G.mode);store.set('hr.lv',G.lv);store.set('hr.auto',G.auto);
- genUntil(W+400);
- renderLives();$('#hud').classList.add('on');show(null);setBanner();
- toast('Nivo '+(G.lv+1),1.2);
+const inp={jumpBuf:0,down:false};
+/* tri brzine; ARRIVE = sekundi od zadatka do mjehurića, SEE = koliko dugo se brojevi vide prije odluke */
+const SPEEDS=[95,124,152],ARRIVE=[8,6.6,5.8],SEE=2.4;
+const GRAV=950,JV=315,HI=68,LO=21,AIM=1.6; /* visine mjehurića; AIM = skok do ovoliko sekundi prije mjehurića sigurno stiže do gornjeg */
+const BON=50; /* svakih 50 prstenova novi život */
+const camOff=()=>W*(W<=300?.2:.27);
+function startLevel(L){
+ clearTimeout(winTimer);S.level=L;save();lastId=null;
+ G={lv:L,f:LV[L-1].f,prac:S.prac,deck:deck(L),half:0,inHalf:0,sp:0,v:SPEEDS[0],score:0,rings:0,ringSum:0,lives:3,streak:0,best:0,correct:0,wrongs:0,
+  px:40,py:GY,vy:0,g:GRAV,ground:true,coyote:0,slide:0,ball:false,aim:null,inv:0,slow:1,ang:0,trail:[],cam:40-camOff(),
+  st:'count',stT:0,cd:3,cdN:0,objs:[],parts:[],pops:[],gates:[],nextGate:0,genX:0,qT:0,showQ:false,hintOn:false,endT:0,beams:0,fw:0,paused:false};
+ G.nextGate=G.px+SPEEDS[0]*ARRIVE[0]+GAP;G.genX=G.px+260;
+ inp.jumpBuf=0;inp.down=false;
+ genUntil(G.cam+W+400);
+ document.body.classList.toggle('canslide',L>1);setWait(false);
+ $('#hud').classList.add('on');show('');hud();
+ $('#q').className='';$('#q').textContent='Spremi se';setHint('');
+ ask();
 }
-function curGate(){return G.gates.find(g=>!g.done)}
+const curGate=()=>G.gates.find(g=>!g.done);
+/* novi zadatak dobija prva kapija ispred hrčka; mjehurići su tada još van ekrana */
+function ask(){
+ const g=curGate(),p=G.deck[0];if(!g||!p)return;
+ g.p=p;let hi=R()<.5;if(G.same>=2)hi=!G.lastHi;G.same=hi===G.lastHi?G.same+1:1;G.lastHi=hi;
+ const w=wrong(p);g.bubs[0].good=hi;g.bubs[1].good=!hi;g.bubs[0].v=hi?p.ans:w;g.bubs[1].v=hi?w:p.ans;
+ g.d0=g.bubs[0].x-G.px;
+}
+function showTask(){
+ const g=curGate();if(!g||!g.p)return;G.showQ=true;G.hintOn=false;
+ $('#q').className='';$('#q').textContent=g.p.q;setHint(G.correct+G.wrongs<2?'Odgovor gore: skoči. Odgovor dolje: samo trči.':'');
+ $('#sro').textContent=`Gore ${g.bubs[0].v}, dolje ${g.bubs[1].v}`;
+}
+function setHint(h){$('#hint').innerHTML=h||'';$('#hint').classList.toggle('on',!!h)}
 
-/* ---------- level generation ---------- */
-function genUntil(X){
- while(G.genX<X){
-  const gx=G.nextGate;
-  // gate
-  const gate={t:'gate',x:gx,done:false,open:false,lv:G.lv,taken:null};
-  let clean;
-  if(G.mode==='A'){const q=qA(G.lv);gate.q=q;const hiGood=R()<.5;
-   const bx=gx-120;gate.bubs=[{t:'bub',x:bx,y:GY-62,v:q.ans,good:hiGood,gate},{t:'bub',x:bx,y:GY-14,v:q.bad,good:!hiGood,gate}];
-   if(hiGood){gate.bubs[1].v=q.bad;gate.bubs[0].v=q.ans}else{gate.bubs[0].v=q.bad;gate.bubs[1].v=q.ans}
-   G.objs.push(...gate.bubs);clean=bx-110}
-  else{const q=qC(G.lv);gate.q=q;gate.cur=q.start;gate.bubs=[];const n=q.pairs.length;
-   q.pairs.forEach((pr,i)=>{const bx=gx-120-(n-1-i)*120;const hiGood=R()<.5;
-    const pair={};const a={t:'bub',x:bx,y:GY-62,v:hiGood?pr[0]:pr[1],gate,pair},b={t:'bub',x:bx,y:GY-14,v:hiGood?pr[1]:pr[0],gate,pair};
-    gate.bubs.push(a,b);G.objs.push(a,b)});
-   clean=gx-120-(n-1)*120-110}
-  G.objs.push(gate);G.gates.push(gate);
-  fill(G.genX+ (G.genX?150:260),clean);
-  // rings after gate
+/* ---------- staza ---------- */
+const GAP=120; /* od mjehurića do prstena */
+function genUntil(to){
+ while(G.genX<to){
+  const gx=G.nextGate,bx=gx-GAP,gate={t:'gate',x:gx,done:false,open:false,taken:null,p:null};
+  gate.bubs=[HI,LO].map(h=>({t:'bub',x:bx,y:GY-h,v:'',good:false,gate}));
+  G.objs.push(...gate.bubs,gate);G.gates.push(gate);
+  fill(G.genX,bx-280);
   for(let i=0;i<4;i++)G.objs.push({t:'ring',x:gx+70+i*16,y:GY-14});
-  G.genX=gx+40;
-  const gap=(G.mode==='A'?820:780+360)+G.lv*30;
-  G.nextGate=gx+gap;
+  G.genX=gx+190;G.nextGate=gx+SPEEDS[G.sp]*ARRIVE[G.sp]+GAP;
  }
 }
+/* prepreke samo u prvom dijelu, pred mjehurićima je čisto da dijete može misliti; balvan (klizanje) tek od nivoa 2 */
 function fill(a,b){
- let X=a;const dens=[1,1.4,1.8,2.2,2.4,2.6][G.lv];
- while(X<b-60){
-  const room=b-X;const r=R()*dens;let used=0;
-  const choices=['rings','burr','beam','spring','plat'];
-  let k=pick(choices);if(G.lv===0&&k==='beam'&&R()<.4)k='rings';
-  if(k==='rings'){const n=rnd(4,6);for(let i=0;i<n;i++)G.objs.push({t:'ring',x:X+i*16,y:GY-14});used=n*16}
-  else if(k==='burr'){G.objs.push({t:'burr',x:X+20,w:14,h:13,roll:G.lv>=3&&R()<.35?28:0});for(let i=0;i<3;i++)G.objs.push({t:'ring',x:X+6+i*14,y:GY-36-(i===1?10:0)});used=60}
-  else if(k==='beam'){G.objs.push({t:'beam',x:X+10,w:46});for(let i=0;i<3;i++)G.objs.push({t:'ring',x:X+16+i*14,y:GY-8});used=70}
-  else if(k==='spring'&&room>200){G.objs.push({t:'spring',x:X+10,f:0});for(let i=0;i<6;i++){const u=i/5;G.objs.push({t:'ring',x:X+40+i*22,y:GY-70-Math.sin(u*Math.PI)*60})}used=170}
-  else if(k==='plat'&&room>150){const w=rnd(6,9)*8;G.objs.push({t:'plat',x:X+20,y:GY-40,w});for(let i=0;i<4;i++)G.objs.push({t:'ring',x:X+30+i*16,y:GY-52});used=w+40}
-  else continue;
-  X+=used+rnd(70,120)/Math.max(.8,r);
+ let at=a,last='';
+ while(at<b){
+  const room=b-at,ch=['rings','burr','burr','plat'];if(room>170)ch.push('spring');if(G.lv>1)ch.push('beam','beam');
+  const k=pick(ch.filter(c=>c!==last));last=k;let used;
+  if(k==='rings'){const n=rnd(4,6);for(let i=0;i<n;i++)G.objs.push({t:'ring',x:at+i*16,y:GY-14});used=n*16}
+  else if(k==='burr'){G.objs.push({t:'burr',x:at+20,w:14,h:13});for(let i=0;i<3;i++)G.objs.push({t:'ring',x:at+13+i*14,y:GY-36-(i===1?10:0)});used=60}
+  else if(k==='beam'){G.objs.push({t:'beam',x:at+10,w:46});for(let i=0;i<3;i++)G.objs.push({t:'ring',x:at+16+i*14,y:GY-8});used=70}
+  else if(k==='spring'){G.objs.push({t:'spring',x:at+10,f:0});for(let i=0;i<6;i++)G.objs.push({t:'ring',x:at+40+i*22,y:GY-70-Math.sin(i/5*Math.PI)*60});used=170}
+  else{const w=rnd(6,9)*8;G.objs.push({t:'plat',x:at+20,y:GY-40,w});for(let i=0;i<4;i++)G.objs.push({t:'ring',x:at+28+i*14,y:GY-52});used=w+40}
+  at+=used+SPEEDS[G.sp]*(G.lv===1?1.1:.95);
  }
 }
 
-/* ---------- helpers ---------- */
+/* ---------- pomoćne ---------- */
 function toast(t,d=1){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),d*1000)}
-function pop(t,X,Y,col='#fff'){G.pops.push({t,x:X,y:Y,life:1,col})}
-function spark(X,Y,n=8,cols=['#ffffff','#ffef8a','#FFD700']){for(let i=0;i<n;i++){const a=R()*6.28,s=40+R()*90;G.parts.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+R()*.4,c:pick(cols),k:'s'})}}
-function dust(X,Y){G.parts.push({x:X,y:Y,vx:-20-R()*20,vy:-8-R()*10,life:.4,c:'#f2e6d0',k:'d'})}
-function setBanner(state){
- const g=curGate();const B=$('#banner');B.classList.remove('ok','bad');
- if(!g){B.classList.add('hide');return}B.classList.remove('hide');
- if(G.mode==='A'){$('#bq').textContent=g.q.txt.replace(/\?$/,state==='ok'||state==='bad'?String(g.q.ans):'?');$('#bc').classList.add('hide');
-  $('#bs').textContent=state==='ok'?'Tačno! Prsten je otvoren.':state==='bad'?'Tačno je '+g.q.ans+'.':'Skoči do mjehurića gore ili trči kroz mjehurić dolje.';}
- else{const q=g.q;$('#bc').classList.remove('hide');
-  const goal=q.op==='+'?`Skupi tačno ${q.target}`:q.op==='−'?`Od ${q.start} stigni do 0`:`Od 1 množenjem do ${q.target}`;
-  $('#bq').textContent=goal;
-  $('#bc').textContent=(q.op==='−'?'IMAŠ ':'IMAŠ ')+g.cur+' / '+q.target;
-  const over=(q.op==='+'||q.op==='×')?g.cur>q.target:g.cur<0;
-  $('#bs').textContent=state==='ok'?'Bravo! Prsten je otvoren.':state==='bad'?'Moglo je: '+q.pairs.map(p=>opTxt(q.op,p[0]).replace('-','−')).join('  '):over?'Previše! Prsten ostaje zatvoren.':'Iz svakog para uzmi jedan broj: gore skoči, dolje trči.';
-  if(over&&!state)B.classList.add('bad');}
- if(state==='ok')B.classList.add('ok');if(state==='bad')B.classList.add('bad');
+function pop(t,px,py,col='#fff'){G.pops.push({t,x:px,y:py,life:1,col})}
+function spark(px,py,n=8,cols=['#ffffff','#ffef8a','#FFD700'],s0=40){if(RM)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=R()*6.28,s=s0+R()*90;G.parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+R()*.4,c:pick(cols),k:'s'})}}
+function dust(px,py){G.parts.push({x:px,y:py,vx:-20-R()*20,vy:-8-R()*10,life:.4,c:'#f2e6d0',k:'d'})}
+function hud(){
+ $('#hs').textContent=G.score;$('#hr').textContent=G.rings;
+ $('#progt').textContent=G.correct+'/'+GOAL;$('#prog .bar i').style.width=G.correct/GOAL*100+'%';
+ const l=$('#lives');
+ l.innerHTML=G.prac?'Vježba':Array.from({length:Math.max(3,G.lives)},(_,i)=>`<img alt="" src="${SP.headUrl}" class="${i<G.lives?'':'off'}">`).join('');
+ l.setAttribute('aria-label',G.prac?'Vježba bez života':'Životi: '+G.lives);
 }
-function renderLives(){[...$('#lives').children].forEach((im,i)=>im.classList.toggle('off',i>=G.lives))}
-const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+/* vježba: hrčak stane ispred mjehurića i čeka odluku */
+function setWait(on){
+ document.body.classList.toggle('wait',on);$('#pt').textContent=on?'TRČI':'KLIZI';$('#pi').style.transform=on?'rotate(-90deg)':'';
+ if(G&&on){G.st='wait';inp.jumpBuf=0;inp.down=false}
+}
+function runOn(){if(G&&G.st==='wait'){const g=curGate();if(g)g.go=true;setWait(false);G.st='run'}}
 
-/* ---------- hits ---------- */
+/* ---------- udarac o prepreku: ispadne do 10 prstenova, život ostaje ---------- */
 function hurt(){
  if(G.inv>0||G.st!=='run')return;
- sfx('hit');G.inv=1.6;G.slow=.45;G.vy=-170;G.ground=false;G.ball=false;G.slide=0;
- if(G.rings>0){const n=Math.min(G.rings,10);for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*i/Math.max(1,n-1));G.objs.push({t:'lr',x:G.px,y:G.py-14,vx:Math.cos(a)*110+20,vy:Math.sin(a)*170,life:2.6,delay:.5})}
-  G.rings=0;pop('Ups!',G.px,G.py-34,'#ff6b5a')}
- else{G.lives--;renderLives();pop('-1 ♥',G.px,G.py-34,'#ff6b5a');if(G.lives<=0){G.st='dead';G.stT=0}}
+ sfx('hit');G.inv=1.6;G.slow=.45;G.vy=-170;G.g=GRAV;G.ground=false;G.ball=false;G.slide=0;
+ const n=Math.min(G.rings,10);G.rings-=n;
+ for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*i/Math.max(1,n-1));G.objs.push({t:'lr',x:G.px,y:G.py-14,vx:Math.cos(a)*110+20,vy:Math.sin(a)*170,life:2.6,delay:.5})}
+ pop('Ups!',G.px,G.py-34,'#ffb0a6');hud();
 }
 
 /* ---------- update ---------- */
 function update(dt){
- G.time+=dt;
+ const go=G.st==='run'||G.st==='win';
  if(G.inv>0)G.inv-=dt;
  G.slow=Math.min(1,G.slow+dt*.6);
- const sp=G.spd*G.slow;
- // state machines
- if(G.st==='bounce'){G.stT+=dt;
-  G.px+=G.bvx*dt;G.bvx*=Math.pow(.05,dt);
-  physicsY(dt);
-  if(G.stT>1.1&&!G.bounceGate.open){G.bounceGate.open=true;sfx('open');spark(G.bounceGate.x,GY-36,18)}
-  if(G.stT>1.7){if(G.lives<=0){endGame();return}G.st='run';G.bounceGate.done=true;onGateDone(G.bounceGate,false)}
- } else if(G.st==='dead'){G.stT+=dt;physicsY(dt);if(G.stT>1.2){endGame();return}}
- else {
+ // brzina: pred mjehurićima uspori toliko da se oba broja vide bar SEE sekundi
+ const g0=G.st==='run'?curGate():null;let want=SPEEDS[G.sp];
+ if(g0&&!g0.taken){const d=g0.bubs[0].x-G.px,vis=W-camOff();if(d<vis+40)want=Math.min(want,vis/SEE)}
+ G.v+=(want-G.v)*Math.min(1,dt*5);
+ const sp=go?G.v*G.slow:0;
+ if(G.st==='count'){G.cd-=dt;const n=Math.ceil(G.cd);if(n!==G.cdN){G.cdN=n;if(n>0){toast(String(n),.8);sfx('tick')}else{toast('Trči!',.9);sfx('level');G.st='run';showTask()}}}
+ else if(G.st==='bounce'){G.stT+=dt;G.px+=G.bvx*dt;G.bvx*=Math.pow(.05,dt);physicsY(dt);
+  if(G.stT>1.3&&!G.bg.open){G.bg.open=true;sfx('open');spark(G.bg.x,GY-36,18)}
+  if(G.stT>2.4){if(!G.prac&&G.lives<=0){gameOver();return}G.st='run';G.bg.done=true;next()}}
+ else if(go){
   G.px+=sp*dt;
-  // jump & slide input
   if(inp.jumpBuf>0)inp.jumpBuf-=dt;
-  if(G.ground)G.coyote=.1;else G.coyote-=dt;
-  if(inp.jumpBuf>0&&G.coyote>0&&!underBeam()){G.vy=-JV;G.ground=false;G.coyote=0;inp.jumpBuf=0;G.ball=true;G.slide=0;sfx('jump')}
-  if(inp.down){if(G.ground){if(G.slide<=0)sfx('slide');G.slide=Math.max(G.slide,.12)}else if(G.vy<260)G.vy=260}
+  G.coyote=G.ground?.1:G.coyote-dt;
+  if(G.st==='run'&&inp.jumpBuf>0&&G.coyote>0&&!underBeam())jump(sp);
+  if(inp.down&&G.lv>1&&!G.aim){if(G.ground){if(G.slide<=0)sfx('slide');G.slide=Math.max(G.slide,.12)}else if(G.vy<260)G.vy=260}
   if(G.slide>0){G.slide-=dt;if(G.slide<=0&&underBeam())G.slide=.05;if(G.ground&&R()<.5)dust(G.px-6,G.py-1)}
   physicsY(dt);
   if(G.ground&&G.slide<=0)G.ball=false;
-  collide();
+  if(G.st==='run'){collide();if(G.st==='run')guide()}
  }
- G.ang+=(G.st==='run'?sp:40)*dt/4.5;
- // trail
+ G.ang+=(go?sp:G.st==='bounce'?40:0)*dt/4.5;
  G.trail.unshift({x:G.px,y:G.py,ball:G.ball||G.slide>0,f:Math.floor(G.ang*1.3)%8});if(G.trail.length>14)G.trail.pop();
- // loose rings
  for(const o of G.objs){if(o.t!=='lr'||o.gone)continue;o.life-=dt;o.delay-=dt;o.vy+=GRAV*.6*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y>GY-6){o.y=GY-6;o.vy*=-.6;o.vx*=.85}if(o.life<=0)o.gone=true}
- // rolling burrs
- for(const o of G.objs)if(o.t==='burr'&&o.roll&&o.x-G.px<W)o.x-=o.roll*dt;
- // particles
+ for(const o of G.objs){if(o.t==='spring'&&o.f>0)o.f-=dt;if(o.fade!==undefined&&(o.fade-=dt*2)<=0)o.gone=true;if(o.popT!==undefined&&(o.popT-=dt*3)<=0)o.gone=true}
  G.parts=G.parts.filter(p=>(p.life-=dt)>0);for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k==='s')p.vy+=120*dt}
  G.pops=G.pops.filter(p=>(p.life-=dt*.8)>0);for(const p of G.pops)p.y-=18*dt;
- // camera
- G.cam=G.px-W*(W<300?.2:.27);
- // generation & cleanup
+ if(G.qT>0&&(G.qT-=dt)<=0)showTask();
+ if(G.endT>0&&(G.endT-=dt)<=0){levelDone();return}
+ if(G.fw>0){const k=Math.ceil(G.fw/.4);G.fw-=dt;if(Math.ceil(G.fw/.4)!==k)spark(G.cam+W*(R()<.5?.04+R()*.2:.76+R()*.2)+G.v*.3,GY-60-R()*90,34,['#ffd700','#ff3b3b','#7ad7ff','#5cff5c','#ffffff'],60)}
+ G.cam=G.px-camOff();
  genUntil(G.cam+W+400);
- if(G.objs.length>400)G.objs=G.objs.filter(o=>o.x>G.cam-200&&!o.gone);
- $('#hs').textContent=G.score;$('#ht').textContent=fmtT(G.time);$('#hr').textContent=G.rings;
+ if(G.objs.length>300)G.objs=G.objs.filter(o=>o.x>G.cam-200&&!o.gone);
+}
+function jump(sp){
+ G.ground=false;G.coyote=0;inp.jumpBuf=0;G.ball=true;G.slide=0;sfx('jump');G.vy=-JV;G.g=GRAV;
+ // blizu mjehurića skok sam pogodi gornji, da odluči račun a ne spretnost
+ const g=curGate();if(!g||g.taken||!g.p)return;
+ const T=(g.bubs[0].x-G.px)/Math.max(40,sp);
+ if(T>0&&T<=AIM){const t=Math.max(.12,T),h=Math.max(8,G.py-(GY-HI+7));G.vy=-2*h/t;G.g=2*h/(t*t);G.aim=g}
+}
+/* pomoć na pola puta, prva dva balvana s natpisom, čekanje u vježbi */
+function guide(){
+ const g=curGate();if(!g||!g.p||g.taken)return;const d=g.bubs[0].x-G.px;
+ if(G.showQ&&!G.hintOn&&d<g.d0*.45){G.hintOn=true;setHint(hintHTML(g.p))}
+ if(G.prac&&!g.go&&!G.aim&&G.ground&&d<=62&&d>20)setWait(true);
+ if(G.beams<2){const b=G.objs.find(o=>o.t==='beam'&&!o.told&&o.x>G.px&&o.x-G.px<G.v*1.3);if(b){b.told=1;G.beams++;toast('▼ Klizi!',1.1)}}
 }
 function physicsY(dt){
  const prev=G.py;
- G.vy+=GRAV*dt;G.py+=G.vy*dt;G.ground=false;
- if(G.py>=GY){G.py=GY;G.vy=0;G.ground=true}
- else if(G.vy>=0){for(const o of G.objs){if(o.t!=='plat')continue;if(G.px>o.x-4&&G.px<o.x+o.w+4&&prev<=o.y+1&&G.py>=o.y){G.py=o.y;G.vy=0;G.ground=true;break}}}
+ G.vy+=G.g*dt;G.py+=G.vy*dt;G.ground=false;
+ if(G.py>=GY)land(GY);
+ else if(G.vy>=0)for(const o of G.objs)if(o.t==='plat'&&G.px>o.x-4&&G.px<o.x+o.w+4&&prev<=o.y+1&&G.py>=o.y){land(o.y);break}
 }
-function box(){ // player hitbox
- const low=G.slide>0||G.ball;const h=low?14:22;return{l:G.px-7,r:G.px+7,t:G.py-h,b:G.py};
-}
-function underBeam(){for(const o of G.objs)if(o.t==='beam'&&G.px+8>o.x&&G.px-8<o.x+o.w)return true;return false}
+function land(y){G.py=y;G.vy=0;G.g=GRAV;G.ground=true;G.aim=null}
+function box(){const h=G.slide>0||G.ball?14:22;return{l:G.px-7,r:G.px+7,t:G.py-h,b:G.py}}
+function underBeam(){return G.objs.some(o=>o.t==='beam'&&G.px+8>o.x&&G.px-8<o.x+o.w)}
 const ov=(a,l,r,t,b)=>a.l<r&&a.r>l&&a.t<b&&a.b>t;
 function collide(){
  const B=box();
  for(const o of G.objs){
   if(o.gone)continue;const dx=o.x-G.px;if(dx>60||dx<-80)continue;
-  if(o.t==='ring'){if(ov(B,o.x-5,o.x+5,o.y-5,o.y+5)){o.gone=true;G.rings++;G.ringsAll++;G.score+=10;sfx('ring');spark(o.x,o.y,6)}}
-  else if(o.t==='lr'){if(o.delay<=0&&ov(B,o.x-5,o.x+5,o.y-5,o.y+5)){o.gone=true;G.rings++;G.score+=5;sfx('ring');spark(o.x,o.y,5)}}
-  else if(o.t==='burr'){if(ov(B,o.x+2,o.x+o.w-2,GY-o.h+3,GY))hurt()}
-  else if(o.t==='beam'){if(ov(B,o.x+2,o.x+o.w-2,GY-28,GY-16))hurt()}
+  if(o.t==='ring'||o.t==='lr'){if(!(o.delay>0)&&ov(B,o.x-6,o.x+6,o.y-6,o.y+6)){o.gone=true;ring(o)}}
+  else if(o.t==='burr'){if(ov(B,o.x+3,o.x+o.w-3,GY-o.h+4,GY))hurt()}
+  else if(o.t==='beam'){if(ov(B,o.x+3,o.x+o.w-3,GY-28,GY-16))hurt()}
   else if(o.t==='spring'){if(G.vy>=0&&G.py>=GY-12&&G.px>o.x&&G.px<o.x+18){G.vy=-470;G.py=GY-12;G.ground=false;G.ball=true;o.f=.25;sfx('spring')}}
-  else if(o.t==='bub'){if(o.used)continue;
-   if(ov(B,o.x-12,o.x+12,o.y-12,o.y+12))takeBub(o)}
-  else if(o.t==='gate'){if(!o.done&&G.px>=o.x-22)reachGate(o)}
+  else if(o.t==='bub'){if(!o.used&&!(G.aim===o.gate&&o===o.gate.bubs[1])&&ov(B,o.x-(o.y>GY-40?6:14),o.x+14,o.y-16,o.y+16))takeBub(o)}
+  else if(o.t==='gate'&&!o.done&&G.px>=o.x-22)reachGate(o);
  }
- for(const o of G.objs)if(o.t==='spring'&&o.f>0)o.f-=1/60;
+}
+function ring(o){
+ G.rings++;sfx('ring');spark(o.x,o.y,5);
+ if(o.t==='ring'){G.score+=1;G.ringSum++;
+  if(G.ringSum%BON===0&&!G.prac&&G.lives<5){G.lives++;pop('+1 život',G.px,G.py-40,'#8CFF5A');sfx('level')}}
+ hud();
 }
 function takeBub(o){
- const g=o.gate;
- if(G.mode==='A'){if(g.taken)return;g.taken=o;g.bubs.forEach(b=>{b.used=true;if(b!==o)b.fade=1});o.popT=1;
-  if(o.good){g.open=true;sfx('pick');setTimeout(()=>sfx('open'),120);spark(o.x,o.y,14,['#7ad7ff','#ffffff']);spark(g.x,GY-36,16);pop('Tačno!',o.x,o.y-18,'#8CFF5A');setBanner('ok')}
-  else{sfx('bad');o.bad=true;pop('Nije '+o.v,o.x,o.y-18,'#ff6b5a');$('#banner').classList.add('bad');$('#bs').textContent='Nije tačno, to košta jedan život.'}}
- else{const pr=o.pair;if(pr.taken)return;pr.taken=o;g.bubs.forEach(b=>{if(b.pair===pr){b.used=true;if(b!==o)b.fade=1}});o.popT=1;
-  g.cur=applyOp(g.q.op,g.cur,o.v);sfx('pick');pop(opTxt(g.q.op,o.v)+' = '+g.cur,o.x,o.y-18,'#ffffff');spark(o.x,o.y,10,['#7ad7ff','#ffffff']);
-  const was=g.open;g.open=g.cur===g.q.target&&g.bubs.filter(b=>b.pair&&!b.pair.taken).length>=0&&g.cur===g.q.target;
-  if(g.open&&!was){sfx('open');spark(g.x,GY-36,16)}
-  setBanner(g.open?'ok':null)}
+ const g=o.gate;if(g.taken||!g.p)return;g.taken=o;
+ g.bubs.forEach(b=>{b.used=true;if(b!==o)b.fade=1});o.popT=1;
+ G.deck.shift();G.showQ=false;$('#q').textContent=g.p.full;
+ if(o.good){
+  g.open=true;sfx('pick');spark(o.x,o.y,14,['#7ad7ff','#ffffff']);
+  G.streak++;G.best=Math.max(G.best,G.streak);G.correct++;G.inHalf++;
+  const pts=Math.round((10+Math.min(G.streak-1,10))*G.f);G.score+=pts;pop('+'+pts,o.x,o.y-26,'#8CFF5A');
+  $('#q').className='ok';setHint('');
+ }else{
+  G.wrongs++;G.streak=0;o.bad=true;sfx('bad');if(!G.prac)G.lives--;
+  pop(G.prac?'Nije '+o.v:'-1 život',o.x,o.y-26,'#ffb0a6');
+  $('#q').className='bad';setHint(hintHTML(g.p,1));
+  G.deck.splice(Math.min(2,G.deck.length),0,g.p); /* isti zadatak se vrati poslije dva druga */
+ }
+ hud();
 }
 function reachGate(g){
- G.total++;
- if(g.open){g.done=true;const bonus=100+G.lv*20;G.score+=bonus;G.opened++;if(!(G.mode==='A'&&g.taken&&!g.taken.good))G.first++;
-  sfx('good');spark(g.x,GY-36,24);pop('BRAVO! +'+bonus,g.x,GY-82,'#8CFF5A');onGateDone(g,true)}
- else{ // bounce off the closed ring
-  g.done=true;sfx('bonk');G.st='bounce';G.stT=0;G.bvx=-150;G.vy=-200;G.ground=false;G.ball=false;G.slide=0;G.bounceGate=g;g.done=false;
-  setBanner('bad');
-  G.lives--;renderLives();pop('-1 ♥',G.px,G.py-34,'#ff6b5a');
- }
+ if(g.open){g.done=true;sfx('good');spark(g.x,GY-36,24);next()}
+ else{sfx('bonk');G.st='bounce';G.stT=0;G.bvx=-150;G.vy=-200;G.g=GRAV;G.ground=false;G.ball=false;G.slide=0;G.aim=null;G.bg=g}
 }
-function onGateDone(g,ok){
- g.done=true;
- if(ok)G.lvGates++;
- const atMax=G.spd>=VMAX-.01;
- if(G.lvGates>=PER_STEP&&!atMax){G.lvGates=0;G.spdSt++;G.spd=Math.min(VMAX,G.spd+VSTEP);sfx('level');setTimeout(()=>toast(G.spd>=VMAX-.01?'Najveća brzina!':'Brže!',1.4),500)}
- else if(G.auto&&G.lvGates>=PER_STEP&&atMax&&G.lv<5){G.lv++;G.lvGates=0;G.spdSt=0;G.spd=vStart(G.lv);sfx('level');setTimeout(()=>toast('Nivo '+(G.lv+1)+'!',1.6),500);
-  // regenerate upcoming gates at new level
-  const keep=G.objs.filter(o=>o.x<=g.x+120||o.t==='lr');G.objs=keep;G.gates=G.gates.filter(q=>q.x<=g.x);G.genX=g.x+120;G.nextGate=g.x+520;}
- setTimeout(()=>{if(G&&G.st!=='over')setBanner()},ok?1100:200);
+function next(){
+ if(G.correct>=GOAL){G.endT=.8;return}
+ const p=G.deck[0];
+ if(p.half>G.half){G.half=p.half;G.inHalf=0;G.sp=0;toast(LV[G.lv-1].next,1.6);sfx('level')}
+ else{const s=G.inHalf>=7?2:G.inHalf>=4?1:0;if(s>G.sp){G.sp=s;toast('Brže!',1.2);sfx('level')}}
+ ask();G.qT=.7;
 }
 
-/* ---------- end ---------- */
-function endGame(){
- if(G.st==='over')return;G.st='over';sfx('over');$('#hud').classList.remove('on');
- const e={id:Date.now()+''+rnd(0,999),n:G.name,s:G.score,m:G.mode,l:G.lv+1,ts:Date.now()};
- const pl=G.score>0?addScore(e):0;
- $('#ovt').textContent=G.score>0?'Bravo, '+G.name+'!':'Probaj opet!';
- $('#ovs').textContent=G.score;
- $('#ovst').innerHTML=`Otvorenih velikih prstenova: ${G.opened} od ${G.total}<br>Skupljenih zlatnih prstenova: ${G.ringsAll}<br>Vrijeme: ${fmtT(G.time)}<br>${pl?'Mjesto na listi: '+pl+'.':'Probaj opet za top 10!'}`;
- renderTop($('#ovtop'),e.id);show('over');
+/* ---------- kraj ---------- */
+function record(){
+ if(G.prac||G.score<=0||!G.correct)return 0;
+ lastId=Date.now()+'-'+rnd(0,1e6);
+ return addScore(G.lv,{id:lastId,n:S.name,s:G.score,c:G.correct,b:G.best,l:G.lv,ts:Date.now()});
 }
-const scores=()=>store.get(KEY,[]).slice(0,10);
-function addScore(e){const l=scores();l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEY,top);return top.findIndex(q=>q.id===e.id)+1}
-function renderTop(el,id){const l=scores();if(!l.length){el.innerHTML='<li class="empty">Lista je još prazna. Odigraj prvu igru i budi prvi na listi!</li>';return}
- el.innerHTML=l.map(q=>`<li class="${q.id===id?'me':''}"><span class="n">${esc(q.n)}</span><span class="m">niv. ${q.l}</span><b>${q.s}</b></li>`).join('')}
+const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
+function endHud(){setWait(false);hush();$('#hud').classList.remove('on');$('#toast').classList.remove('on')}
+function levelDone(){
+ const L=G.lv;if(!G.prac)G.score+=G.lives*25;const rank=record();
+ G.st='win';G.fw=5;G.objs=G.objs.filter(o=>o.t==='ring');G.gates=[];G.genX=1e12;endHud();sfx('level');
+ $('#wt').textContent=`Bravo, ${S.name}!`;
+ $('#wl').textContent=L<3?`Nivo ${L} je savladan!`:'Teški nivo je savladan!';
+ $('#wm').textContent=`${GOAL} tačnih odgovora, `+(G.prac?'vježba':`${G.score} ${bod(G.score)}`)+(rank?`, ${rank}. mjesto na listi`:'')+(S.auto&&L<3?'. Sljedeći nivo kreće sam.':'');
+ const nx=$('#wnext'),ag=$('#wagain');
+ if(L<3){nx.textContent=`Trči nivo ${L+1}`;nx.onclick=()=>begin(L+1)}else{nx.textContent='Promijeni nivo';nx.onclick=toMenu}
+ ag.textContent=`Ponovi nivo ${L}`;ag.onclick=()=>begin(L);
+ show('win');
+ if(S.auto&&L<3)winTimer=setTimeout(()=>{if(G&&G.st==='win'&&$('#win').classList.contains('on'))begin(L+1)},4500);
+}
+function gameOver(){
+ G.st='over';sfx('over');endHud();const rank=record(),tot=G.correct+G.wrongs;
+ $('#ovt').textContent=G.correct?`Bravo, ${S.name}!`:`Dobar pokušaj, ${S.name}!`;
+ $('#ovs').textContent=G.score;
+ $('#ovm').textContent=G.prac?'Vježba je završena.':rank===1?'Novi rekord! Prvo mjesto na listi!':rank?`Mjesto na listi: ${rank}.`:G.correct?'Ovaj put nije za top 10. Probaj ponovo!':'Otvori bar jedan veliki prsten da uđeš na listu.';
+ $('#ovst').innerHTML=[[G.correct+'/'+GOAL,'Tačnih'],[G.best,'Najduži niz'],[G.ringSum,'Prstenova'],[(tot?Math.round(G.correct/tot*100):0)+'%','Tačnost']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+ show('over');
+}
 
 /* ================= render ================= */
 function txt(s,X,Y,col='#fff',align='center',size=8){x.font=size+'px '+PX;x.textAlign=align;x.textBaseline='middle';x.fillStyle=OUT;x.fillText(s,X+1,Y+1);x.fillText(s,X+1,Y);x.fillText(s,X,Y+1);x.fillStyle=col;x.fillText(s,X,Y)}
@@ -603,12 +705,12 @@ function drawGround(cam){
 function drawPlayer(cam){
  const X=Math.round(G.px-cam),Y=Math.round(G.py);
  // afterimages
- const fast=G.ball||G.slide>0||G.slow<1||G.spd>110;
+ const fast=!RM&&(G.ball||G.slide>0||G.sp>0)&&G.st==='run';
  if(fast)for(let i=3;i<G.trail.length;i+=3){const t=G.trail[i];x.globalAlpha=.32-i*.018;if(x.globalAlpha<=0)break;
   if(t.ball)x.drawImage(SP.ball[t.f],Math.round(t.x-cam)-11,Math.round(t.y)-21);else x.drawImage(SP.body[0],Math.round(t.x-cam)-16,Math.round(t.y)-29)}
  x.globalAlpha=1;
  if(G.inv>0&&Math.floor(G.inv*14)%2===0&&G.st==='run')return;
- if(G.st==='bounce'||G.st==='dead'){x.drawImage(SP.hurt,X-16,Y-29);feet(X,Y,.3);return}
+ if(G.st==='bounce'){x.drawImage(SP.hurt,X-16,Y-29);feet(X,Y,.3);return}
  if(G.ball||G.slide>0){const f=Math.floor(G.ang*1.3)%8;x.drawImage(SP.ball[(f+8)%8],X-11,Y-21);return}
  const bob=Math.floor(G.ang*.7)%2;
  feet(X,Y,1);x.drawImage(SP.body[bob],X-16,Y-29);
@@ -634,19 +736,19 @@ function render(){
    x.fillStyle='#00CC00';x.fillRect(X,o.y,o.w,4);x.fillStyle='#5cff5c';x.fillRect(X,o.y,o.w,1);for(let i=0;i<o.w;i+=4){x.fillStyle='#00CC00';x.fillRect(X+i,o.y+4,3,2);x.fillStyle=OUT;x.fillRect(X+i+1,o.y+6,1,1)}}
   else if(o.t==='ring')x.drawImage(SP.ring[(fr+Math.floor(o.x/16))%4],X-7,Math.round(o.y)-7);
   else if(o.t==='lr'){if(o.life>.8||Math.floor(o.life*12)%2)x.drawImage(SP.ring[fr],X-7,Math.round(o.y)-7)}
-  else if(o.t==='burr'){{const hop=o.roll?Math.abs(Math.sin(tGlob*7+o.x))*5:0;x.drawImage(SP.burr[o.roll&&hop<1?1:0],X-2,GY-17-Math.round(hop))}}
+  else if(o.t==='burr')x.drawImage(SP.burr[0],X-2,GY-17);
   else if(o.t==='beam'){x.fillStyle='#5e3a17';x.fillRect(X+8,0,2,GY-27);x.fillRect(X+o.w-10,0,2,GY-27);x.fillStyle='#8b5a2b';x.fillRect(X+8,0,1,GY-27);x.fillRect(X+o.w-10,0,1,GY-27);x.drawImage(SP.beam,X-1,GY-29)}
   else if(o.t==='spring'){const s=SP.spring[o.f>0?1:0];x.drawImage(s,X-1,GY-s.height+1)}
   else if(o.t==='gate'){x.drawImage(o.open?SP.gateO:SP.gateC,X-36,GY-72);
-   if(!o.open){const lab=G.mode==='A'?'?':String(o.q.target);txt(lab,X,GY-38,'#ffffff','center',lab.length>2?8:lab.length>1?10:14)}}
+   if(!o.open)txt('?',X+1,GY-36,'#ffffff','center',16)}
  }
- // bubbles on top
+ // mjehurići s odgovorima
  for(const o of G.objs){if(o.t!=='bub'||o.gone)continue;const X=Math.round(o.x-cam);if(X<-40||X>W+40)continue;
-  if(o.fade!==undefined){o.fade-=1/30;if(o.fade<=0){o.gone=true;continue}x.globalAlpha=Math.max(0,o.fade)}
-  if(o.popT!==undefined){o.popT-=1/20;if(o.popT<=0){o.gone=true;continue}x.globalAlpha=o.popT;const s=1+(1-o.popT)*.6;x.drawImage(o.bad?SP.bubBad:SP.bub,X-15*s,o.y-15*s,30*s,30*s)}
-  else{const bob=Math.round(Math.sin(tGlob*3+o.x)*1.5);x.drawImage(SP.bub,X-15,o.y-15+bob);
-   const lab=G.mode==='A'?String(o.v):opTxt(o.gate.q.op,o.v);txt(lab,X+(lab.length>2?1:0),o.y+bob+1,'#14122a','center',lab.length>3?6:8);
-   if(o.y<GY-40&&!o.used){x.fillStyle='#fff';const ay=o.y-22+bob;x.fillRect(X-1,ay,3,1);x.fillRect(X-2,ay+1,5,1);x.fillRect(X,ay+2,1,3)}}
+  if(o.fade!==undefined)x.globalAlpha=clamp(o.fade,0,1);
+  if(o.popT!==undefined){const p=clamp(o.popT,0,1),s=1+(1-p)*.6;x.globalAlpha=p;x.drawImage(o.bad?SP.bubBad:SP.bub,X-21*s,o.y-21*s,42*s,42*s)}
+  else{const up=o===o.gate.bubs[0],bob=up?Math.round(Math.sin(tGlob*3)*1.5):0;x.drawImage(SP.bub,X-21,o.y-21+bob);
+   x.font='16px '+PX;x.textAlign='center';x.textBaseline='middle';x.fillStyle=OUT;x.fillText(String(o.v),X+1,o.y+bob+1);
+   if(up){const ay=o.y-29+bob;x.fillStyle=OUT;x.fillRect(X-5,ay-1,11,7);x.fillStyle='#fff';x.fillRect(X,ay,1,1);x.fillRect(X-1,ay+1,3,1);x.fillRect(X-2,ay+2,5,1);x.fillRect(X-3,ay+3,7,1);x.fillRect(X-4,ay+4,9,1)}}
   x.globalAlpha=1}
  drawPlayer(cam);
  for(const p of G.parts){const X=Math.round(p.x-cam),Y=Math.round(p.y);x.fillStyle=p.c;if(p.k==='s'){x.fillRect(X,Y-1,1,3);x.fillRect(X-1,Y,3,1)}else{x.globalAlpha=p.life*2;x.fillRect(X-1,Y-1,3,3);x.globalAlpha=1}}
@@ -655,72 +757,100 @@ function render(){
 // menu attract mode
 let menuCam=0;const demo={ang:0};
 function demoHamster(cam){const X=Math.round(W*.3),Y=GY;G_demo(X,Y)}
-function G_demo(X,Y){demo.ang+=.35;const fake={ang:demo.ang};const save=G;
+function G_demo(X,Y){demo.ang+=.35;
  const cx=X-1,cy=Y-5,r=4.2;x.fillStyle='rgba(255,59,59,.35)';for(let k=0;k<16;k++){const b=k/16*6.28;x.fillRect(Math.round(cx+Math.cos(b)*r),Math.round(cy+Math.sin(b)*r*.9),1,1)}
  for(let k=0;k<3;k++){const b=demo.ang+k*2.094;const px=Math.round(cx+Math.cos(b)*r),py=Math.round(cy+Math.sin(b)*r*.9);x.fillStyle=OUT;x.fillRect(px-2,py-1,4,3);x.fillRect(px-1,py-2,3,4);x.fillStyle='#ff3b3b';x.fillRect(px-1,py-1,3,2)}
  x.drawImage(SP.body[Math.floor(demo.ang*.7)%2],X-16,Y-29)}
 
-/* ================= loop ================= */
+/* ================= petlja ================= */
 function loop(t){
  const dt=Math.min(.033,(t-lastT)/1000||0);lastT=t;
  if(ready){
-  if(G&&!G.paused&&G.st!=='over'){tGlob+=dt;update(dt)}
-  else if(!G){tGlob+=dt;menuCam+=60*dt}
+  if(!G||(!G.paused&&G.st!=='over'))tGlob+=dt;
+  if(!G)menuCam+=60*dt;else if(!G.paused&&G.st!=='over')update(dt);
   render();
  }
  requestAnimationFrame(loop);
 }
 
-/* ================= UI ================= */
-const sel={mode:'A',lv:clamp(store.get('hr.lv',0),0,5)};
-$('#nm').value=store.get('hr.name','');$('#auto').checked=store.get('hr.auto',true);
+/* ================= sučelje ================= */
+let winTimer=0,rotWait=0;
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50);else if(!id&&document.activeElement)document.activeElement.blur()}
 function renderMenu(){
- document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===sel.mode));
- $('#lvs').innerHTML=LV[sel.mode].map((l,i)=>`<button class="lv" data-l="${i}" aria-pressed="${i===sel.lv}"><b>${i+1}</b>${l[0]}<small>${l[1]}</small></button>`).join('');
- document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{sel.lv=+b.dataset.l;renderMenu()});
+ $('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>Nivo ${i+1}</b><i>${l.n}</i><span>${l.d}</span><small>${l.ex}</small></button>`).join('');
+ $('#auto').checked=S.auto;$('#prac').checked=S.prac;
 }
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{sel.mode=b.dataset.m;renderMenu()});
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
-$('#go').onclick=()=>{if(!$('#nm').value.trim()){$('#err').textContent='Upiši svoje ime da te upišemo na listu.';$('#nm').focus();return}$('#err').textContent='';ac();newGame()};
-$('#again').onclick=()=>{ac();newGame()};
-$('#tomenu').onclick=()=>{G=null;renderMenu();show('menu')};
-$('#tb').onclick=()=>{renderTop($('#btop'));show('board')};
-$('#bclose').onclick=()=>show('menu');
-function pause(on){if(!G||G.st==='over')return;G.paused=on;show(on?'pause':null);inp.down=false}
-$('#pz').onclick=()=>pause(true);$('#res').onclick=()=>{pause(false);lastT=performance.now()};
-$('#quit').onclick=()=>{G.paused=false;endGame()};
-$('#mute').textContent=muted?'🔇':'🔊';
-$('#mute').onclick=()=>{muted=!muted;store.set('hr.mute',muted);$('#mute').textContent=muted?'🔇':'🔊'};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused&&G.st!=='over')pause(true)});
+$('#lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderMenu();sfx('tick');$(`#lv [data-l="${S.level}"]`).focus()};
+$('#auto').onchange=e=>{S.auto=e.target.checked;save()};
+$('#prac').onchange=e=>{S.prac=e.target.checked;save()};
+/* uspravan mobitel: prije starta zamoli da se okrene */
+const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+const flat=()=>innerWidth>innerHeight;
+function begin(L){clearTimeout(winTimer);if(isPhone()&&!flat()){rotWait=L;G=null;show('rot');return}rotWait=0;startLevel(L)}
+function rotCheck(){if(rotWait&&flat()&&$('#rot').classList.contains('on')){const L=rotWait;rotWait=0;setTimeout(()=>startLevel(L),250)}}
+$('#rgo').onclick=()=>{const L=rotWait||S.level;rotWait=0;startLevel(L)};
+function start(){
+ const n=$('#nm').value.trim();
+ if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
+ if(!ready)return;
+ $('#err').textContent='';S.name=n;save();ac();begin(S.level);
+}
+$('#go').onclick=start;$('#nm').onkeydown=e=>{if(e.key==='Enter')start()};
+$('#again').onclick=()=>begin(G.lv);
+function toMenu(){clearTimeout(winTimer);rotWait=0;G=null;renderMenu();show('menu')}
+$('#tomenu').onclick=toMenu;$('#bclose').onclick=toMenu;
+const board=L=>{clearTimeout(winTimer);renderBoard(L);show('board')};
+$('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.lv);
+const active=()=>G&&G.st!=='over'&&G.st!=='win';
+function pause(on){if(!active()||G.paused===on)return;G.paused=on;inp.down=false;if(on)hush();show(on?'pause':'')}
+$('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
+$('#quit').onclick=()=>{G.paused=false;gameOver()};
+addEventListener('blur',()=>pause(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+const ICO={on:'<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h3v4H1zM4 3h1v6H4zM5 2h1v8H5zM6 1h1v10H6zM8 4h1v4H8zM10 2h1v8h-1z" fill="#14122a"/></svg>',off:'<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h3v4H1zM4 3h1v6H4zM5 2h1v8H5zM6 1h1v10H6zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 4h1v1h-1zM8 6h1v1H8z" fill="#14122a"/></svg>'};
+function setMute(){$('#mute').innerHTML=muted?ICO.off:ICO.on;$('#mute').setAttribute('aria-label',muted?'Uključi zvuk':'Isključi zvuk')}
+$('#mute').onclick=()=>{muted=!muted;store.set('hr.mute',muted);setMute();$('#mute').blur()};setMute();
 
-/* input */
-const playing=()=>G&&!G.paused&&G.st!=='over'&&!document.querySelector('.scr.on');
+/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
+const TTS=window.speechSynthesis;
+function hush(){if(TTS)TTS.cancel()}
+function voice(){const v=TTS.getVoices();return v.find(q=>/^bs/i.test(q.lang))||v.find(q=>/^hr/i.test(q.lang))||v.find(q=>/^sr.*latn/i.test(q.lang))||v.find(q=>/^sr/i.test(q.lang))||null}
+if(TTS)TTS.getVoices();else $('#say').style.display='none';
+const WORD={'+':'plus',[M]:'minus',[X]:'puta',':':'podijeljeno sa'};
+$('#say').onclick=()=>{
+ $('#say').blur();const g=G&&curGate();if(!g||!g.p||!G.showQ||!TTS)return;hush();
+ const u=new SpeechSynthesisUtterance(`${g.p.a} ${WORD[g.p.op]} ${g.p.b}. Koliko je to?`),v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);
+};
+
+/* ================= komande ================= */
+const playing=()=>active()&&!G.paused;
+function doJump(){if(!playing()||G.st==='count')return;ac();if(G.st==='wait')runOn();inp.jumpBuf=.14}
+function doDown(){if(!playing())return;if(G.st==='wait')runOn();else inp.down=true}
+const UP=['ArrowUp','KeyW','Space'],DN=['ArrowDown','KeyS'];
 addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'){if(e.key==='Enter'){ac();newGame()}return}
- const k=e.key;
- if(['ArrowUp','w','W',' ','ArrowDown','s','S'].includes(k)&&playing())e.preventDefault();
- if(k==='p'||k==='P'||k==='Escape'){if(G&&G.st!=='over')pause(!G.paused);return}
+ if(e.target.tagName==='INPUT'||!active())return;
+ if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)pause(!G.paused);e.preventDefault();return}
  if(!playing())return;
- if(k==='ArrowUp'||k==='w'||k==='W'||k===' '){if(!e.repeat){inp.jumpBuf=.14;ac()}}
- if(k==='ArrowDown'||k==='s'||k==='S')inp.down=true;
+ if(UP.includes(e.code)){e.preventDefault();if(!e.repeat)doJump()}
+ else if(DN.includes(e.code)){e.preventDefault();if(!e.repeat)doDown()}
+ else if((e.code==='ArrowRight'||e.code==='KeyD'||e.code==='Enter')&&G.st==='wait'){e.preventDefault();runOn()}
 });
-addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowDown'||k==='s'||k==='S')inp.down=false});
+addEventListener('keyup',e=>{if(DN.includes(e.code))inp.down=false});
 function bindPad(el,on,off){
- el.addEventListener('pointerdown',e=>{e.preventDefault();ac();el.classList.add('on');el.setPointerCapture&&el.setPointerCapture(e.pointerId);on()});
- const up=e=>{el.classList.remove('on');off&&off()};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType!=='mouse')document.body.classList.add('touch');el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}on()});
+ for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{el.classList.remove('on');if(off)off()});
+ el.addEventListener('contextmenu',e=>e.preventDefault());
 }
-bindPad($('#pjump'),()=>{if(playing())inp.jumpBuf=.14});
-bindPad($('#pslide'),()=>{if(playing())inp.down=true},()=>{inp.down=false});
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');if(playing()){ac();inp.jumpBuf=.14}});
-addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
+bindPad($('#pjump'),doJump);bindPad($('#pslide'),doDown,()=>{inp.down=false});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')document.body.classList.add('touch');doJump()});
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 
-/* boot */
-resize();renderMenu();
-Promise.race([document.fonts.load('8px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]).then(()=>{buildSprites();ready=true;requestAnimationFrame(loop)});
+/* ================= start ================= */
+addEventListener('resize',()=>{resize();rotCheck()});
+$('#nm').value=S.name;resize();renderMenu();
+Promise.race([document.fonts.load('16px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]).then(()=>{buildSprites();ready=true;requestAnimationFrame(loop)});
 
-if(location.hash==='#dbg')window.T={get G(){return G},set G(v){G=v},newGame,qA,qC,sel,inp,update,render,endGame,show};
+if(location.hash==='#dbg')window.T={get G(){return G},S,deck,wrong,hintHTML,startLevel,levelDone,gameOver,update,render,doJump,doDown,runOn,inp,curGate,show,toMenu,W:()=>W};
 }
 </script>
 </body>
