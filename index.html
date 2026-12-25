@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tvoja pametna igraonica</title>
-<meta name="claude:search" content="Početna stranica dječije igraonice s matematičkim igrama za osnovnu školu. Dijete bira jednu od četiri igre: sabiranje u svemiru, oduzimanje pod vodom, množenje u utrci autića ili sabiranje sa zmijom na kariranom papiru. Mekani 3D glineni stil sa šarenim brojevima koji se odmiču od kursora i karticama koje se naginju. Landing page, game launcher, math games hub.">
+<meta name="claude:search" content="Početna stranica dječije igraonice s igrama iz matematike i bosanskog jezika za osnovnu školu, grupisanim po predmetu. Mekani 3D glineni stil sa šarenim brojevima koji se odmiču od kursora i karticama koje se naginju. Landing page, game launcher, math games hub.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -43,22 +43,27 @@ h1 .l.wob{animation:wob .6s cubic-bezier(.3,1.5,.5,1)}
 .w3{color:#4C86FF;text-shadow:0 2px 0 #3F75EE,0 4px 0 #3366DD,0 6px 0 #2857CA,0 8px 0 #1F49B6,0 18px 26px rgba(20,50,140,.3)}
 .lead{font-size:clamp(18px,2vw,23px);max-width:640px;margin:22px auto 0;line-height:1.45;color:var(--soft)}
 .lead2{margin-top:8px;font-size:clamp(16px,1.7vw,20px)}
-.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,3.5vw,46px);margin-top:clamp(32px,5vw,56px);perspective:1000px}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,3.5vw,46px);perspective:1000px}
+#filt{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:clamp(28px,4vw,44px)}
+#filt button{font:600 20px/1.1 Fredoka,'Baloo 2',sans-serif;color:var(--ink);background:#fff;border:0;border-radius:24px;padding:12px 26px;min-height:56px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+#filt button:active{transform:scale(.95)}#filt button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 8px 18px rgba(30,40,60,.25)}#filt button:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.grupa{margin-top:clamp(36px,5vw,60px)}.grupa[hidden]{display:none}
+.grupa>h2{font-family:Fredoka,'Baloo 2';font-weight:700;font-size:clamp(30px,4vw,46px);line-height:1.1;text-align:center;margin:0 0 clamp(22px,3vw,36px)}
 .card{flex:1 1 290px;max-width:400px;--r:0deg;--y:0px;border-radius:44px;background:#fff;padding:16px 16px 22px;display:flex;flex-direction:column;
  transform:rotate(var(--r)) translateY(var(--y));transition:transform .5s cubic-bezier(.3,1.5,.5,1);will-change:transform;text-decoration:none;color:inherit}
 .card.live{transition:transform .08s linear}
 .art{aspect-ratio:3/2;border-radius:30px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 .art img{width:100%;height:100%;object-fit:cover;display:block}
-.card h2{font-family:Fredoka,'Baloo 2';font-weight:600;font-size:clamp(24px,2.2vw,28px);line-height:1.15;margin:18px 8px 6px}
+.card h3{font-family:Fredoka,'Baloo 2';font-weight:600;font-size:clamp(24px,2.2vw,28px);line-height:1.15;margin:18px 8px 6px}
 .card p{margin:0 8px;color:var(--soft);font-size:17px}
 .row{display:flex;justify-content:space-between;align-items:center;margin:auto 8px 0;padding-top:20px}
 .op{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,'Baloo 2';font-weight:700;font-size:36px;color:#fff}
 .play{font-family:Fredoka,'Baloo 2';font-weight:600;font-size:22px;padding:13px 34px;border-radius:24px;color:#fff;min-height:52px;display:inline-flex;align-items:center;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
 .card:hover .play,.card:focus-visible .play{transform:scale(1.07)}
 .card:active .play{transform:scale(.94)}
-.g1 .op,.g1 .play{background:var(--violet)}.g2 .op,.g2 .play{background:#20B3A6}.g3 .op,.g3 .play{background:var(--blue)}.g4 .op,.g4 .play{background:#3E9B5A}.g5 .op,.g5 .play{background:#6A5CFF}.g6 .op,.g6 .play{background:#E0306F}.g7 .op,.g7 .play{background:#E2432F}.g8 .op,.g8 .play{background:#2150D6}
+.g1 .op,.g1 .play{background:var(--violet)}.g2 .op,.g2 .play{background:#20B3A6}.g3 .op,.g3 .play{background:var(--blue)}.g4 .op,.g4 .play{background:#3E9B5A}.g5 .op,.g5 .play{background:#6A5CFF}.g6 .op,.g6 .play{background:#E0306F}.g7 .op,.g7 .play{background:#E2432F}.g8 .op,.g8 .play{background:#2150D6}.g9 .op,.g9 .play{background:#C2412A}.g10 .op,.g10 .play{background:#A8521B}.g11 .op,.g11 .play{background:#2B6B57}.g10 .op{font-size:28px}
 .card:focus-visible,#globe:focus-visible,#menu button:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
-@media(min-width:980px){.g1{--r:-1.5deg}.g2{--y:12px}.g3{--r:1.5deg;--y:-6px}.g4{--r:-1deg;--y:8px}.g5{--r:1deg;--y:-4px}.g6{--r:-1deg;--y:6px}.g7{--r:1deg;--y:-6px}.g8{--r:-1deg;--y:4px}}
+@media(min-width:980px){.g1{--r:-1.5deg}.g2{--y:12px}.g3{--r:1.5deg;--y:-6px}.g4{--r:-1deg;--y:8px}.g5{--r:1deg;--y:-4px}.g6{--r:-1deg;--y:6px}.g7{--r:1deg;--y:-6px}.g8{--r:-1deg;--y:4px}.g9{--r:-1deg}.g10{--y:10px}.g11{--r:1deg;--y:-4px}}
 footer{position:relative;z-index:2;text-align:center;font-size:clamp(17px,1.7vw,21px);font-weight:800;color:#475569;padding:20px 20px 34px;max-width:1140px;margin:0 auto}
 @media(max-width:700px){.hide-sm{display:none}}@media(max-width:979px){.mid{display:none}}
 
@@ -91,7 +96,7 @@ html,body{-webkit-text-size-adjust:100%}
 <header>
  <div class="hdr">
  <div class="beta" id="beta">
-  <button id="betaBtn" class="clay" aria-describedby="betaTip">Beta v2.0</button>
+  <button id="betaBtn" class="clay" aria-describedby="betaTip">Beta v2.3</button>
   <div id="betaTip" class="clay" role="tooltip"></div>
  </div>
  <button id="snd" class="clay" aria-pressed="false" aria-label="Zvuk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#253041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
@@ -109,7 +114,8 @@ html,body{-webkit-text-size-adjust:100%}
   <p class="lead" id="lead"></p>
   <p class="lead lead2" id="foot"></p>
  </section>
- <section class="grid" id="grid"></section>
+ <div id="filt" role="group"></div>
+ <div id="grid"></div>
 </main>
 <footer><button id="repBtn" class="clay"></button></footer>
 <dialog id="rep">
@@ -125,41 +131,61 @@ html,body{-webkit-text-size-adjust:100%}
 </dialog>
 <script>
 {
+/* p: predmet (redoslijed grupa je u GRUPE). Nova igra: red ovdje i ime s opisom na istom mjestu u games na sva četiri jezika.
+   Nova grupa (engleski, logika): ključ u GRUPE i naziv u grupe na sva četiri jezika. */
+const GRUPE=['mat','jez'];
 const GAMES=[
- {c:'g1',op:'+',img:'img/galaxy.webp',url:'galaxy/'},
- {c:'g2',op:'−',img:'img/podmornica.webp',url:'podmornica/'},
- {c:'g3',op:'×',img:'img/trka.png',url:'trka/'},
- {c:'g4',op:'+',img:'img/zmija.webp',url:'zmija/'},
- {c:'g5',op:'−',img:'img/lavirint.webp',url:'lavirint/'},
- {c:'g6',op:'±',img:'img/tettris.webp',url:'tettris/'},
- {c:'g7',op:'÷',img:'img/most.webp',url:'most/'},
- {c:'g8',op:'=',img:'img/hrcak.webp',url:'hrcak/'}];
+ {p:'mat',c:'g1',op:'+',img:'img/galaxy.webp',url:'galaxy/'},
+ {p:'mat',c:'g2',op:'−',img:'img/podmornica.webp',url:'podmornica/'},
+ {p:'mat',c:'g3',op:'×',img:'img/trka.png',url:'trka/'},
+ {p:'mat',c:'g4',op:'+',img:'img/zmija.webp',url:'zmija/'},
+ {p:'mat',c:'g5',op:'−',img:'img/lavirint.webp',url:'lavirint/'},
+ {p:'mat',c:'g6',op:'±',img:'img/tettris.webp',url:'tettris/'},
+ {p:'mat',c:'g7',op:'÷',img:'img/most.webp',url:'most/'},
+ {p:'mat',c:'g8',op:'=',img:'img/hrcak.webp',url:'hrcak/'},
+ {p:'jez',c:'g9',op:'Č',img:'img/ciro.webp',url:'ciro/'},
+ {p:'jez',c:'g10',op:'je',img:'img/vjeverica.webp',url:'vjeverica/'},
+ {p:'jez',c:'g11',op:'?',img:'img/macak.webp',url:'macak/'}];
 const T={
  bs:{beta:'Sve opcije i igre na platformi nisu u cjelosti testirane. Platforma je u beta fazi, pa su moguće greške. Ako uočiš grešku, prijavi je i pomozi nam da unaprijedimo platformu i omogućimo djeci što bolje iskustvo.',rep:'Prijavi grešku',repT:'Prijavi grešku',rName:'Ime',rMail:'Email',rGame:'Igra',rDesc:'Opis greške',rOther:'Početna stranica / ostalo',rSend:'Pošalji',rCancel:'Odustani',rThanks:'Hvala! Prijava je zapisana.',rNeed:'Upiši ime, ispravan email i opis greške.',name:'Bosanski',title:['Tvoja','pametna','igraonica'],lead:'Dobrodošli na platformu na kojoj kroz igru nadograđujemo znanje i razvijamo logičko razmišljanje.',play:'Igraj',lang:'Jezik',
-  games:[['Galaktičko sabiranje','Vodi raketu do planete sa tačnim zbirom.'],['Podvodno oduzimanje','Zaroni do lika koji nosi tačnu razliku.'],['Utrka množenja','Vozi u traci sa tačnim rezultatom.'],['Zmija','Sabiraj i upravljaj što većom zmijom.'],['MOON-MAN','Jedi tačne brojeve i pokušaj izbjeći neprijatelja.'],['Tettris','Pazi na brojeve koji pišu na blokovima.'],['Bajk avantura','Biciklom preko mostova: izračunaj koja daska fali da bi išao dalje.'],['Super Hrčak','Skači i kotrljaj se. Sakupljaj bodove i unaprijed izračunaj rezultat da bi otvorio kapiju.']],
+  games:[['Galaktičko sabiranje','Vodi raketu do planete sa tačnim zbirom.'],['Podvodno oduzimanje','Zaroni do lika koji nosi tačnu razliku.'],['Utrka množenja','Vozi u traci sa tačnim rezultatom.'],['Zmija','Sabiraj i upravljaj što većom zmijom.'],['MOON-MAN','Jedi tačne brojeve i pokušaj izbjeći neprijatelja.'],['Tettris','Pazi na brojeve koji pišu na blokovima.'],['Bajk avantura','Biciklom preko mostova: izračunaj koja daska fali da bi išao dalje.'],['Super Hrčak','Skači i kotrljaj se. Sakupljaj bodove i unaprijed izračunaj rezultat da bi otvorio kapiju.'],
+   ['Ćiro','Vozu fali jedan vagon: č, ć, dž ili đ?'],['Skok vjeverice','Kratko je ili dugo ije? Skoči na pravu granu.'],['Mačak na tabli','Pogodi riječ prije nego što mačak bude nacrtan.']],
+  grupe:{sve:'Sve igre',mat:'Matematika',jez:'Bosanski jezik'},
   foot:'Izaberi igru, upiši svoje ime i skupljaj bodove. Najboljih 10 rezultata ostaje sačuvano na rang listi.'},
  hr:{beta:'Sve opcije i igre na platformi nisu u cijelosti testirane. Platforma je u beta fazi, pa su moguće pogreške. Ako uočiš pogrešku, prijavi je i pomozi nam da unaprijedimo platformu i omogućimo djeci što bolje iskustvo.',rep:'Prijavi pogrešku',repT:'Prijavi pogrešku',rName:'Ime',rMail:'E-mail',rGame:'Igra',rDesc:'Opis pogreške',rOther:'Početna stranica / ostalo',rSend:'Pošalji',rCancel:'Odustani',rThanks:'Hvala! Prijava je zapisana.',rNeed:'Upiši ime, ispravan e-mail i opis pogreške.',name:'Hrvatski',title:['Tvoja','pametna','igraonica'],lead:'Dobrodošli na platformu na kojoj kroz igru nadograđujemo znanje i razvijamo logičko razmišljanje.',play:'Igraj',lang:'Jezik',
-  games:[['Galaktičko zbrajanje','Vodi raketu do planeta s točnim zbrojem.'],['Podvodno oduzimanje','Zaroni do lika koji nosi točnu razliku.'],['Utrka množenja','Vozi u traci s točnim rezultatom.'],['Zmija','Zbrajaj i upravljaj što većom zmijom.'],['MOON-MAN','Jedi točne brojeve i pokušaj izbjeći neprijatelja.'],['Tettris','Pazi na brojeve koji pišu na blokovima.'],['Bajk avantura','Biciklom preko mostova: izračunaj koja daska nedostaje da bi išao dalje.'],['Super Hrčak','Skači i kotrljaj se. Skupljaj bodove i unaprijed izračunaj rezultat da bi otvorio vrata.']],
+  games:[['Galaktičko zbrajanje','Vodi raketu do planeta s točnim zbrojem.'],['Podvodno oduzimanje','Zaroni do lika koji nosi točnu razliku.'],['Utrka množenja','Vozi u traci s točnim rezultatom.'],['Zmija','Zbrajaj i upravljaj što većom zmijom.'],['MOON-MAN','Jedi točne brojeve i pokušaj izbjeći neprijatelja.'],['Tettris','Pazi na brojeve koji pišu na blokovima.'],['Bajk avantura','Biciklom preko mostova: izračunaj koja daska nedostaje da bi išao dalje.'],['Super Hrčak','Skači i kotrljaj se. Skupljaj bodove i unaprijed izračunaj rezultat da bi otvorio vrata.'],
+   ['Ćiro','Vlaku nedostaje jedan vagon: č, ć, dž ili đ?'],['Skok vjeverice','Kratko je ili dugo ije? Skoči na pravu granu.'],['Mačak na ploči','Pogodi riječ prije nego što mačak bude nacrtan.']],
+  grupe:{sve:'Sve igre',mat:'Matematika',jez:'Hrvatski jezik'},
   foot:'Izaberi igru, upiši svoje ime i skupljaj bodove. Najboljih 10 rezultata ostaje spremljeno na ljestvici.'},
  sr:{beta:'Sve opcije i igre na platformi nisu u celosti testirane. Platforma je u beta fazi, pa su moguće greške. Ako uočiš grešku, prijavi je i pomozi nam da unapredimo platformu i omogućimo deci što bolje iskustvo.',rep:'Prijavi grešku',repT:'Prijavi grešku',rName:'Ime',rMail:'Imejl',rGame:'Igra',rDesc:'Opis greške',rOther:'Početna strana / ostalo',rSend:'Pošalji',rCancel:'Odustani',rThanks:'Hvala! Prijava je zapisana.',rNeed:'Upiši ime, ispravan imejl i opis greške.',name:'Srpski',title:['Tvoja','pametna','igraonica'],lead:'Dobrodošli na platformu na kojoj kroz igru nadograđujemo znanje i razvijamo logičko razmišljanje.',play:'Igraj',lang:'Jezik',
-  games:[['Galaktičko sabiranje','Vodi raketu do planete sa tačnim zbirom.'],['Podvodno oduzimanje','Zaroni do lika koji nosi tačnu razliku.'],['Trka množenja','Vozi u traci sa tačnim rezultatom.'],['Zmija','Sabiraj i upravljaj što većom zmijom.'],['MOON-MAN','Jedi tačne brojeve i pokušaj da izbegneš neprijatelja.'],['Tettris','Pazi na brojeve koji pišu na blokovima.'],['Bajk avantura','Biciklom preko mostova: izračunaj koja daska fali da bi išao dalje.'],['Super Hrčak','Skači i kotrljaj se. Sakupljaj bodove i unapred izračunaj rezultat da bi otvorio kapiju.']],
+  games:[['Galaktičko sabiranje','Vodi raketu do planete sa tačnim zbirom.'],['Podvodno oduzimanje','Zaroni do lika koji nosi tačnu razliku.'],['Trka množenja','Vozi u traci sa tačnim rezultatom.'],['Zmija','Sabiraj i upravljaj što većom zmijom.'],['MOON-MAN','Jedi tačne brojeve i pokušaj da izbegneš neprijatelja.'],['Tettris','Pazi na brojeve koji pišu na blokovima.'],['Bajk avantura','Biciklom preko mostova: izračunaj koja daska fali da bi išao dalje.'],['Super Hrčak','Skači i kotrljaj se. Sakupljaj bodove i unapred izračunaj rezultat da bi otvorio kapiju.'],
+   ['Ćiro','Vozu fali jedan vagon: č, ć, dž ili đ?'],['Skok vjeverice','Vežbaj ijekavicu: kratko je ili dugo ije?'],['Mačak na tabli','Pogodi reč pre nego što mačak bude nacrtan.']],
+  grupe:{sve:'Sve igre',mat:'Matematika',jez:'Srpski jezik'},
   foot:'Izaberi igru, upiši svoje ime i skupljaj poene. Najboljih 10 rezultata ostaje sačuvano na rang listi.'},
  en:{beta:'Not all features and games on the platform are fully tested yet. The platform is in beta, so errors are possible. If you spot an error, please report it and help us improve the platform and give children the best possible experience.',rep:'Report a bug',repT:'Report a bug',rName:'Name',rMail:'Email',rGame:'Game',rDesc:'What went wrong',rOther:'Home page / other',rSend:'Send',rCancel:'Cancel',rThanks:'Thank you! Your report is saved.',rNeed:'Enter your name, a valid email and a description.',name:'English',title:['Your','smart','playroom'],lead:'Welcome to a platform where we grow knowledge and build logical thinking through play.',play:'Play',lang:'Language',
-  games:[['Galactic addition','Fly the rocket to the planet with the right sum.'],['Underwater subtraction','Dive to the creature that carries the right difference.'],['Multiplication race','Drive in the lane with the right answer.'],['Snake','Add numbers and steer the biggest snake you can.'],['MOON-MAN','Eat the right numbers and try to dodge the enemy.'],['Tettris','Watch the numbers written on the blocks.'],['Bike adventure','Ride over bridges: work out which plank is missing to keep going.'],['Super Hamster','Jump and roll. Collect points and work out the answer ahead to open the gate.']],
+  games:[['Galactic addition','Fly the rocket to the planet with the right sum.'],['Underwater subtraction','Dive to the creature that carries the right difference.'],['Multiplication race','Drive in the lane with the right answer.'],['Snake','Add numbers and steer the biggest snake you can.'],['MOON-MAN','Eat the right numbers and try to dodge the enemy.'],['Tettris','Watch the numbers written on the blocks.'],['Bike adventure','Ride over bridges: work out which plank is missing to keep going.'],['Super Hamster','Jump and roll. Collect points and work out the answer ahead to open the gate.'],
+   ['Ćiro the train','One wagon is missing: č, ć, dž or đ?'],['Squirrel jump','Short je or long ije? Jump to the right branch.'],['Cat on the blackboard','Guess the word before the cat is drawn.']],
+  grupe:{sve:'All games',mat:'Maths',jez:'Bosnian language'},
   foot:'Pick a game, type your name and collect points. The top 10 scores stay saved on the leaderboard.'}};
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let predmet='sve';try{predmet=sessionStorage.getItem('igraonica.predmet')||'sve'}catch(e){}
+function filtriraj(){document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===predmet));document.querySelectorAll('.grupa').forEach(e=>e.hidden=predmet!=='sve'&&e.dataset.p!==predmet)}
 let lang='bs';try{const s=localStorage.getItem('igraonica.lang');if(T[s])lang=s}catch(e){}
 
 function render(){
  const t=T[lang];document.documentElement.lang=lang;
  $('title').innerHTML=t.title.map((w,i)=>'<span class="w w'+(i+1)+'">'+[...w].map(ch=>'<span class="l">'+ch+'</span>').join('')+'</span>').join(' ');
  $('lead').textContent=t.lead;$('betaTip').textContent=t.beta;$('repBtn').textContent=t.rep;$('repTitle').textContent=t.repT;$('lName').textContent=t.rName;$('lMail').textContent=t.rMail;$('lGame').textContent=t.rGame;$('lDesc').textContent=t.rDesc;$('repSend').textContent=t.rSend;$('repCancel').textContent=t.rCancel;{const g=$('rGame'),v=g.value;g.innerHTML='';[...t.games.map(x=>x[0]),t.rOther].forEach((n,i)=>{const o=document.createElement('option');o.value=i<t.games.length?(T.bs.games[i][0]):'ostalo';o.textContent=n;g.appendChild(o)});if(v)g.value=v}$('foot').textContent=t.foot;$('globe').setAttribute('aria-label',t.lang);
- $('grid').innerHTML=GAMES.map((g,i)=>'<a class="card clay '+g.c+'" href="'+g.url+'" ><div class="art"><img src="'+g.img+'" alt="" loading="lazy"></div><h2>'+t.games[i][0]+'</h2><p>'+t.games[i][1]+'</p><div class="row"><span class="op clay" aria-hidden="true">'+g.op+'</span><span class="play clay">'+t.play+'</span></div></a>').join('');
+ const karta=(g,i)=>'<a class="card clay '+g.c+'" href="'+g.url+'" ><div class="art"><img src="'+g.img+'" alt="" loading="lazy"></div><h3>'+t.games[i][0]+'</h3><p>'+t.games[i][1]+'</p><div class="row"><span class="op clay" aria-hidden="true">'+g.op+'</span><span class="play clay">'+t.play+'</span></div></a>';
+ $('grid').innerHTML=GRUPE.map(p=>'<section class="grupa" data-p="'+p+'" aria-labelledby="gr-'+p+'"><h2 id="gr-'+p+'">'+t.grupe[p]+'</h2><div class="grid">'+GAMES.map((g,i)=>g.p===p?karta(g,i):'').join('')+'</div></section>').join('');
+ $('filt').setAttribute('aria-label',t.grupe.sve);$('filt').innerHTML=['sve',...GRUPE].map(p=>'<button type="button" class="clay" data-p="'+p+'">'+t.grupe[p]+'</button>').join('');filtriraj();
  $('menu').innerHTML=Object.keys(T).map(k=>'<button role="menuitemradio" aria-checked="'+(k===lang)+'" data-k="'+k+'">'+T[k].name+'</button>').join('');
  document.title=t.title.join(' ').replace(/^./,c=>c.toUpperCase());
 }
 render();
+
+$('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){predmet=b.dataset.p;try{sessionStorage.setItem('igraonica.predmet',predmet)}catch(_){}filtriraj()}});
 
 /* language menu */
 const menu=$('menu'),globe=$('globe');
@@ -232,14 +258,14 @@ function boing(i){const b=[262,330,392,440,523,587][i%6];tone(b,.28,'sine',.16,b
 sndBtn.addEventListener('click',()=>{if(sndOn&&performance.now()-unlockedAt<800){ac();plink(4);return} /* prvi dodir na zvučnik samo pali zvuk */
  sndOn=!sndOn;sndBtn.setAttribute('aria-pressed',sndOn);try{sessionStorage.setItem('igraonica.sound',sndOn?'1':'0')}catch(e){}ac();if(sndOn)plink(4)});
 let lastCard=null;
-grid.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(c&&c!==lastCard){lastCard=c;boing([...grid.children].indexOf(c))}});
+grid.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(c&&c!==lastCard){lastCard=c;boing([...grid.querySelectorAll('.card')].indexOf(c))}});
 grid.addEventListener('pointerleave',()=>{lastCard=null});
 
 /* floating clay blobs: spring away from pointer */
 const B=[
  {t:'7',c:'--sun',s:92,x:.07,y:.33,r:-12},{t:'+',c:'--orange',s:62,x:.22,y:.12,round:1},{t:'',c:'--sun',s:34,x:.36,y:.07,round:1,sm:1},
  {t:'',c:'--orange',s:28,x:.67,y:.13,round:1,sm:1},{t:'×',c:'--violet',s:60,x:.78,y:.33,round:1},{t:'−',c:'--blue',s:70,x:.04,y:.51,round:1},
- {t:'9',c:'--sun',s:78,x:.93,y:.55,r:18},{t:'3',c:'--teal',s:100,x:.92,y:.71,r:10},{t:'=',c:'--teal',s:56,x:.03,y:.8,round:1,sm:1},
+ {t:'Č',c:'--sun',s:78,x:.93,y:.55,r:18},{t:'3',c:'--teal',s:100,x:.92,y:.71,r:10},{t:'=',c:'--teal',s:56,x:.03,y:.8,round:1,sm:1},
  {t:'',c:'--orange',s:46,x:.87,y:.9,round:1,sm:1}];
 const layer=$('blobs');
 B.forEach((b,i)=>{const d=document.createElement('div');d.className='b'+(b.sm?' hide-sm':'')+(b.x>.1&&b.x<.9?' mid':'');
