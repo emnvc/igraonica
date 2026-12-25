@@ -1,0 +1,2 @@
+Slike u ovom folderu su iz projekta Noto Emoji (Google), licenca Apache 2.0.
+https://github.com/googlefonts/noto-emoji

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<script src="../razred.js" data-igra="vjeverica1" data-key="vj.scores.l1"></script>
+<script src="../razred.js" data-igra="vjeverica2" data-key="vj.scores.l2"></script>
+<script src="../razred.js" data-igra="vjeverica3" data-key="vj.scores.l3"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skok vjeverice</title>
+<meta name="description" content="Dječija igra pravopisa: kratak skok vjeverice je je, dug skok je ije.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--f:"Baloo 2",system-ui,sans-serif;--w:700;--wh:800;--ink:#3A2A1E;--papir:#FBF3DF;--polje:#FFFDF6;--kar:#F6E9C8;--rub:#DCC898;--mut:#6A5644;--nas:#A8371F;--gl:#B8402A;--glt:#fff;--iz:#EDB23C;--izt:#3A2A1E;--ok:#4E8570;--gr:#A02C18;--src:#C4482C;--ban:#FFE7B0;--fokus:#17455C;--bg:#A9CDC4;--veo:rgba(40,28,18,.55);--r:26px;--rs:14px;--sj:0 14px 34px rgba(40,28,18,.42);--sjd:0 4px 5px rgba(40,28,18,.38)}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:var(--w) 19px/1.3 var(--f);color-scheme:light;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--fokus);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 14px;z-index:20}
+.scr.on{display:flex}
+#pause.on,#over.on,#win.on,#board.on{background:var(--veo)}
+.panel{position:relative;width:min(980px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:clamp(18px,3vw,32px);background:var(--papir);border-radius:var(--r);box-shadow:var(--sj);user-select:text}
+.panel.mali{width:min(440px,100%);text-align:center}.panel.sred{width:min(700px,100%)}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;margin:0 0 8px;color:var(--nas);font-weight:var(--wh)}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 14px;font-weight:var(--wh)}
+.lead{margin:0;color:var(--mut);max-width:34ch}
+.lbl{display:block;margin:0 0 6px}
+input[type=text]{width:100%;height:56px;border:3px solid var(--ink);border-radius:var(--rs);padding:0 16px;font-size:24px;background:var(--polje);color:var(--ink);user-select:text;-webkit-user-select:text}
+input[type=text]::placeholder{color:var(--mut)}
+.err{color:var(--gr);min-height:1.3em;margin:4px 2px}
+.toprow{display:flex;gap:28px;align-items:flex-end}.toprow>*{flex:1}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv button{background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs);padding:14px 10px;text-align:center;transition:transform .12s}
+.lv i{display:block;font-style:normal;font-size:29px;line-height:1.15}.lv span{display:block;color:var(--mut);line-height:1.2;margin:3px 0 8px}
+.lv small{display:block;font-size:22px}
+.lv button[aria-pressed=true]{background:var(--iz);color:var(--izt);border-color:var(--ink)}.lv button[aria-pressed=true] :is(b,span){color:inherit}
+.lv b{color:var(--mut);font-weight:inherit}
+.lv button:active,.big:active,.sec:active{transform:translateY(3px)}
+.togs{display:flex;gap:6px 30px;flex-wrap:wrap;margin-top:14px}
+.tog{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:48px;line-height:1.15}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog i{flex:none;width:64px;height:36px;border-radius:18px;background:var(--polje);border:3px solid var(--ink);position:relative}
+.tog i::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.tog input:checked+i{background:var(--ok)}.tog input:checked+i::after{transform:translateX(28px)}
+.tog input:focus-visible+i{outline:4px solid var(--fokus);outline-offset:3px}
+.tog small{display:block;color:var(--mut);font-size:16px}
+.big{display:block;width:100%;min-height:62px;font-size:26px;background:var(--gl);color:var(--glt);border-radius:var(--rs);box-shadow:var(--sjd);transition:transform .1s}
+.sec{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:12px;padding:4px 10px;background:var(--kar);color:var(--ink);text-align:center;text-decoration:none;border:3px solid var(--rub);border-radius:var(--rs);transition:transform .1s}
+.row3{display:flex;gap:12px;margin-top:16px}.row3>*{margin:0;flex:1 1 0}.row3 .big{flex-grow:1.7}
+.keys{color:var(--mut);font-size:16px;margin:14px 0 0}
+#hud{position:fixed;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) 12px 0;display:none;justify-content:space-between;align-items:flex-start;gap:8px;z-index:6;pointer-events:none}
+body.play #hud{display:flex}
+.box{background:var(--papir);border-radius:var(--rs);box-shadow:var(--sjd);display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:5px 13px;white-space:nowrap}
+.hl,.hr{display:flex;gap:8px;align-items:center}
+#score{font-size:24px}#lvl{min-height:38px}
+#prog .bar{width:clamp(60px,12vw,150px);height:14px;border-radius:7px;background:var(--rub);overflow:hidden}#prog .bar i{display:block;height:100%;width:0;background:var(--gl);transition:width .4s}
+#lives{gap:5px;padding:5px 10px}#lives svg{width:27px;height:25px;display:block}
+.ib{pointer-events:auto;width:48px;height:48px;justify-content:center;padding:0}
+.ib svg,#say svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#say{pointer-events:auto;width:50px;height:50px;border-radius:50%;background:var(--iz);color:var(--izt);display:none;align-items:center;justify-content:center;flex:none}
+body.glas #say{display:flex}
+#banner{position:fixed;left:0;right:0;top:40%;text-align:center;z-index:12;font-size:clamp(48px,10vw,104px);line-height:1;color:var(--ban);-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;font-weight:var(--wh)}
+#banner.on{animation:pop 1.1s forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.1)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.plus{position:fixed;z-index:11;pointer-events:none;font-size:34px;color:var(--ban);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.score{font-size:clamp(56px,9vw,92px);line-height:1;color:var(--nas)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.stats div{flex:1 1 110px;padding:8px 14px;background:var(--kar);border-radius:var(--rs);border:3px solid var(--rub)}
+.stats b{display:block;font-size:24px;font-weight:inherit}.stats span{color:var(--mut);font-size:16px}
+.msg{font-size:21px;margin:10px 0 0}
+ol.top{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+ol.top li{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 12px;background:var(--kar);border-radius:var(--rs)}
+ol.top .n{color:var(--mut)}ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.top li.me{background:var(--iz);color:var(--izt)}ol.top li.me .n{color:inherit}ol.top li.empty{display:block;background:none;color:var(--mut)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col3 h3{margin:0 0 8px;font-size:23px;line-height:1.1;text-align:center;font-weight:inherit}.col3 h3 span{display:block;font-size:17px;color:var(--mut)}
+.tabs{display:none;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:48px;background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs)}.tabs button[aria-pressed=true]{background:var(--iz);color:var(--izt)}
+#win .panel{text-align:center}#win p{margin:0;color:var(--mut)}#win h2{margin:0 0 6px;font-size:26px}
+.stars{display:flex;gap:10px;justify-content:center;margin-bottom:8px}.stars svg{width:62px;height:62px;fill:var(--ban);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+#fw{position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden}#fw i{position:absolute;width:12px;height:12px;border-radius:3px}
+@media(max-width:700px){.panel{padding:18px 16px}.toprow{flex-direction:column;align-items:stretch;gap:8px}.lead,.tog small,.keys{display:none}h1{margin:0}.err:empty{min-height:0}
+ .lv{grid-template-columns:1fr;gap:9px}.lv button{display:grid;grid-template-columns:1fr auto;text-align:left;padding:8px 14px;align-items:center;column-gap:8px}.lv span{margin:0}.lv i{font-size:24px}.lv small{grid-column:2;grid-row:1/4}
+ .row3{flex-wrap:wrap}.row3 .big{flex:1 1 100%}#menu .row3{position:sticky;bottom:-18px;background:var(--papir);margin:6px -16px -18px;padding:10px 16px 18px}
+ .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
+ #hud{padding-left:8px;padding-right:8px;gap:5px}.hl,.hr{gap:5px}.box{padding:5px 9px;gap:6px;min-height:44px}#prog .bar,#lvl{display:none}#score{font-size:20px}.ib{width:44px;height:44px;padding:0}#lives{gap:2px;padding:5px 7px}#lives svg{width:20px;height:19px}}
+@media(max-height:500px){.panel{padding:12px 18px}.lead,.keys,.tog small,.lv span,.stars{display:none}h1{font-size:28px;margin:0}h2{font-size:22px;margin:0 0 8px}.err{min-height:0;margin:2px}.lv button{padding:5px}.lv i{font-size:20px}.lv small{font-size:17px}.togs,.row3{margin-top:6px}.big,.sec{min-height:46px}input[type=text]{height:46px}.score{font-size:40px}.stats{margin:8px 0}
+ .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}ol.top{grid-template-columns:1fr 1fr}#hud{padding-top:6px}#lvl{display:none}.box{min-height:42px}.ib{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#banner.on{animation-duration:.01s}}
+#bonus{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1}#bonus>i{flex:1;height:10px;border-radius:5px;background:var(--rub);overflow:hidden}#bonus>i>i{display:block;height:100%;background:var(--ok)}#bonus b{min-width:2em;font-weight:inherit}
+@media(max-height:500px){#prog .bar{display:none}}
+
+.panel,.box,.sec,.big,.filc{background-image:url(filc.webp)}
+.panel::before{content:"";position:absolute;inset:9px;border:3px dashed var(--nas);border-radius:19px;pointer-events:none;opacity:.55}
+#sc{position:fixed;inset:0;overflow:hidden;background:#4E8570}
+#poz{position:absolute;left:0;top:0;background:url(pozadina.webp) repeat-x 0 0;will-change:transform}
+#sv{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.drvo{position:absolute;top:0;bottom:0;width:0}
+.drvo>*{position:absolute;transform:translateX(-50%)}
+.deblo{background:url(deblo.webp) repeat-y 50% 0;filter:drop-shadow(0 3px 3px rgba(32,24,15,.35))}
+.grana{background:url(grana.webp) 50% 0/100% 100% no-repeat;transform-origin:0 50%;transition:transform .25s ease-in}
+.puk .grana{transform:translateX(-50%) rotate(24deg);transition:transform .16s ease-out}
+.zir{transition:transform .3s,opacity .3s}.uzet .zir{transform:translate(-50%,-90px) scale(1.4);opacity:0}
+.tab{display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:800;line-height:1;box-shadow:var(--sjd);opacity:0;transition:opacity .2s}
+.tab::after,.sk::after{content:"";position:absolute;inset:5px;border:2.5px dashed rgba(255,255,255,.85);border-radius:9px;pointer-events:none}
+.tab.on{opacity:1}
+.je{background-color:#2F6F8F}.ije{background-color:#B8402A}
+#luk{position:absolute;overflow:visible;opacity:0;transition:opacity .25s;pointer-events:none}#luk.on{opacity:.95}
+#vj{position:absolute;left:0;top:0;will-change:transform;transform-origin:50% 100%}#vj img{display:block;width:100%}
+#kart{position:absolute;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:16px;background-color:var(--papir);border-radius:22px;padding:12px 24px;box-shadow:var(--sjd);z-index:3}
+#kart::before{content:"";position:absolute;inset:7px;border:3px dashed #B8402A;border-radius:16px;pointer-events:none}
+body.play #kart{display:flex}
+#kart .pic{flex:none;width:96px;height:96px;object-fit:contain}#kart .tx{flex:1}
+#rijec{font-size:58px;font-weight:800;line-height:1.05;white-space:nowrap;display:flex;align-items:center}
+#rijec i{font-style:normal;display:inline-block;min-width:1.35em;height:.92em;margin:0 .06em;border:4px dashed #B8402A;border-radius:12px;background:#F3DDB0}
+#rijec b{padding:0 .02em;font-weight:800}#rijec .je,#rijec .ije{background:none}#rijec b.je{color:#23607F}#rijec b.ije{color:#A8371F}
+#kart .rec{font-size:21px;line-height:1.2}#kart .pom{color:#A02C18;font-size:20px;line-height:1.2;min-height:1.2em}
+#dug{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:none;gap:16px;z-index:4}
+body.play #dug{display:flex}
+.sk{position:relative;display:grid;place-content:center;justify-items:center;border-radius:26px;color:#fff;box-shadow:var(--sjd);transition:transform .1s;line-height:1}
+.sk::after{border-radius:19px;inset:7px}.sk:active{transform:translateY(4px)}
+.sk b{font-size:46px;font-weight:800;line-height:.95}.sk.ije b{letter-spacing:.3em;margin-right:-.3em}.sk span{font-size:19px}
+.sk.je{flex:1}.sk.ije{flex:2.1}
+.sk kbd{position:absolute;right:16px;top:50%;margin-top:-13px;width:30px;height:26px;border-radius:7px;background:rgba(255,255,255,.92);color:#3A2A1E;font:800 18px/26px var(--f);text-align:center}
+@media(pointer:coarse){.sk kbd{display:none}}
+@media(max-width:700px){#kart{padding:12px 16px;gap:12px;width:calc(100% - 20px)}#kart .pic{width:74px;height:74px}#rijec{font-size:44px}#kart .rec{font-size:18px}#kart .pom{font-size:17px}}
+@media(max-height:500px){#kart{padding:6px 16px;gap:10px;border-radius:16px}#kart::before{inset:4px;border-width:2px;border-radius:12px}#kart .pic{width:54px;height:54px}#rijec{font-size:34px}#rijec i{border-width:3px;border-radius:8px}#kart .rec,#kart .pom{font-size:15px;line-height:1.15}#say{width:42px;height:42px}.sk b{font-size:32px}.sk span{display:none}.sk{border-radius:18px}.sk::after{border-radius:13px;inset:5px}.tab::after{inset:3px;border-width:2px}}
+@media(max-width:1400px){#lvl{display:none}}
+
+</style>
+</head>
+<body>
+<script>
+{
+/* Baza riječi za igre iz bosanskog jezika.
+   Zapis: 'riječ sa [prazninom] | slika (kod emotikona) | rečenica | pravilo (pokaže se kao pomoć i poslije greške)'
+   dž, lj i nj su uvijek jedno slovo. */
+const RIJECI={
+ciro:{
+ 1:`ku[ć]a|1F3E0|Tu stanuješ.|
+vo[ć]e|1F34E|Jabuke, kruške i banane.|
+povr[ć]e|1F955|Mrkva, krompir i luk.|
+no[ć]|1F303|Tada sija mjesec i mi spavamo.|
+svije[ć]a|1F56F|Gori na torti.|svijetli, svijeća: T prelazi u Ć
+sre[ć]a|1F340|Donosi je djetelina s četiri lista.|sretan, sreća: T prelazi u Ć
+cvije[ć]e|1F490|Buket iz bašte.|cvijet, cvijeće: T prelazi u Ć
+prolje[ć]e|1F337|Godišnje doba poslije zime.|ljeto, proljeće: T prelazi u Ć
+[ć]up|1F3FA|Velika posuda od gline.|
+[ć]uran|1F983|Velika domaća ptica.|
+bra[ć]a|1F46C|Dva sina istih roditelja.|brat, braća: T prelazi u Ć
+obu[ć]a|1F45F|Patike, čizme i sandale.|
+odje[ć]a|1F455|Majice, hlače i jakne.|
+du[ć]an|1F3EA|Tu kupujemo hljeb i mlijeko.|
+vre[ć]a|1F6CD|U njoj nosimo stvari iz dućana.|
+ga[ć]e|1FA72|Oblačiš ih prije hlača.|
+[č]aša|1F95B|Iz nje piješ mlijeko.|
+klju[č]|1F511|Okreneš ga u bravi.|
+kola[č]|1F370|Slatko poslije ručka.|
+ma[č]ka|1F408|Prede i lovi miševe.|
+[č]arapa|1F9E6|Nosiš je na nozi, u cipeli.|
+[č]izma|1F97E|Visoka obuća za zimu i kišu.|
+[č]amac|1F6F6|Mali brod s veslima.|
+ru[č]ak|1F35D|Jedemo ga u podne.|
+p[č]ela|1F41D|Pravi med.|
+[č]aj|1F375|Topli napitak kad si prehlađen.|
+ma[č]|2694|Oružje viteza.|
+ve[č]era|1F372|Zadnji obrok u danu.|
+[č]ovjek|1F9CD|Hoda na dvije noge i priča.|
+nao[č]ale|1F453|Pomažu da bolje vidiš.|
+[č]okolada|1F36B|Slatka je i pravi se od kakaa.|`,
+ 2:`[dž]ep|1F456|Mjesto na hlačama za sitnice.|
+[dž]em|1F353|Slatki namaz od voća.|
+[dž]emper|1F9E5|Topli komad odjeće od vune.|
+[dž]ungla|1F334|Gusta šuma gdje žive majmuni.|
+pi[dž]ama|1F634|Oblačiš je kad ideš spavati.|
+[dž]ip|1F699|Auto koji može i preko brda.|
+[dž]amija|1F54C|Zgrada s munarom.|
+nin[dž]a|1F977|Nečujni japanski ratnik.|
+naran[dž]a|1F34A|Voće od kojeg se cijedi sok.|
+fil[dž]an|2615|Iz njega se pije bosanska kafa.|
+u[dž]benik|1F4D8|Knjiga iz koje učiš u školi.|
+[dž]oker|1F0CF|Karta koja mijenja svaku drugu.|
+[dž]in|1F9DE|Duh iz čarobne lampe.|
+kan[dž]a|1F985|Oštri nokat orla.|
+ban[dž]o|1FA95|Instrument sličan gitari.|
+[đ]ak|1F392|Dijete koje ide u školu.|
+la[đ]a|26F5|Plovi po moru.|
+an[đ]eo|1F47C|Ima bijela krila.|
+[đ]ubre|1F5D1|Smeće koje bacamo u kantu.|
+ro[đ]endan|1F382|Dan kad duvaš svjećice.|roditi, rođendan: D prelazi u Đ
+že[đ]|1F964|Osjetiš je kad ti se pije voda.|žedan, žeđ: D prelazi u Đ
+grož[đ]e|1F347|Raste na vinovoj lozi.|grozd, grožđe: D prelazi u Đ
+[đ]erdan|1F4FF|Ukras oko vrata.|
+vo[đ]a|1F6A9|Ide prvi, a drugi ga prate.|voditi, vođa: D prelazi u Đ
+posu[đ]e|1F37D|Tanjiri, šerpe i čaše.|posuda, posuđe: D prelazi u Đ
+[đ]on|1F462|Donji dio cipele.|
+ure[đ]aj|1F4F1|Telefon, tablet ili televizor.|urediti, uređaj: D prelazi u Đ
+tvr[đ]ava|1F3F0|Stari grad s debelim zidinama.|tvrd, tvrđava: D prelazi u Đ
+sme[đ]a|1F43B|Boja medvjeda i čokolade.|
+gvož[đ]e|2692|Tvrdi metal za alat.|gvozden, gvožđe: D prelazi u Đ`,
+ 3:`lonči[ć]|1F372|Mali lonac.|Umanjenice na -ić pišemo sa Ć
+klju[č]ić|1F511|Otključava malu bravu.|ključ, ključić: Č ostaje
+čam[č]ić|1F6F6|Mala barka s veslima.|Umanjenice na -čić: prvo Č, pa Ć
+kola[č]ić|1F36A|Mali kolač.|kolač, kolačić: Č ostaje
+[č]ekić|1F528|Njime zakucavaš eksere.|
+zeči[ć]|1F407|Mali zec s dugim ušima.|Umanjenice na -ić pišemo sa Ć
+puži[ć]|1F40C|Mali puž nosi kućicu.|Umanjenice na -ić pišemo sa Ć
+konji[ć]|1F434|Mali konj.|Umanjenice na -ić pišemo sa Ć
+psi[ć]|1F436|Mali pas.|Umanjenice na -ić pišemo sa Ć
+listi[ć]|1F343|Mali list na grani.|Umanjenice na -ić pišemo sa Ć
+auti[ć]|1F697|Mali auto za igru.|Umanjenice na -ić pišemo sa Ć
+cvjeti[ć]|1F33C|Mali cvijet.|Umanjenice na -ić pišemo sa Ć
+pti[č]ica|1F426|Mala ptica.|ptica, ptičica: C prelazi u Č
+ov[č]ica|1F411|Mala ovca.|ovca, ovčica: C prelazi u Č
+ru[č]ica|270B|Mala ruka.|ruka, ručica: K prelazi u Č
+cvr[č]ak|1F997|Cvrči po cijelo ljeto.|
+dje[č]ak|1F466|Muško dijete.|
+sli[č]ica|1F5BC|Lijepiš je u album.|slika, sličica: K prelazi u Č
+[dž]emper|1F9E5|Topli komad odjeće od vune.|
+nin[dž]a|1F977|Nečujni japanski ratnik.|
+kan[dž]a|1F985|Oštri nokat orla.|
+naran[dž]a|1F34A|Voće od kojeg se cijedi sok.|
+u[dž]benik|1F4D8|Knjiga iz koje učiš u školi.|
+pi[dž]ama|1F634|Oblačiš je kad ideš spavati.|
+tvr[đ]ava|1F3F0|Stari grad s debelim zidinama.|tvrd, tvrđava: D prelazi u Đ
+grož[đ]e|1F347|Raste na vinovoj lozi.|grozd, grožđe: D prelazi u Đ
+ure[đ]aj|1F4F1|Telefon, tablet ili televizor.|urediti, uređaj: D prelazi u Đ
+an[đ]eo|1F47C|Ima bijela krila.|
+gvož[đ]e|2692|Tvrdi metal za alat.|gvozden, gvožđe: D prelazi u Đ
+ro[đ]endan|1F382|Dan kad duvaš svjećice.|roditi, rođendan: D prelazi u Đ`},
+/* ije / je: pravilo je srodna riječ u kojoj se dužina mijenja */
+vjeverica:{
+ 1:`ml[ije]ko|1F95B|Bijelo je i daje ga krava.|mljekar
+sn[ije]g|2744|Pada zimi i bijel je.|snjegović
+r[ije]ka|1F3DE|Teče kroz grad i ulijeva se u more.|rječica
+zv[ije]zda|2B50|Svijetli noću na nebu.|zvjezdica
+d[ije]te|1F9D2|Još nije odraslo.|djeca
+cv[ije]t|1F338|Raste na livadi i miriše.|cvjetovi
+l[ije]k|1F48A|Piješ ga kad si bolestan.|ljekar
+sv[ije]t|1F30D|Sve zemlje i svi ljudi.|svjetski
+vr[ije]me|23F0|Mjeri ga sat.|
+od[ije]lo|1F935|Hlače i sako za svečanost.|
+str[ije]la|1F3F9|Odapinje se iz luka.|
+b[ije]la|1F411|Boja ovce i snijega.|bjelja
+sv[ije]ća|1F56F|Gori na torti.|svjećica
+gn[ije]zdo|1F423|Kuća za ptice na drvetu.|gnjezdašce
+m[je]sec|1F319|Vidiš ga noću na nebu.|
+p[je]sma|1F3B5|Pjevamo je na času muzičkog.|
+d[je]d|1F474|Tatin ili mamin otac.|
+v[je]tar|1F32C|Puše i nosi lišće.|
+medv[je]d|1F43B|Voli med i spava zimi.|
+l[je]to|2600|Najtoplije godišnje doba.|
+čov[je]k|1F9CD|Hoda na dvije noge i priča.|
+d[je]ca|1F46B|Dječaci i djevojčice.|dijete
+s[je]ver|1F9ED|Tamo pokazuje kompas.|
+p[je]šak|1F6B6|Prelazi ulicu preko zebre.|
+p[je]vač|1F3A4|Drži mikrofon i nastupa.|
+sn[je]gović|26C4|Ima mrkvu umjesto nosa.|snijeg
+v[je]verica|1F43F|Skače po granama i voli lješnike.|
+s[je]kira|1FA93|Njome se cijepaju drva.|`,
+ 2:[['cv[ije]t|1F338|Jedan na livadi.','cv[je]tovi|1F490|Mnogo njih u buketu.'],
+  ['d[ije]te|1F9D2|Samo jedno.','d[je]ca|1F46B|Ima ih mnogo u školi.'],
+  ['sn[ije]g|2744|Pada zimi.','sn[je]gović|26C4|Ima mrkvu umjesto nosa.'],
+  ['r[ije]ka|1F3DE|Velika voda koja teče.','r[je]čica|1F4A7|Mala voda koja teče.'],
+  ['zv[ije]zda|2B50|Velika i sjajna na nebu.','zv[je]zdica|2728|Mala i sjajna.'],
+  ['l[ije]k|1F48A|Tableta ili sirup.','l[je]kar|1F468-200D-2695-FE0F|Liječi bolesne ljude.'],
+  ['ml[ije]ko|1F95B|Bijelo je i daje ga krava.','ml[je]kar|1F69A|Nosi flaše od kuće do kuće.'],
+  ['l[ije]p|1F339|Kao ruža.','l[je]pši|1F478|Još više lijep.'],
+  ['b[ije]l|1F401|Kao miš na slici.','b[je]lji|2601|Još više bijel.'],
+  ['sv[ije]t|1F30D|Sve zemlje i svi ljudi.','sv[je]tski|1F3C6|Takav je prvak cijele planete.'],
+  ['r[ije]č|1F4AC|Pravi se od slova.','r[je]čnik|1F4D6|Knjiga puna riječi.'],
+  ['sm[ije]h|1F602|Čuje se poslije šale.','sm[je]ško|1F642|Okruglo i veselo lice.'],
+  ['sv[ije]ća|1F56F|Velika, gori u mraku.','sv[je]ćica|1F382|Mala, gori na torti.'],
+  ['t[ije]sto|1F35E|Od njega se peče hljeb.','t[je]stenina|1F35D|Špageti i makarone.'],
+  ['p[ije]sak|1F3D6|Ima ga na plaži.','p[je]ščani|23F3|Takav je sat na slici.'],
+  ['zv[ije]r|1F981|Divlja životinja.','zv[je]rka|1F43A|Manja divlja životinja.']],
+ 3:`uv[ije]k|267E|Suprotno od nikad.|
+posl[ije]||Suprotno od prije.|
+napr[ije]d|27A1|Suprotno od nazad.|
+obav[ije]st|1F514|Poruka koju svi trebaju znati.|
+kor[ije]n|1F331|Dio biljke pod zemljom.|
+kol[ije]vka|1F476|U njoj se ljulja beba.|
+gn[ije]zdo|1F423|Kuća za ptice na drvetu.|gnjezdašce
+c[ije]na|1F3F7|Piše koliko nešto košta.|
+p[ije]tao|1F413|Kukuriče rano ujutro.|
+od[ije]lo|1F935|Hlače i sako za svečanost.|
+l[ije]vo|2B05|Suprotno od desno.|
+v[ije]sti|1F4F0|Čitamo ih u novinama.|
+sm[ije]h|1F602|Čuje se poslije šale.|smješko
+str[ije]lac|1F3F9|Gađa metu iz luka.|
+don[ije]ti|1F4E6|Kad nešto daleko uzmeš i vratiš se s tim.|
+poned[je]ljak|1F4C5|Prvi dan sedmice.|
+ned[je]lja|1F4C6|Zadnji dan sedmice.|
+r[je]čnik|1F4D6|Knjiga puna riječi.|riječ
+v[je]verica|1F43F|Skače po granama i voli lješnike.|
+l[je]pilo||Spaja papir s papirom.|
+m[je]ra|1F4CF|Dužina ili težina, na primjer.|
+s[je]me|1F33B|Iz njega nikne biljka.|
+sv[je]tlo|1F4A1|Upališ ga kad je mrak.|
+vid[je]ti|1F440|To radimo očima.|
+let[je]ti|1F985|To rade ptice.|
+sv[je]tionik||Noću pokazuje put brodovima.|
+oc[je]na|1F4AF|Petica u dnevniku.|
+prim[je]r|1F4DD|Učitelj ga napiše na tablu.|
+usp[je]h|1F3C6|Kad ti nešto odlično pođe za rukom.|
+l[je]šnik|1F330|Tvrdi plod koji grize vjeverica.|
+m[je]hurić||Od sapunice, pukne kad ga takneš.|
+s[je]dište|1F4BA|Mjesto za tebe u autobusu.|`},
+/* mačak: riječ | slika | tema | rečenica */
+macak:{
+ 1:`mačka|1F408|Životinje|Prede i lovi miševe.
+knjiga|1F4D6|Škola|Čitaš je i listaš.
+zmija|1F40D|Životinje|Nema noge i puže.
+riba|1F41F|Životinje|Pliva i diše pod vodom.
+ptica|1F426|Životinje|Ima krila i kljun.
+patka|1F986|Životinje|Kaže kva-kva.
+kiša|1F327|Vrijeme|Pada iz oblaka.
+sunce|2600|Vrijeme|Grije nas po danu.
+torta|1F382|Hrana|Jedemo je za rođendan.
+lopta|26BD|Igra|Okrugla je i odskače.
+ruka|1F4AA|Tijelo|Ima pet prstiju.
+ovca|1F411|Životinje|Daje vunu.
+krava|1F404|Životinje|Daje mlijeko.
+žaba|1F438|Životinje|Zelena je i skače.
+oblak|2601|Vrijeme|Bijel je i plovi nebom.
+škola|1F3EB|Mjesta|Tu učiš i imaš odmor.
+vrata|1F6AA|Kuća|Otvoriš ih kad uđeš.
+limun|1F34B|Hrana|Žut je i jako kiseo.
+noga|1F9B5|Tijelo|Njome šutaš loptu.
+brod|1F6A2|Vozila|Plovi po moru.
+avion|2708|Vozila|Leti visoko i vozi putnike.
+auto|1F697|Vozila|Ima četiri točka.
+kolač|1F370|Hrana|Slatko poslije ručka.
+zvono|1F514|Škola|Kaže da je počeo odmor.
+tanjir|1F37D|Kuća|S njega jedeš ručak.
+duga|1F308|Vrijeme|Šarena je i dođe poslije kiše.`,
+ 2:`jabuka||Hrana|Raste na drvetu, crvena je ili zelena.
+banana||Hrana|Žuta je i majmuni je vole.
+olovka||Škola|Njome pišeš u svesku.
+gumica||Škola|Briše ono što si pogriješio.
+lisica||Životinje|Riđa je i lukava.
+leptir||Životinje|Bio je gusjenica, a sad ima šarena krila.
+kornjača||Životinje|Spora je i nosi oklop.
+ljuljaška||Igra|Njiše te naprijed i nazad.
+autobus||Vozila|Vozi mnogo putnika kroz grad.
+traktor||Vozila|Radi na njivi.
+cipela||Odjeća|Ima pertle i nosiš je na nozi.
+jastuk||Kuća|Na njemu ti spava glava.
+planina||Priroda|Viša je od brda.
+džemper||Odjeća|Topao je i pleten od vune.
+narandža||Hrana|Voće od kojeg se cijedi sok.
+raketa||Vozila|Leti u svemir.
+gitara||Muzika|Ima šest žica.
+kašika||Kuća|Njome jedeš supu.
+jagoda||Hrana|Mala, crvena i slatka.
+majmun||Životinje|Penje se po drveću i jede banane.
+žirafa||Životinje|Ima najduži vrat.
+pingvin||Životinje|Ptica koja ne leti, ali pliva.
+delfin||Životinje|Pametan je i skače iz mora.
+kaktus||Priroda|Biljka s bodljama iz pustinje.
+prozor||Kuća|Kroz njega gledaš napolje.
+snijeg||Vrijeme|Od njega praviš grudve.
+majica||Odjeća|Ima kratke rukave i nosiš je ljeti.
+kruška||Hrana|Voće slično jabuci, ali izduženo.`,
+ 3:`vjeverica||Životinje|Skače po granama.
+čokolada||Hrana|Pravi se od kakaa.
+biblioteka||Mjesta|Puna je knjiga.
+kišobran||Stvari|Otvoriš ga kad pada kiša.
+lubenica||Hrana|Izvana zelena, iznutra crvena.
+krokodil||Životinje|Živi u rijeci i ima velike zube.
+helikopter||Vozila|Leti pomoću elise na krovu.
+nogometaš||Zanimanja|Daje golove.
+sladoled||Hrana|Hladan je i topi se.
+učiteljica||Zanimanja|Radi u školi s djecom.
+dinosaur||Životinje|Živio je prije mnogo miliona godina.
+snjegović||Zima|Ima mrkvu umjesto nosa.
+palačinke||Hrana|Tanke su i maže ih džem.
+rođendan||Praznici|Dan kad duvaš svjećice.
+vatrogasac||Zanimanja|Gasi vatru.
+astronaut||Zanimanja|Putuje u svemir.
+kalendar||Stvari|Pokazuje dane i mjesece.
+frižider||Kuća|U njemu je hrana hladna.
+televizor||Kuća|Na njemu gledaš crtane filmove.
+mikroskop||Škola|Uveća ono što je premalo za oko.
+čarobnjak||Priče|Ima štapić i visok šešir.
+slagalica||Igra|Slika od mnogo komadića.
+suncokret||Priroda|Žut cvijet koji gleda u sunce.
+zvjezdica||Nebo|Mala je i svijetli noću.
+hobotnica||Životinje|Ima osam krakova.
+paradajz||Hrana|Crven je i ide u salatu.`}};
+
+/* Razlike za hrvatski i srpski (latinica). Red s istom riječi zamjenjuje bosanski, "-riječ" je briše, nova riječ se dodaje.
+   Ćiro i Mačak su na srpskom u ekavici. Vjeverica je u ijekavici, jer ekavica nema ije i je. */
+const RAZLIKE={
+hr:{
+ ciro:{1:`povr[ć]e|1F955|Mrkva, krumpir i luk.|
+cvije[ć]e|1F490|Buket iz vrta.|cvijet, cvijeće: T prelazi u Ć
+obu[ć]a|1F45F|Tenisice, čizme i sandale.|
+-dućan
+vre[ć]a|1F6CD|U njoj nosimo stvari iz trgovine.|
+naran[č]a|1F34A|Voće od kojeg se cijedi sok.|`,
+ 2:`[dž]amija|1F54C|Zgrada s minaretom.|
+-narandža
+-fildžan
+-bandžo
+ben[dž]o|1FA95|Instrument sličan gitari.|
+-đubre
+-đerdan
+-gvožđe
+ro[đ]endan|1F382|Dan kad pušeš svjećice.|roditi, rođendan: D prelazi u Đ
+posu[đ]e|1F37D|Tanjuri, lonci i čaše.|posuda, posuđe: D prelazi u Đ
+gra[đ]evina|1F3D7|Kuća, most ili toranj.|graditi, građevina: D prelazi u Đ`,
+ 3:`[č]ekić|1F528|Njime zabijaš čavle.|
+cvr[č]ak|1F997|Cvrči cijelo ljeto.|
+-narandža
+-gvožđe
+naran[č]a|1F34A|Voće od kojeg se cijedi sok.|
+ro[đ]endan|1F382|Dan kad pušeš svjećice.|roditi, rođendan: D prelazi u Đ`},
+ vjeverica:{1:`l[ije]k|1F48A|Piješ ga kad si bolestan.|ljekarna
+p[je]sma|1F3B5|Pjevamo je na satu glazbenog.|`,
+ par:{ljekar:'l[je]karna|1F3E5|Tu ga možeš kupiti.',mljekar:'ml[je]kar|1F69A|Nosi boce od kuće do kuće.',tijesto:'t[ije]sto|1F35E|Od njega se peče kruh.',tjestenina:'t[je]stenina|1F35D|Špageti i makaroni.'},
+ 3:`poned[je]ljak|1F4C5|Prvi dan u tjednu.|
+ned[je]lja|1F4C6|Zadnji dan u tjednu.|
+prim[je]r|1F4DD|Učitelj ga napiše na ploču.|`},
+ macak:{1:`-tanjir
+tanjur|1F37D|Kuća|S njega jedeš ručak.
+auto|1F697|Vozila|Ima četiri kotača.
+torta|1F382|Hrana|Jedemo je za rođendan.
+žlica|1F944|Kuća|Njome jedeš juhu.`,
+ 2:`olovka||Škola|Njome pišeš u bilježnicu.
+-ljuljaška
+ljuljačka||Igra|Njiše te naprijed i natrag.
+cipela||Odjeća|Ima vezice i nosiš je na nozi.
+-narandža
+naranča||Hrana|Voće od kojeg se cijedi sok.
+-kašika
+gitara||Glazba|Ima šest žica.
+-delfin
+prozor||Kuća|Kroz njega gledaš van.
+hladnjak||Kuća|U njemu je hrana hladna.
+rajčica||Hrana|Crvena je i ide u salatu.`,
+ 3:`-biblioteka
+knjižnica||Mjesta|Ondje posuđuješ knjige.
+-frižider
+-paradajz
+dinosaur||Životinje|Živio je prije mnogo milijuna godina.
+rođendan||Praznici|Dan kad pušeš svjećice.
+televizor||Kuća|Na njemu gledaš crtiće.`}},
+sr:{
+ ciro:{1:`povr[ć]e|1F955|Šargarepa, krompir i luk.|
+-svijeća
+sve[ć]a|1F56F|Gori na torti.|svetli, sveća: T prelazi u Ć
+-cvijeće
+cve[ć]e|1F490|Buket iz bašte.|cvet, cveće: T prelazi u Ć
+-proljeće
+prole[ć]e|1F337|Godišnje doba posle zime.|leto, proleće: T prelazi u Ć
+-odjeća
+ode[ć]a|1F455|Majice, pantalone i jakne.|
+-dućan
+sre[ć]a|1F340|Donosi je detelina s četiri lista.|sretan, sreća: T prelazi u Ć
+vre[ć]a|1F6CD|U njoj nosimo stvari iz prodavnice.|
+ga[ć]e|1FA72|Oblačiš ih pre pantalona.|
+[č]aša|1F95B|Iz nje piješ mleko.|
+kola[č]|1F370|Slatko posle ručka.|
+-čovjek
+[č]ovek|1F9CD|Hoda na dve noge i priča.|
+-naočale
+nao[č]are|1F453|Pomažu da bolje vidiš.|
+ve[č]era|1F372|Poslednji obrok u danu.|`,
+ 2:`[dž]ep|1F456|Mesto na pantalonama za sitnice.|
+[dž]emper|1F9E5|Topli komad odeće od vune.|
+[dž]amija|1F54C|Zgrada s minaretom.|
+-narandža
+fil[dž]an|2615|Mala šolja za kafu.|
+-bandžo
+ben[dž]o|1FA95|Instrument sličan gitari.|
+[đ]ak|1F392|Dete koje ide u školu.|
+[đ]ubre|1F5D1|Smeće koje bacamo u kantu.|
+ro[đ]endan|1F382|Dan kad duvaš svećice.|roditi, rođendan: D prelazi u Đ
+posu[đ]e|1F37D|Tanjiri, šerpe i čaše.|posuda, posuđe: D prelazi u Đ
+sme[đ]a|1F43B|Boja medveda i čokolade.|`,
+ 3:`-cvjetić
+cveti[ć]|1F33C|Mali cvet.|Umanjenice na -ić pišemo sa Ć
+-dječak
+de[č]ak|1F466|Muško dete.|
+cvr[č]ak|1F997|Cvrči po celo leto.|
+sli[č]ica|1F5BC|Lepiš je u album.|slika, sličica: K prelazi u Č
+[dž]emper|1F9E5|Topli komad odeće od vune.|
+-narandža
+ro[đ]endan|1F382|Dan kad duvaš svećice.|roditi, rođendan: D prelazi u Đ`},
+ vjeverica:{1:``,par:{},3:`-obavijest`},
+ macak:{1:`oblak|2601|Vreme|Beo je i plovi nebom.
+kiša|1F327|Vreme|Pada iz oblaka.
+sunce|2600|Vreme|Greje nas po danu.
+duga|1F308|Vreme|Šarena je i dođe posle kiše.
+krava|1F404|Životinje|Daje mleko.
+škola|1F3EB|Mesta|Tu učiš i imaš odmor.
+ruka|1F4AA|Telo|Ima pet prstiju.
+noga|1F9B5|Telo|Njome šutiraš loptu.
+kolač|1F370|Hrana|Slatko posle ručka.`,
+ 2:`gumica||Škola|Briše ono što si pogrešio.
+leptir||Životinje|Bio je gusenica, a sad ima šarena krila.
+cipela||Odeća|Ima pertle i nosiš je na nozi.
+jastuk||Kuća|Na njemu ti spava glava.
+planina||Priroda|Viša je od brda.
+džemper||Odeća|Topao je i pleten od vune.
+-narandža
+-snijeg
+majica||Odeća|Ima kratke rukave i nosiš je leti.
+kaktus||Priroda|Biljka s bodljama iz pustinje.`,
+ 3:`-vjeverica
+veverica||Životinje|Skače po granama.
+biblioteka||Mesta|Puna je knjiga.
+lubenica||Hrana|Spolja zelena, iznutra crvena.
+krokodil||Životinje|Živi u reci i ima velike zube.
+-nogometaš
+fudbaler||Zanimanja|Daje golove.
+učiteljica||Zanimanja|Radi u školi s decom.
+-dinosaur
+dinosaurus||Životinje|Živeo je pre mnogo miliona godina.
+-snjegović
+rođendan||Praznici|Dan kad duvaš svećice.
+kalendar||Stvari|Pokazuje dane i mesece.
+-zvjezdica
+zvezdica||Nebo|Mala je i svetli noću.
+pomorandža||Hrana|Voće od kojeg se cedi sok.
+mikroskop||Škola|Uveća ono što je premalo za oko.`}}};
+
+/* sitni pomagači, prije koda igre */
+const $=s=>document.querySelector(s);
+const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* SKOK VJEVERICE: je = kratak skok (sljedeće drvo), ije = dug skok (drvo iza njega) */
+const KEYS=['vj.scores.l1','vj.scores.l2','vj.scores.l3'];
+document.body.insertAdjacentHTML('afterbegin',`<div id="sc"><div id="poz"></div><div id="sv"><svg id="luk" aria-hidden="true"><g fill="none" stroke="#FFF6DC" stroke-width="7" stroke-dasharray="16 13" stroke-linecap="round"><path/><path/></g></svg></div><div id="vj"><img src="sjedi.webp" alt=""></div>
+<div id="kart" class="filc"><img class="pic" alt=""><div class="tx"><div id="rijec"></div><div class="rec"></div><div class="pom" aria-live="polite"></div><div id="bonus"><i><i></i></i><b></b></div></div><button id="say"></button></div>
+<div id="dug"><button class="sk filc je" data-s="je"><b>je</b><span></span><kbd aria-hidden="true">←</kbd></button><button class="sk filc ije" data-s="ije"><b>ije</b><span></span><kbd aria-hidden="true">→</kbd></button></div></div>`);
+/* k: drvo na kojem je vjeverica; mjere se računaju u raspored() */
+const V={k:0,cam:0,d:430,x0:200,by:500,vj:180,skok:null,x:0,y:0,rot:0,bgw:1600,dah:0};
+const drva=new Map();
+const brz=()=>[1,1.2,1.4][G.sp-1];
+function drvo(i){let e=drva.get(i);if(!e){e=document.createElement('div');e.className='drvo';e.innerHTML=`<div class="deblo"></div><img class="kros" src="kros${((i%3)+3)%3+1}.webp" alt=""><div class="grana"></div><img class="zir" src="zir.webp" alt=""><div class="tab filc"></div>`;$('#sv').insertBefore(e,$('#luk'));drva.set(i,e);mjeri(i,e)}return e}
+function mjeri(i,e){const d=V.d,q=(c,o)=>Object.assign(e.querySelector(c).style,o),br=Math.min(d*.6,250),tw=Math.min(d*.2,84),kw=d*.78,tb=V.tab;
+  e.style.left=i*d+'px';q('.deblo',{width:tw+'px',top:V.kr+'px',bottom:'-20px',backgroundSize:tw+'px auto'});
+  q('.kros',{width:kw+'px',top:V.kr-kw*.42+((i%2)?-1:1)*kw*.05+'px'});
+  q('.grana',{width:br+'px',height:br*.21+'px',top:V.by-br*.03+'px'});
+  q('.zir',{width:V.vj*.2+'px',left:br*.3+'px',top:V.by-V.vj*.225+'px'});
+  q('.tab',{height:tb+'px',minWidth:tb*1.25+'px',padding:`0 ${tb*.28}px`,fontSize:tb*.68+'px',top:V.by+br*.2+'px'})}
+function sum(){const a=Math.floor(V.cam)-1,b=a+Math.ceil(innerWidth/V.d)+3;for(let i=a;i<=b;i++)drvo(i);for(const[i,e]of drva)if(i<a-1||i>b+2){e.remove();drva.delete(i)}}
+const slikaVj=n=>{const m=$('#vj img');if(m.dataset.n!==n){m.dataset.n=n;m.src=n+'.webp'}};
+const natpisi=on=>{for(const[i,e]of drva){const s=e.querySelector('.tab'),r=i-V.k;s.classList.toggle('on',on&&(r===1||r===2));if(on&&(r===1||r===2)){const x=r===1?'je':'ije';s.textContent=x;s.className='tab filc on '+x}}$('#luk').classList.toggle('on',on)};
+const rijec=(p,puna)=>{$('#rijec').innerHTML=`<span>${p.pre}</span>${puna?`<b class="${p.gap}">${p.gap}</b>`:'<i></i>'}<span>${p.post}</span>`;stane()};
+/* duga riječ na uskom ekranu */
+const stane=()=>{const e=$('#rijec');e.style.fontSize='';for(let i=0;i<3;i++){const k=e.clientWidth/e.scrollWidth;if(k<1)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*k*.97+'px'}};
+const IGRA={pre:'vj',ijekavica:true,cilj:20,nivoi:[1,2,3],pomocPoslije:6,boje:['#E0772B','#EDB23C','#C4482C','#FBF3DF'],vrijeme:[13,10,8],
+ zvuk:{hop:[[330,.06],[494,.08],[660,.1]],krc:[[190,.05],[130,.07],[95,.12]]},izgovor:p=>p.r,
+ tekst:{bs:{naziv:'Skok vjeverice',uvod:'Kratko je: skok na prvo drvo. Dugo ije: skok na drugo drvo.',d1:'Poznate riječi',e1:'sn_g',d2:'Srodne riječi u paru',e2:'cv_t, cv_tovi',d3:'Teže riječi',e3:'l_šnik',tipke:'Laptop: strelica lijevo je „je“, strelica desno je „ije“. Tablet i mobitel: dodirni dugme.',
+   kratko:'kratko',dugo:'dugo, otegni',pom:'Reci riječ polako. Kratko je ili dugo ije?',par:'{a}, ali {b}',tacno:'Tačno je: {r}'},
+  hr:{tipke:'Laptop: strelica lijevo je „je“, strelica desno je „ije“. Tablet i mobitel: dodirni gumb.',tacno:'Točno je: {r}'},
+  sr:{tipke:'Laptop: strelica lijevo je „je“, strelica desno je „ije“. Tablet i mobilni: dodirni dugme.'}},
+ spil(L){
+  if(L===2){const o=((RAZLIKE[JEZIK]||{}).vjeverica||{}).par||{};
+   const pr=shuffle(RIJECI.vjeverica[2].slice()).slice(0,10).map(p=>p.map(x=>citaj(o[goli(x.split('|')[0])]||x)));
+   const sve=pr.flatMap(([a,b])=>{a.pr=b.r;b.pr=a.r;return[a,b]});
+   for(let i=0;i<300;i++){shuffle(sve);if(!sve.some((p,j)=>(j&&sve[j-1].pr===p.r)||(j>2&&[1,2,3].every(q=>sve[j-q].gap===p.gap))))break}return sve}
+  return spil({ije:10,je:10},lista('vjeverica',L).map(citaj))},
+ pocni(){V.k=0;V.cam=0;V.skok=null;V.x=0;V.y=0;V.rot=0;slikaVj('sjedi');for(const e of drva.values())e.remove();drva.clear();sum();drvo(0).classList.add('uzet')},
+ zadatak(p,prvi){
+  natpisi(false);slikaVj('sjedi');for(const e of drva.values())e.classList.remove('puk');
+  rijec(p);$('#kart .rec').textContent=p.rec;$('#kart .pom').textContent='';const im=$('#kart .pic');im.style.display=p.sl?'':'none';if(p.sl)im.src=slika(p.sl);
+  kasnije(prvi?250:420/brz(),()=>{sum();luk();natpisi(true);pitaj()})},
+ pomoc(){$('#kart .pom').textContent=t('pom')},
+ odgovor(s){
+  if(!G.pitanje||G.paused)return;const p=G.p,dobar=s===p.gap,n=s==='je'?1:2,gotovo=dobar?ok($(`.sk[data-s="${s}"]`)):krivo();
+  natpisi(false);$('#luk').classList.remove('on');const cilj=drvo(V.k+n);snd('hop');
+  const du=(n===1?.52:.78)/brz();V.skok={t:0,du,n,h:Math.min(V.vj*(n===1?.75:1.25),Math.max(V.vj*.35,V.by-$('#kart').getBoundingClientRect().bottom-V.vj*.62))};slikaVj('skace');
+  if(dobar)kasnije(du*1000,()=>{rijec(p,1);if(p.pr)$('#kart .pom').textContent=t('par',{a:p.r,b:p.pr});V.skok=null;V.k+=n;V.x=0;V.y=0;V.rot=0;V.cam0=1;slikaVj('sjedi');cilj.classList.add('uzet');$('#vj').animate([{scale:'1.12 .82'},{scale:'.96 1.06'},{scale:'1 1'}],{duration:260});
+    kasnije(p.pr?1000:420,gotovo?levelDone:dalje)});
+  else{const tac=p.pr?t('par',{a:p.r,b:p.pr}):t('tacno',{r:p.r});
+   kasnije(du*1000,()=>{cilj.classList.add('puk');snd('krc');V.skok={pad:1,t:0,du:.75,x:n}});
+   kasnije(du*1000+350,()=>{rijec(p,1);$('#kart .pom').textContent=tac;$('#sro').textContent=t('tacno',{r:p.r})});
+   kasnije(du*1000+950,()=>{V.skok={penj:1,t:0,du:.7};slikaVj('skace')});
+   kasnije(du*1000+1650,()=>{V.skok=null;V.x=0;V.y=0;V.rot=0;slikaVj('sjedi')});
+   kasnije(du*1000+2300,gotovo?gameOver:dalje)}},
+ tipka(e){const s={ArrowLeft:'je',Digit1:'je',ArrowRight:'ije',Digit2:'ije'}[e.code];if(s)IGRA.odgovor(s);return!!s||/^Arrow/.test(e.code)},
+ kraj(){natpisi(false);V.skok=null;V.x=V.y=V.rot=0;slikaVj('sjedi')},
+ raspored(){const W=innerWidth,H=innerHeight,nis=H<500;
+  V.d=Math.min(W*.35,430);V.x0=W/2-V.d;V.vj=Math.min(V.d*(W<H?.86:.6),H*(nis?.34:.3),250);V.tab=nis?34:W<700?46:72;
+  V.by=nis?H*.64:W<H?H*.58:H*.63;V.kr=nis?H*.08:W<H?Math.max(H*.3,V.by-V.d*1.75):H*.13;
+  const bs=Math.max(H/900,.6);V.bgw=1600*bs;$('#poz').style.cssText=`width:${W+V.bgw}px;height:${900*bs}px;background-size:${V.bgw}px ${900*bs}px`;
+  $('#kart').style.top=(nis?8:W<=700?64:W<1160?82:20)+'px';if(W>700)$('#kart').style.width=(nis?Math.min(W-475,430):(W<1160?Math.min(W-40,520):Math.min(W-640,520)))+'px';else $('#kart').style.width='';
+  if(nis)$('#kart').style.left=(W/2)+'px';
+  $('#dug').style.width=Math.min(W-24,720)+'px';$('#dug').style.height=(nis?58:W<700?92:102)+'px';
+  for(const[i,e]of drva)mjeri(i,e);sum();luk();if(G.p)stane()},
+ kadar(dt){
+  V.cam+=(V.k-V.cam)*Math.min(1,dt*7*brz0());if(Math.abs(V.k-V.cam)<.001)V.cam=V.k;
+  if(!document.body.classList.contains('play'))V.k+=0;
+  const s=V.skok;V.dah+=dt;if(s){s.t+=dt;const u=clamp(s.t/s.du,0,1);
+   if(s.pad){V.x=s.x+u*.12;V.y=-u*u*innerHeight*.75;V.rot=u*70}
+   else if(s.penj){V.x=0;V.y=-(1-u)*(1-u)*innerHeight*.6;V.rot=u<.85?-80:-80+80*(u-.85)/.15}
+   else{V.x=u*s.n;V.y=s.h*4*u*(1-u);V.rot=-22+44*u}}
+  const w=V.vj*(s?1.2:.94),x=V.x0+(V.k-V.cam+V.x)*V.d,hv=s?w*.667:w*1.064;
+  $('#vj').style.width=w+'px';$('#vj').style.transform=`translate3d(${x-w*.52}px,${V.by-hv*(s?.9:.955)-V.y}px,0) rotate(${V.rot}deg) scaleY(${s||RM?1:1+Math.sin(V.dah*2.6)*.012})`;
+  $('#sv').style.transform=`translate3d(${V.x0-V.cam*V.d}px,0,0)`;
+  const b=(V.cam*V.d*.22)%V.bgw;$('#poz').style.transform=`translate3d(${-b}px,0,0)`;
+  if(Math.abs(V.k-V.cam)>.01)sum()}};
+const brz0=()=>G.mode==='menu'?1:brz();
+/* tačkice pokazuju oba skoka */
+function luk(){const d=V.d,y=V.by-V.vj*.45,l=$('#luk');l.style.left=V.k*d+'px';l.style.top='0';l.setAttribute('width',d*2);l.setAttribute('height',innerHeight);const p=l.querySelectorAll('path'),a=(n,h)=>`M${V.vj*.5} ${y} Q${d*n/2+V.vj*.2} ${y-h*2} ${d*n-V.vj*.12} ${V.by-V.vj*.12}`;
+  p[0].setAttribute('d',a(1,V.vj*.32));p[1].setAttribute('d',a(2,V.vj*.75));l.querySelector('g').setAttribute('stroke-width',innerWidth<700||innerHeight<500?4.5:7)}
+$('#dug').addEventListener('click',e=>{const b=e.target.closest('.sk');if(b){b.blur();IGRA.odgovor(b.dataset.s)}});
+
+/* Zajedničko jezgro igara iz jezika: tekst na tri jezika, meni, životi, bodovi, rang liste, zvuk, pauza.
+   Igra daje objekat IGRA (naziv, nivoi, spil, zadatak, slova...) i zove ok(), krivo() i dalje(). */
+/* jezik dolazi s početne stranice; engleski nema ova slova pa igra ostaje na bosanskom */
+const JEZIK=(()=>{let l='';try{l=(location.search.match(/[?&]j=(bs|hr|sr)/)||[])[1]||localStorage.getItem('igraonica.lang')}catch(e){}return l==='hr'||l==='sr'?l:'bs'})();
+document.documentElement.lang=JEZIK==='sr'?'sr-Latn':JEZIK;
+const TX={
+ nivo:'Nivo',lako:'Lako',srednje:'Srednje',tesko:'Teško',ime:'Kako se zoveš?',upisi:'Upiši ime',errime:'Upiši svoje ime da te stavimo na listu.',izaberi:'Izaberi nivo',
+ vjezba:'Vježba',vjezba2:'Bez života i bez žurbe',auto:'Sam pređi na sljedeći nivo',auto2:'Isključeno: poslije nivoa biraš šta dalje',kreni:'Kreni',rang:'Rang liste',napusti:'Napusti igru',
+ pauza:'Pauza',nastavi:'Nastavi',zavrsi:'Završi igru',ponovo:'Igraj ponovo',promijeni:'Promijeni nivo',zatvori:'Zatvori',zvuk0:'Uključi zvuk',zvuk1:'Isključi zvuk',procitaj:'Pročitaj riječ naglas',zivoti:'Životi',
+ bravo:'Bravo, {i}!',pokusaj:'Dobar pokušaj, {i}!',savladan:'Nivo {n} je savladan!',savladan3:'Teški nivo je savladan!',sve:'{g} {r}',uvjezba:'vježba',mjesto:'{m}. mjesto na listi',sam:'Sljedeći nivo kreće sam.',igrajn:'Igraj nivo {n}',ponovin:'Ponovi nivo {n}',
+ rekord:'Novi rekord! Prvo mjesto na listi!',nalisti:'Mjesto na listi: {m}.',nije:'Ovaj put nije za top 10. Probaj ponovo!',nula:'Riješi bar jednu riječ da uđeš na listu.',krajvj:'Vježba je završena.',nema:'Još nema rezultata.',
+ tacnih:'Tačnih',niz:'Najduži niz',tacnost:'Tačnost',brze:'Brže!',zivot:'+1 život',rijeci:['riječ','riječi','riječi'],bod:['bod','boda','bodova']};
+const TXR={hr:{srednje:'Srednje',tesko:'Teško',auto:'Sam prijeđi na sljedeću razinu',auto2:'Isključeno: poslije razine biraš što dalje',nivo:'Razina',izaberi:'Izaberi razinu',promijeni:'Promijeni razinu',rang:'Ljestvice',errime:'Upiši svoje ime da te stavimo na ljestvicu.',
+  savladan:'Razina {n} je savladana!',savladan3:'Teška razina je savladana!',mjesto:'{m}. mjesto na ljestvici',nalisti:'Mjesto na ljestvici: {m}.',nula:'Riješi bar jednu riječ da uđeš na ljestvicu.',sam:'Sljedeća razina kreće sama.',igrajn:'Igraj razinu {n}',ponovin:'Ponovi razinu {n}',tacnih:'Točnih',tacnost:'Točnost'},
+ sr:{ime:'Kako se zoveš?',vjezba:'Vežba',auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',promijeni:'Promeni nivo',procitaj:'Pročitaj reč naglas',uvjezba:'vežba',mjesto:'{m}. mesto na listi',sam:'Sledeći nivo kreće sam.',rekord:'Novi rekord! Prvo mesto na listi!',nalisti:'Mesto na listi: {m}.',nula:'Reši bar jednu reč da uđeš na listu.',krajvj:'Vežba je završena.',rijeci:['reč','reči','reči']}};
+/* igra u ijekavici zadržava ijekavske natpise i na srpskom */
+Object.assign(TX,JEZIK==='sr'&&IGRA.ijekavica?{}:TXR[JEZIK]||{},(IGRA.tekst||{}).bs||{},(IGRA.tekst||{})[JEZIK]||{});
+const t=(k,o)=>String(TX[k]).replace(/\{(\w)\}/g,(_,x)=>o&&o[x]!=null?o[x]:'');
+const broj=(n,v)=>{const d=n%10,h=n%100;return n+' '+(d===1&&h!==11?v[0]:d>=2&&d<=4&&(h<12||h>14)?v[1]:v[2])};
+
+/* ---------- riječi ---------- */
+const DIG=/dž|lj|nj|./gu;
+const slova=w=>w.match(DIG)||[];
+const goli=r=>r.replace(/[\[\]]/g,'');
+function citaj(r){const p=r.split('|'),m=p[0].match(/^(.*?)\[(.+?)\](.*)$/);return{r:goli(p[0]),pre:m?m[1]:'',gap:m?m[2]:'',post:m?m[3]:'',sl:p[1]||'',rec:p[2]||'',pr:p[3]||'',red:r}}
+function lista(igra,L){
+  const m=new Map(),dodaj=x=>x.split('\n').filter(Boolean).forEach(r=>{const w=goli(r.split('|')[0]);if(w[0]==='-')m.delete(w.slice(1));else m.set(w,r)});
+  dodaj(RIJECI[igra][L]);const d=(RAZLIKE[JEZIK]||{})[igra];if(d&&d[L])dodaj(d[L]);return[...m.values()]}
+const slika=s=>s?`../slike/${s}.svg`:'';
+function ucitajSlike(a){a.forEach(p=>{if(p.sl){const i=new Image();i.src=slika(p.sl)}})}
+
+/* 'n' riječi po odgovoru, izmiješano, bez četiri ista odgovora zaredom */
+function spil(kv,izvor){const out=[];for(const k in kv)out.push(...shuffle(izvor.filter(p=>p.gap===k)).slice(0,kv[k]));
+  for(let i=0;i<200;i++){shuffle(out);if(!out.some((p,j)=>j>2&&p.gap===out[j-1].gap&&p.gap===out[j-2].gap&&p.gap===out[j-3].gap))break}return out}
+
+/* ---------- postavke i liste ---------- */
+const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,3);
+if(!S.name)for(const k of['mg','po','tm','ci','vj','ma','zs','lo','mt','mb','hr']){const o=store.get(k+'.set2',null);if(o&&o.name){S.name=o.name;break}}
+const save=()=>store.set(IGRA.pre+'.set2',S);
+const scores=L=>store.get(KEYS[L-1],[]);
+function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEYS[L-1],top);return top.findIndex(x=>x.id===e.id)+1}
+const LV=IGRA.nivoi,NAZ=()=>[t('lako'),t('srednje'),t('tesko')];
+const G={mode:'menu',level:S.level,paused:false,score:0,lives:3,inLevel:0,sp:1,t:0,deck:[]};
+const GOAL=IGRA.cilj;
+/* ---------- zvuk ---------- */
+let ac=null,muted=store.get(IGRA.pre+'.mute',false);
+const SND={ok:[[659,.08],[880,.1],[1175,.18]],bad:[[220,.14],[156,.3]],up:[[523,.09],[659,.09],[784,.09],[1047,.24]],tick:[[620,.05]],over:[[523,.15],[392,.15],[262,.32]],life:[[1047,.07],[1319,.07],[1568,.16]],skok:[[330,.06],[494,.08],[660,.1]],klik:[[180,.05],[120,.08]]};
+function snd(k){if(muted)return;try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  let z=ac.currentTime;for(const[f,d]of SND[k]||(IGRA.zvuk||{})[k]||[]){for(const[ff,ty,v]of(Array.isArray(f)?f:[f]).map(q=>[q,'triangle',.13])){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(ff,z);if(k==='bad')o.frequency.exponentialRampToValueAtTime(ff*.6,z+d);
+   g.gain.setValueAtTime(.0001,z);g.gain.exponentialRampToValueAtTime(v,z+.012);g.gain.exponentialRampToValueAtTime(.0001,z+d);o.connect(g).connect(ac.destination);o.start(z);o.stop(z+d+.03)}z+=d*.9}}catch(e){}}
+/* glas uređaja: dugme se vidi samo ako uređaj ima bosanski, hrvatski ili srpski glas */
+const TTS=window.speechSynthesis;let glas=null;
+function nadjiGlas(){if(!TTS)return;const v=TTS.getVoices(),red=JEZIK==='hr'?['hr','bs','sr']:JEZIK==='sr'?['sr','hr','bs']:['bs','hr','sr'];glas=null;for(const j of red){glas=v.find(x=>x.lang.toLowerCase().startsWith(j));if(glas)break}document.body.classList.toggle('glas',!!glas&&!!IGRA.izgovor)}
+if(TTS){nadjiGlas();try{TTS.addEventListener('voiceschanged',nadjiGlas)}catch(e){}}
+const hush=()=>{if(TTS)TTS.cancel()};
+function reci(x){if(!glas||!x)return;hush();const u=new SpeechSynthesisUtterance(x);u.voice=glas;u.lang=glas.lang;u.rate=.75;TTS.speak(u)}
+
+/* ---------- okvir stranice ---------- */
+const HOME='../';
+const zv='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>';
+document.title=t('naziv');
+document.body.insertAdjacentHTML('beforeend',`
+<div id="hud"><div class="hl"><div class="box" id="score" aria-label="">0</div><div class="box" id="prog"><span id="progt"></span><div class="bar"><i></i></div></div><div class="box" id="lvl"></div></div>
+<div class="hr"><div class="box" id="lives" role="img"></div><button class="box ib" id="mute"></button><button class="box ib" id="pz" aria-label="${t('pauza')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="5"/></svg></button></div></div>
+<div id="banner"></div><div class="sr" id="sro" aria-live="polite"></div>
+<section class="scr on" id="menu"><div class="panel"><div class="toprow"><div><h1>${t('naziv')}</h1><p class="lead">${t('uvod')}</p></div><div><label class="lbl" for="nm">${t('ime')}</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="${t('upisi')}"></div></div>
+<p class="err" id="err" role="alert"></p><div class="lbl" id="lvlab">${t('izaberi')}</div><div class="lv" id="lv" role="group" aria-labelledby="lvlab"></div>
+<div class="togs"><label class="tog"><input type="checkbox" id="prac"><i></i><span>${t('vjezba')}<small>${t('vjezba2')}</small></span></label><label class="tog"><input type="checkbox" id="auto"><i></i><span>${t('auto')}<small>${t('auto2')}</small></span></label></div>
+<div class="row3"><button class="big" id="go">${t('kreni')}</button><button class="sec" id="tb">${t('rang')}</button><a class="sec" href="${HOME}" target="_top">${t('napusti')}</a></div><p class="keys">${t('tipke')}</p></div></section>
+<section class="scr" id="pause"><div class="panel mali"><h2>${t('pauza')}</h2><button class="big" id="res">${t('nastavi')}</button><button class="sec" id="quit">${t('zavrsi')}</button><a class="sec" href="${HOME}" target="_top">${t('napusti')}</a></div></section>
+<section class="scr" id="win"><div class="panel sred"><div class="stars" aria-hidden="true">${zv+zv+zv}</div><h1 id="wt"></h1><h2 id="wl"></h2><p id="wm"></p><div class="row3"><button class="big" id="wnext"></button><button class="sec" id="wagain"></button></div><div class="row3"><button class="sec" id="wtb">${t('rang')}</button><a class="sec" href="${HOME}" target="_top">${t('napusti')}</a></div></div></section>
+<section class="scr" id="over"><div class="panel sred"><h2 id="ovt"></h2><div class="score" id="ovs">0</div><p class="msg" id="ovm"></p><div class="stats" id="ovst"></div><div class="row3"><button class="big" id="again">${t('ponovo')}</button><button class="sec" id="tomenu">${t('promijeni')}</button><button class="sec" id="otb">${t('rang')}</button></div><a class="sec" href="${HOME}" target="_top">${t('napusti')}</a></div></section>
+<section class="scr" id="board"><div class="panel"><h2 style="text-align:center">${t('rang')}</h2><div class="tabs" id="btabs"></div><div class="cols3" id="bcols"></div><button class="sec" id="bclose">${t('zatvori')}</button></div></section><div id="fw" aria-hidden="true"></div>`);
+const say=$('#say');if(say){say.setAttribute('aria-label',t('procitaj'));say.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="3"/></svg>';say.onclick=()=>{if(G.p&&!G.paused)reci(IGRA.izgovor(G.p));say.blur()}}
+function setMute(){$('#mute').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="${muted?'M17 9l5 6M22 9l-5 6':'M16.5 8.500a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'}"/></svg>`;$('#mute').setAttribute('aria-label',t(muted?'zvuk0':'zvuk1'))}
+$('#mute').onclick=()=>{muted=!muted;store.set(IGRA.pre+'.mute',muted);setMute();if(!muted)snd('tick');$('#mute').blur()};setMute();
+
+/* ---------- sat igre: sve čekanje stoji dok je pauza ---------- */
+let posao=[],zadnji=performance.now();
+const kasnije=(ms,f)=>posao.push({k:G.t+ms/1000,f,g:G.run});
+function kadar(sad){requestAnimationFrame(kadar);const dt=Math.min(.05,(sad-zadnji)/1000||0);zadnji=sad;if(G.paused)return;korak(dt)}
+function korak(dt){if(G.mode==='menu'){if(IGRA.kadar)IGRA.kadar(dt);return}G.t+=dt;
+  const sada=posao.filter(p=>p.k<=G.t);if(sada.length){posao=posao.filter(p=>p.k>G.t);sada.forEach(p=>{if(p.g===G.run)p.f()})}
+  if(G.mode==='play'&&G.pitanje){G.qt+=dt;if(!G.pom&&G.qt>IGRA.pomocPoslije){G.pom=1;IGRA.pomoc&&IGRA.pomoc(G.p)}if(G.pom<2&&G.qt>(IGRA.pomoc2Poslije||1e9)){G.pom=2;IGRA.pomoc2&&IGRA.pomoc2(G.p)}}
+  const bb=$('#bonus');if(bb){const v=G.pitanje?bonus():0;bb.style.visibility=v?'':'hidden';if(v){bb.firstChild.firstChild.style.width=v*10+'%';bb.lastChild.textContent='+'+v}}
+  if(IGRA.kadar)IGRA.kadar(dt)}
+/* bonus za brzinu: od 10 do 0 dok traje vrijeme brzine */
+const VRIJEME=IGRA.vrijeme||[14,11,8.5];
+const bonus=()=>G.prac||IGRA.bezBonusa?0:Math.round(10*clamp(1-Math.max(0,G.qt-1)/VRIJEME[G.sp-1],0,1));
+
+/* ---------- tok ---------- */
+const HEART=on=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 23C4 16 1 12 1 7.500A6 6 0 0 1 13 5a6 6 0 0 1 12 2.500C25 12 22 16 13 23z" fill="${on?'var(--src)':'var(--rub)'}"/></svg>`;
+function hud(){$('#score').textContent=G.score;$('#progt').textContent=G.inLevel+'/'+GOAL;$('#prog i').style.width=G.inLevel/GOAL*100+'%';$('#lvl').textContent=t('nivo')+' '+G.level;
+  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives)}
+function banner(x){const b=$('#banner');b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function plus(x,el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.textContent=x;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+'px';document.body.append(d);d.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1100}).onfinish=()=>d.remove()}
+function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',win:'#wnext',board:'#bclose'}[id];if(f)$(f).focus({preventScroll:true})}
+let winTimer=0;
+function startLevel(L){
+  clearTimeout(winTimer);snd('tick');S.level=L;save();posao=[];$('#fw').innerHTML='';
+  Object.assign(G,{run:(G.run||0)+1,mode:'play',level:L,prac:S.prac,sp:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,paused:false,p:null,pitanje:false,qt:0,pom:0,t:0,lastId:null,deck:IGRA.spil(L)});
+  ucitajSlike(G.deck);show('');document.body.classList.add('play');hud();IGRA.pocni&&IGRA.pocni(L);dalje(true)}
+function dalje(prvi){G.p=G.deck.shift();G.qt=0;G.pom=0;G.pitanje=false;$('#sro').textContent=G.p.rec;IGRA.zadatak(G.p,prvi===true)}
+const pitaj=()=>{G.pitanje=true;G.qt=0};
+/* tačan odgovor; vraća true kad je nivo gotov */
+function ok(el,osnova){
+  G.pitanje=false;const b=bonus();G.streak++;G.best=Math.max(G.best,G.streak);G.correct++;G.inLevel++;
+  const pts=(osnova==null?10:osnova)+Math.min(G.streak-1,5)*2+b;G.score+=pts;snd('ok');if(el)plus('+'+pts,el);
+  const st=G.inLevel>=Math.ceil(GOAL*.7)?3:G.inLevel>=Math.ceil(GOAL*.35)?2:1;
+  if(st>G.sp&&!G.prac&&!IGRA.bezBonusa&&G.inLevel<GOAL){G.sp=st;kasnije(500,()=>{banner(t('brze'));snd('up')})}
+  else if(!G.prac&&G.streak%10===0&&G.lives<3){G.lives++;kasnije(500,()=>{banner(t('zivot'));snd('life')})}
+  hud();return G.inLevel>=GOAL}
+/* pogrešno: riječ se vrati poslije tri druge; vraća true kad nema više života */
+function krivo(vrati){
+  G.pitanje=false;G.wrong++;G.streak=0;snd('bad');if(!G.prac)G.lives--;
+  if(vrati!==false)G.deck.splice(Math.min(3,G.deck.length),0,G.p);hud();
+  if(!G.prac&&G.lives<=0){G.mode='ending';return true}return false}
+function record(){if(G.prac||G.score<=0)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel,b:G.best,l:G.level,ts:Date.now()})}
+function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
+function levelDone(){
+  const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
+  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<3?t('savladan',{n:L}):t('savladan3');
+  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<3?' '+t('sam'):'');
+  const nx=$('#wnext'),ag=$('#wagain');if(L<3){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
+  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<3)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
+function gameOver(){
+  snd('over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
+  $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;
+  $('#ovm').textContent=G.prac?t('krajvj'):rank===1?t('rekord'):rank?t('nalisti',{m:rank}):t(G.score>0?'nije':'nula');
+  $('#ovst').innerHTML=[[G.inLevel+'/'+GOAL,t('tacnih')],[G.best,t('niz')],[(tot?Math.round(G.correct/tot*100):0)+'%',t('tacnost')],[G.level,t('nivo')]].map(([b,x])=>`<div><b>${b}</b><span>${x}</span></div>`).join('');show('over')}
+function vatromet(){if(RM)return;const f=$('#fw');f.innerHTML='';for(let s=0;s<5;s++){const cx=innerWidth*(.15+R()*.7),cy=innerHeight*(.12+R()*.4);for(let i=0;i<22;i++){const e=document.createElement('i');e.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(IGRA.boje)};opacity:0`;f.append(e);const a=i/22*6.283,d=70+R()*120;e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.1}px,${Math.sin(a)*d+130}px)`,opacity:0}],{duration:1500,delay:s*420,easing:'cubic-bezier(.1,.7,.4,1)'})}}setTimeout(()=>{if(!f.dataset.x)f.innerHTML=''},4200)}
+function toMenu(){clearTimeout(winTimer);G.mode='menu';G.paused=false;show('menu');$('#nm').value=S.name;renderMenu()}
+function pause(on){if(!document.body.classList.contains('play')||G.paused===on)return;G.paused=on;show(on?'pause':'');document.getAnimations().forEach(a=>{try{if(on&&a.playState==='running'){a.pause();a.stoji=1}else if(!on&&a.stoji){a.stoji=0;a.play()}}catch(e){}});if(on)hush();else zadnji=performance.now()}
+function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent=t('errime');$('#nm').focus();return}$('#err').textContent='';S.name=n;save();startLevel(S.level)}
+let boardTab=1;
+function renderBoard(L){boardTab=L||boardTab;
+  $('#btabs').innerHTML=LV.map((l,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${boardTab===i+1}">${t('nivo')} ${i+1}</button>`).join('');
+  $('#bcols').innerHTML=LV.map((l,i)=>{const s=scores(i+1).slice(0,10);return`<div class="col3 ${boardTab===i+1?'on':''}"><h3>${t('nivo')} ${i+1}<span>${NAZ()[i]}</span></h3><ol class="top">${s.length?s.map((e,j)=>`<li class="${G.lastId&&e.id===G.lastId?'me':''}"><span class="n">${j+1}.</span><span class="nm">${esc(e.n)}${e.c>=GOAL?' ★':''}</span><span>${esc(e.s)}</span></li>`).join(''):`<li class="empty">${t('nema')}</li>`}</ol></div>`}).join('')}
+const board=L=>{clearTimeout(winTimer);renderBoard(L);show('board')};
+function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac}
+$('#btabs').onclick=e=>{const b=e.target.closest('button');if(b)renderBoard(+b.dataset.t)};
+$('#lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()};
+$('#auto').onchange=()=>{S.auto=$('#auto').checked;save()};$('#prac').onchange=()=>{S.prac=$('#prac').checked;save()};
+$('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);$('#quit').onclick=()=>{pause(false);posao=[];G.run++;gameOver()};
+$('#again').onclick=()=>startLevel(G.level);$('#tomenu').onclick=toMenu;$('#go').onclick=start;$('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.level);$('#bclose').onclick=toMenu;
+$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+addEventListener('blur',()=>pause(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!document.body.classList.contains('play'))return;
+  if(e.code==='Escape'){pause(!G.paused);e.preventDefault();return}
+  if(G.paused||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(IGRA.tipka(e))e.preventDefault()});
+addEventListener('resize',()=>IGRA.raspored&&IGRA.raspored());
+if($('#otk'))$('#otk').textContent=t('otk');
+document.querySelectorAll('#dug .sk span').forEach((e,i)=>e.textContent=t(i?'dugo':'kratko'));
+$('#nm').value=S.name;renderMenu();IGRA.raspored&&IGRA.raspored();
+if(document.fonts)document.fonts.ready.then(()=>IGRA.raspored&&IGRA.raspored());
+if(location.hash==='#dbg')window.D={G,S,IGRA,lista,citaj,slova,korak,startLevel,levelDone,JEZIK,TX};
+requestAnimationFrame(kadar);
+
+}
+</script>
+</body>
+</html>
