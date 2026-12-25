@@ -1,7 +1,9 @@
 /* Zajednička top 10 za razred (Firebase Firestore). Učitava se prije koda igre.
    Igra i dalje čuva rezultate u localStorage; ovaj modul:
    - novi rezultat koji uđe u listu šalje u bazu (ako nema interneta, čeka i šalje kasnije),
-   - kad stranica dobije listu iz baze, lokalnu listu zamijeni zajedničkom top 10. */
+   - kad stranica dobije listu iz baze, lokalnu listu zamijeni zajedničkom top 10,
+   - kad se u igri otvori rang lista, povuče najnovije rezultate i osvježi prikaz.
+   Imena lista (data-igra) moraju proći pravila baze, vidi firestore.rules. */
 (function(){
   var P='pametnaigraonica', K='AIzaSyDE8fPahrGMEPHvjRLketz_2zUCzuRMP9w';
   var me=document.currentScript, G=me.dataset.igra, KEY=me.dataset.key;
@@ -33,15 +35,20 @@
       var e={};try{e=JSON.parse(f.podaci.stringValue)||{}}catch(_){}
       e.n=f.ime.stringValue;e.s=+f.bodovi.integerValue;e.ts=+(f.vrijeme&&f.vrijeme.integerValue)||e.ts||0;
       if(e.id==null)e.id=x.document.name;out.push(e)});return out})}
-  var busy=false;
-  function sync(){if(busy)return;busy=true;
+  /* otvorena rang lista: ponovo je iscrtaj klikom na već izabrani nivo */
+  function prikazi(){var b=document.querySelector('#board.on #btabs [aria-pressed="true"]');if(b)b.click()}
+  var busy=false,opet=false;
+  function sync(){if(busy){opet=true;return}busy=true;opet=false;
     var q=rd(PK),left=[];
     q.reduce(function(p,e){return p.then(function(){return send(e).catch(function(){left.push(e)})})},Promise.resolve())
     .then(function(){var now=rd(PK).filter(function(e){return q.indexOf(e)<0&&!q.some(function(x){return x.id===e.id})});wr(PK,left.concat(now));
       return fetchTop()})
-    .then(function(remote){wr(KEY,srt(remote.concat(rd(PK))))})
-    .catch(function(){}).then(function(){busy=false})}
+    .then(function(remote){var n=srt(remote.concat(rd(PK))),st=LS.getItem(KEY);wr(KEY,n);if(JSON.stringify(n)!==st)prikazi()})
+    .catch(function(){}).then(function(){busy=false;if(opet)sync()})}
   sync();
   window.addEventListener('online',sync);
+  var bila=false;
+  document.addEventListener('click',function(){setTimeout(function(){
+    var sad=!!document.querySelector('#board.on');if(sad&&!bila)sync();bila=sad},0)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
 })();
