@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<script src="../razred.js" data-igra="neno1" data-key="ne.scores.l1"></script>
+<script src="../razred.js" data-igra="neno2" data-key="ne.scores.l2"></script>
+<script src="../razred.js" data-igra="neno3" data-key="ne.scores.l3"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neno na traci</title>
+<meta name="claude:search" content="Dječija jezička igra za pisanje riječce ne: robot Neno na fabričkoj traci spaja ili razdvaja ne i riječ (ne znam, nemam, nesreća). Tri nivoa, životi, pomoć, vježba i rang liste, na bosanskom, hrvatskom i srpskom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#25235c;--soft:#5b5a8c;--wall:#ffd3dc;--cobalt:#3f4fe0;--red:#e8432a;--sun:#ffc21f;--glue:#0b8a66;--gap:#c2410c;--paper:#fffaf0;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--wall);color:var(--ink);font:500 18px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:4px solid var(--cobalt);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-weight:900;font-size:clamp(36px,6vw,58px);line-height:1}
+h2{font-weight:900;font-size:clamp(26px,4vw,36px);line-height:1.1}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;z-index:5;background:rgba(37,35,92,.35)}
+.scr.on{display:flex}
+/* limena ploča: debeo rub i zakovice */
+.panel{width:min(960px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper);border:5px solid var(--ink);border-radius:26px;padding:clamp(16px,3vw,30px);box-shadow:0 9px 0 var(--ink)}
+.toprow{display:flex;gap:28px;align-items:flex-end}.toprow>div:first-child{flex:1.3}.toprow>div:last-child{flex:1}
+.lead{margin-top:10px;color:var(--soft);font-size:19px;max-width:38ch}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;height:58px;border-radius:14px;border:4px solid var(--ink);background:#fff;padding:0 16px;font-size:23px;font-weight:700}
+input::placeholder{color:#77769e}
+.err{color:#b3261e;font-weight:700;min-height:1.4em;margin:6px 0;font-size:16px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lv button{border:4px solid var(--ink);border-radius:18px;padding:14px 8px;background:#fff;min-height:146px}
+.lv b{display:block;font-weight:900;font-size:clamp(22px,3.2vw,32px);line-height:1.1}
+.lv span{display:block;font-size:16px;line-height:1.25;margin:4px 0 8px;color:var(--soft)}
+.lv small{display:block;font-size:18px;font-weight:700}
+.lv button[aria-pressed=true]{background:var(--sun)}.lv button[aria-pressed=true] span{color:var(--ink)}
+.togs{display:flex;gap:6px 30px;flex-wrap:wrap;margin:14px 0 10px}
+.tog{display:flex;align-items:center;gap:12px;font-weight:700;cursor:pointer;min-height:48px;flex:1 1 300px}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog i{flex:none;width:62px;height:36px;border-radius:99px;border:4px solid var(--ink);background:#d9d8ea;position:relative}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.tog input:checked+i{background:#4fd3a8}.tog input:checked+i::after{transform:translateX(26px)}
+.tog input:focus-visible+i{outline:4px solid var(--cobalt);outline-offset:3px}
+.tog small{display:block;font-weight:500;color:var(--soft);font-size:15px}
+.row3{display:flex;gap:12px;flex-wrap:wrap}
+.big,.sec{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:inherit;border:4px solid var(--ink);border-radius:16px;min-height:62px;padding:6px 16px;font-weight:700;background:#fff;flex:1 1 120px;box-shadow:0 5px 0 var(--ink)}
+.big{background:var(--red);color:#fff;font-size:28px;font-weight:900;flex:2 1 230px}
+.big:active,.sec:active,.ans:active,.ico:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.hint2{color:var(--soft);font-size:15px;margin-top:14px}
+/* igra */
+#ui{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;z-index:3;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#ui.on{display:flex}
+#ui button{pointer-events:auto}
+#top{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:start}
+.l,.r{display:flex;gap:8px;align-items:center;white-space:nowrap}.r{justify-content:flex-end}
+.pill{background:var(--paper);border:4px solid var(--ink);border-radius:14px;min-height:50px;padding:4px 12px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+#scp{background:var(--sun);font-weight:900;font-size:22px}
+#lives svg{width:26px;height:26px;fill:var(--red)}#lives svg.x{fill:#cfcde0}#lives{gap:3px}
+.ico,#emo{flex:none}
+.ico{width:54px;height:54px;justify-content:center;padding:0;box-shadow:0 4px 0 var(--ink)}
+.ico svg{width:26px;height:26px}
+#card{justify-self:center;grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:14px;background:#fff;border:5px solid var(--ink);border-radius:18px;padding:10px 12px 10px 18px;max-width:min(760px,94vw)}
+#emo{font-size:clamp(38px,5vw,56px);line-height:1}
+#sent{font-weight:700;font-size:clamp(21px,2.8vw,32px);line-height:1.3}
+.gap{display:inline-block;width:4.2em;border-bottom:5px solid var(--red);height:.95em;margin:0 .1em;vertical-align:baseline}
+.done{color:var(--glue);white-space:nowrap}
+#hint{justify-self:center;grid-column:1/-1;background:var(--ink);color:#fff;border-radius:14px;padding:8px 18px;font-weight:700;font-size:clamp(17px,2.2vw,21px);text-align:center;visibility:hidden;max-width:94vw}
+#hint.on{visibility:visible}
+#btns{display:flex;justify-content:center;gap:clamp(12px,4vw,44px)}
+.ans{flex:0 1 330px;display:flex;align-items:center;justify-content:center;gap:14px;border:5px solid var(--ink);border-radius:20px;min-height:92px;padding:8px 12px;color:#fff;box-shadow:0 7px 0 var(--ink);font-weight:900;font-size:clamp(23px,3vw,32px);line-height:1.05;text-align:left}
+.ans small{display:block;font-weight:700;font-size:clamp(15px,1.7vw,18px);margin-top:4px}
+#aG{background:var(--glue)}#aR{background:var(--gap)}
+.pic{display:flex;flex:none}.pic i{width:26px;height:30px;background:#fff;border-radius:5px}.pic.g i:first-child{border-radius:5px 0 0 5px}.pic.g i:last-child{border-radius:0 5px 5px 0;box-shadow:inset 3px 0 0 #7be0bf}.pic.s{gap:16px}
+#ui.lock .ans{opacity:.55}
+#fix{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:none;justify-content:center;z-index:4;padding:0 12px}
+#fix.on{display:flex}
+#fix>div{background:var(--paper);border:5px solid var(--ink);border-radius:20px;padding:12px 18px;display:flex;gap:8px 22px;align-items:center;box-shadow:0 7px 0 var(--ink);max-width:min(860px,100%)}
+#fixw{font-weight:900;font-size:clamp(28px,4.4vw,44px);color:var(--glue);white-space:nowrap;line-height:1.1}
+#fixr{font-size:clamp(16px,2vw,20px);font-weight:500}
+#fix .big{flex:none;min-height:56px;font-size:23px;padding:4px 24px}
+#banner{position:fixed;left:0;right:0;top:42%;text-align:center;z-index:4;font-weight:900;font-size:clamp(50px,11vw,110px);color:var(--red);-webkit-text-stroke:12px var(--paper);paint-order:stroke fill;pointer-events:none;opacity:0}
+#banner.on{animation:pop 1.1s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.15)}}
+.ex{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.ex span{border:4px solid var(--ink);border-radius:14px;padding:8px 16px;font-weight:900;font-size:clamp(24px,4vw,34px);background:#fff;color:var(--glue)}
+.ex.s span{color:var(--gap)}
+#rule .panel,#win .panel,#pause .panel{width:min(680px,100%);text-align:center}#pause .panel{width:min(440px,100%)}
+#pause .row3{flex-direction:column;margin-top:16px}#pause .row3>*{flex:none}
+#rulep{font-size:20px;margin-top:10px}
+.stars3{font-size:54px;letter-spacing:8px;color:var(--sun);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;line-height:1.1}
+.sub{font-size:19px;color:var(--soft);margin:8px 0 14px}
+.again{margin:0 0 16px;font-size:18px}.again b{color:var(--glue);font-size:21px}
+.score{font-weight:900;font-size:clamp(50px,9vw,80px);line-height:1;color:var(--red)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stats div{flex:1 1 84px;border:4px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
+.stats b{display:block;font-size:25px;font-weight:900}.stats span{font-size:15px;color:var(--soft)}
+ol.top{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+ol.top li{display:grid;grid-template-columns:1.9em minmax(0,1fr) auto;gap:6px;padding:6px 10px;border-radius:10px;background:#efeefa;font-weight:700}
+ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol.top li.me{background:var(--sun)}ol.top li.empty{display:block;background:none;font-weight:500;color:var(--soft)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.col3 h3{font-size:22px;font-weight:900;margin-bottom:8px}.col3 h3 span{display:block;font-size:15px;font-weight:500;color:var(--soft)}
+.tabs{display:none;gap:8px;margin-top:12px}.tabs button{flex:1;min-height:48px;border:4px solid var(--ink);border-radius:12px;background:#fff;font-weight:700}.tabs button[aria-pressed=true]{background:var(--sun)}
+@media(max-width:700px){.tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
+ .toprow{flex-direction:column;align-items:stretch;gap:10px}.lv{gap:8px}.lv button{min-height:112px;padding:8px 4px}.lv span{font-size:14px}.lv small{font-size:15px}
+ #card{width:100%}#sent{flex:1}#lvl{display:none}.l,.r{gap:6px}
+ .pill{padding:2px 8px;min-height:46px}.ico{width:46px;height:46px;padding:0}#lives svg{width:18px;height:18px}
+ .ans{flex:1 1 0;flex-direction:column;gap:8px;text-align:center;min-height:118px}
+ #fix>div{flex-direction:column;text-align:center;width:100%}#fix .big{width:100%}}
+@media(max-width:700px) and (max-height:800px){.toprow{gap:6px}.tog small,.hint2{display:none}.togs{gap:0;margin:6px 0}.tog{min-height:44px}.lead{font-size:16px;margin-top:4px}.err{margin:2px 0}h1{font-size:31px}input[type=text]{height:50px}.lv button{min-height:100px}.big,.sec{min-height:52px}}
+@media(max-height:480px) and (orientation:landscape){.toprow{flex-direction:row;align-items:flex-end;gap:20px}.lead{margin-bottom:6px}.tog{flex-basis:230px}.tog small{display:none}.ans{min-height:58px;flex-basis:270px;font-size:22px;padding:4px 12px}.ans small{font-size:14px;margin-top:1px}.pic i{width:18px;height:22px}
+ #lvl{display:none}#card{max-width:46vw;padding:4px 8px 4px 12px;border-width:4px;grid-column:2;grid-row:1;width:auto}#top{grid-template-columns:1fr auto 1fr}#sent{font-size:20px}#emo{font-size:34px}.pill{min-height:44px}.ico{width:46px;height:46px}#lives svg{width:18px;height:18px}
+ #fix>div{padding:8px 16px;flex-direction:row;width:auto;text-align:left}#fixr{font-size:16px}#fix .big{min-height:48px;width:auto}#hint{font-size:16px;padding:4px 14px}
+ .panel{padding:10px 16px}.lv button{min-height:0;padding:6px}.lv span{margin:2px 0;font-size:15px}.lead{font-size:16px;margin-top:4px}.hint2{display:none}.err{min-height:0;margin:4px 0;font-size:15px}input[type=text]{height:46px}.toprow label.f{font-size:15px;margin-bottom:2px}.togs{margin:6px 0}.tog{min-height:44px}.big,.sec{min-height:48px;font-size:17px}.big{font-size:23px}.stars3{font-size:34px}.ex{margin:10px 0}h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#banner.on{animation-duration:.9s;animation-name:popr}@keyframes popr{0%,80%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img"></canvas>
+<div id="ui">
+ <div id="top">
+  <div class="l"><div class="pill" id="scp"><span aria-hidden="true">★</span><b id="score">0</b></div><div class="pill"><span id="progt">0 / 20</span></div><div class="pill" id="lvl"></div></div>
+  <div id="card"><span id="emo" aria-hidden="true"></span><span id="sent" aria-live="polite"></span><button class="pill ico" id="say"><svg viewBox="0 0 24 24" fill="none" stroke="#25235c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#25235c"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+  <div class="r"><div class="pill" id="lives" role="img"></div><button class="pill ico" id="mute"></button><button class="pill ico" id="pz"><svg viewBox="0 0 24 24" fill="#25235c" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button></div>
+  <div id="hint" role="status"></div>
+ </div>
+ <div id="btns"><button class="ans" id="aG"><span class="pic g" aria-hidden="true"><i></i><i></i></span><span id="aGt"></span></button><button class="ans" id="aR"><span class="pic s" aria-hidden="true"><i></i><i></i></span><span id="aRt"></span></button></div>
+</div>
+<div id="fix" role="alert"><div><b id="fixw"></b><span id="fixr"></span><button class="big" id="fixb"></button></div></div>
+<div id="banner" aria-hidden="true"></div>
+
+<section class="scr on" id="menu"><div class="panel">
+ <div class="toprow"><div><h1>Neno na traci</h1><p class="lead" data-t="lead"></p></div><div><label class="f" for="nm" data-t="ask"></label><input type="text" id="nm" maxlength="16" autocomplete="off"></div></div>
+ <p class="err" id="err" role="alert"></p>
+ <div class="lv" id="lv" role="group"></div>
+ <div class="togs"><label class="tog"><input type="checkbox" id="auto"><i></i><span><span data-t="auto"></span><small data-t="auto2"></small></span></label>
+ <label class="tog"><input type="checkbox" id="prac"><i></i><span><span data-t="prac"></span><small data-t="prac2"></small></span></label></div>
+ <div class="row3"><button class="big" id="go" data-t="go"></button><button class="sec" id="tb" data-t="boards"></button><a class="sec home" href="../" target="_top" data-t="exit"></a></div>
+ <p class="hint2" data-t="keys"></p>
+</div></section>
+<section class="scr" id="rule"><div class="panel"><h2 id="ruleh"></h2><p id="rulep"></p><div class="ex" id="rulex"></div><div class="row3"><button class="big" id="ruleb" data-t="ok"></button></div></div></section>
+<section class="scr" id="pause"><div class="panel"><h2 data-t="pause"></h2><div class="row3"><button class="big" id="res" data-t="resume"></button><button class="sec" id="quit" data-t="end"></button><a class="sec home" href="../" target="_top" data-t="exit"></a></div></div></section>
+<section class="scr" id="win"><div class="panel"><div class="stars3" aria-hidden="true">★★★</div><h2 id="wt"></h2><p class="sub" id="wm"></p><p class="again" id="wa"></p><div class="row3"><button class="big" id="wnext"></button><button class="sec" id="wagain"></button></div><div class="row3" style="margin-top:14px"><button class="sec" id="wtb" data-t="boards"></button><a class="sec home" href="../" target="_top" data-t="exit"></a></div></div></section>
+<section class="scr" id="over"><div class="panel" style="width:min(720px,100%)"><h2 id="ovt"></h2><div class="score" id="ovs"></div><p id="ovm"></p><div class="stats" id="ovst"></div><p class="again" id="ova"></p><div class="row3"><button class="big" id="again" data-t="again"></button><button class="sec" id="tomenu" data-t="change"></button><a class="sec home" href="../" target="_top" data-t="exit"></a></div><h3 id="ovth" style="margin:20px 0 8px;font-weight:900;font-size:22px"></h3><ol class="top" id="ovtop"></ol></div></section>
+<section class="scr" id="board"><div class="panel"><h2 data-t="boards"></h2><div class="tabs" id="btabs"></div><div class="cols3" id="bcols"></div><div class="row3"><button class="sec" id="bclose" data-t="close"></button></div></div></section>
+<script>
+{
+/* Rečenice za "Neno na traci". Red: vrsta | slika (emoji kod) | bosanski | hrvatski | srpski
+   Prazno polje znači isto kao bosanski. U {} je riječ BEZ "ne"; igra sama napravi tačan oblik.
+   v = glagol (odvojeno); x = izuzeci nemam, neću, nemoj; i = imenica; p = pridjev; s = "ne" je dio glagola (nestati, nedostajati) */
+const RECI={
+1:`v|2614|Danas kiša {pada}.||
+v|1F476|Beba {spava}.||
+v|1F436|Pas {mijauče}.||Pas {mjauče}.
+v|1F41F|Riba {govori}.||
+v|1F404|Krava {leti}.||
+v|1F40C|Puž {trči}.||
+v|1F697|Stari auto {radi}.||
+v|1F514|Zvono {zvoni}.||
+v|1F408|Mačka {laje}.||
+v|1F319|Noću sunce {sija}.|Noću sunce {sja}.|
+v|1F914|Ja {znam} odgovor.||
+v|1F4C5|Nedjeljom {idemo} u školu.||Nedeljom {idemo} u školu.
+v|1F475|Baka {čuje} zvono.||
+v|1F34B|Ja {volim} limun.||
+v|1F4D6|Po knjizi se {piše}.||
+v|1F407|Zec {jede} meso.||
+v|1F9E4|Ljeti {nosimo} rukavice.||Leti {nosimo} rukavice.
+v|1F43B|Zimi medvjed {šeta}.||Zimi medved {šeta}.
+v|1F6AA|Vrata se {otvaraju}.||
+v|26BD|Probušena lopta {skače}.||
+v|1F4DA|U biblioteci {vičemo}.|U knjižnici {vičemo}.|
+v|1F333|Drvo {hoda}.||
+v|1F916|Robot {plače}.||
+v|1F40E|Konj {pjeva}.||Konj {peva}.
+x|270F|Ja {mam} olovku.||
+x|1F40D|Zmija {ma} noge.||
+x|1F9E2|Ti {maš} kapu.||
+x|1F415|Mi {mamo} psa.||
+x|1F388|Oni {maju} balon.||
+x|2602|Vi {mate} kišobran.||
+x|23F0|Ja {ću} zakasniti.||
+x|1F6B2|Ti {ćeš} pasti.||
+x|1F327|Sutra {će} padati kiša.||
+x|1F91D|Mi se {ćemo} svađati.||
+x|1F3C6|Vi {ćete} izgubiti.||
+x|1F3C3|{Moj} trčati po hodniku.||
+x|1F622|Lana, {moj} plakati.||
+x|1F4E2|Djeco, {mojte} vikati.||Deco, {mojte} vikati.`,
+2:`i|1F691|Na cesti se desila {sreća}.|Na cesti se dogodila {sreća}.|Na putu se desila {sreća}.
+i|1F981|Lav je zebrin {prijatelj}.||
+i|1F9E6|U sobi je veliki {red}.||
+i|26C8|Grmi i puše, stiže {vrijeme}.||Grmi i duva, stiže {vreme}.
+i|2696|Varati u igri je {pravda}.||
+i|1F95B|Razbijena čaša je mala {zgoda}.||
+i|1F4E2|Zbog buke je u razredu {mir}.||
+i|1F9C3|Sok se prosuo zbog {pažnje}.||
+i|1F4DA|Knjiga pobjeđuje {znanje}.||Knjiga pobeđuje {znanje}.
+i|1F381|Poklon čeka s {strpljenjem}.||Poklon čeka sa {strpljenjem}.
+p|1F6CF|Ovo je {uredna} soba.||
+p|1F47B|Duh je {vidljiv}.||
+p|1F34F|Jabuka je zelena i {zrela}.||
+p|274C|Odgovor je {tačan}.|Odgovor je {točan}.|
+p|1F58D|Crtež je {jasan}.||
+p|1F575|Ušao je {poznat} čovjek.||Ušao je {poznat} čovek.
+p|1F932|Ovo su {oprane} ruke.||
+p|1F35F|Čips je {zdrava} hrana.||
+p|1F3A0|Stara ljuljaška je {sigurna}.|Stara ljuljačka je {sigurna}.|
+p|1F415|Štene je {poslušno}.||
+p|1F34C|Plava banana je {obična}.||
+p|1F643|Hodati po plafonu je {moguće}.|Hodati po stropu je {moguće}.|
+p|1F622|Izgubljeni pas je {sretan}.||Izgubljeni pas je {srećan}.
+p|1F98A|Lisica je u priči {poštena}.||
+p|1F4BA|Stolica je tvrda i {udobna}.||
+p|1F697|Vozač je bio {pažljiv}.||
+v|1F511|Luka {može} naći ključ.||Luka {može} da nađe ključ.
+v|1F372|Sara {želi} supu.|Sara {želi} juhu.|
+v|1F4F5|Telefon {zvoni}.||
+v|1F41F|Adi {jede} ribu.||
+v|1F525|Mokro drvo {gori}.||
+v|1F3CA|Lana {zna} plivati.||Lana {zna} da pliva.
+v|1F9F8|Igračka se {pokreće}.||
+v|1F343|Vjetar danas {puše}.||Vetar danas {duva}.
+v|1F610|Oni {razumiju} šalu.||Oni {razumeju} šalu.
+v|1F686|Voz ovdje {staje}.|Vlak ovdje {staje}.|Voz ovde {staje}.
+v|1F956|Pekar {prodaje} cipele.||
+v|1F422|Kornjača {žuri}.||
+v|1F634|Djeca još {spavaju}.||Deca još {spavaju}.
+x|1F418|Slon {ma} krila.||
+x|1F4AA|Ja {ću} odustati.||
+x|1F525|{Moj} dirati vreli šporet!|{Moj} dirati vrući štednjak!|{Moj} dirati vreli šporet!
+x|23F0|Mi {mamo} vremena.||`,
+3:`s|1F9E4|Rukavica je {stala} u snijegu.||Rukavica je {stala} u snegu.
+s|1F342|U jesen {staje} lišće s grana.||U jesen {staje} lišće sa grana.
+s|1F4A1|U cijeloj zgradi je {stalo} struje.||U celoj zgradi je {stalo} struje.
+s|1F9E9|Slagalici {dostaje} jedan dio.||Slagalici {dostaje} jedan deo.
+s|1F475|Baka mi {dostaje} kad otputuje.||
+s|1F524|U ovoj riječi {dostaje} jedno slovo.||U ovoj reči {dostaje} jedno slovo.
+s|1F32B|Magla će {stati} čim grane sunce.||
+s|1F36A|Kolači u našoj kući brzo {staju}.||
+i|1F3C6|Ekipa je izgubila kviz zbog {znanja}.||
+i|1F426|Prije oluje ptice osjećaju {mir}.||Pre oluje ptice osećaju {mir}.
+i|1F409|U bajci je zmaj vitezov {prijatelj}.||
+i|2708|Po velikom {vremenu} avioni kasne.||Po velikom {vremenu} avioni kasne.
+i|1F9C3|Iz {pažnje} je prosula sok po stolu.||
+i|1F61E|Kazniti cijeli razred zbog jednog je {pravda}.||Kazniti ceo razred zbog jednog je {pravda}.
+p|1F9D9|Čarobnjak je popio napitak i postao {vidljiv}.||
+p|1F415|{Poslušno} štene je pojelo papuču.||
+p|1F4DD|Učiteljica nam objašnjava {razumljiv} zadatak.||
+p|1F382|Adi je {strpljiv} dok čeka tortu.||
+p|1F575|Detektiv prati {poznate} tragove.||
+p|1F58D|Ovo je {jasan} crtež, sve je zamrljano.||
+p|1F9E6|Luka traži čarapu u {urednoj} sobi.||
+p|1F3D4|Popeti se na planinu u papučama je {moguće}.||
+v|26BD|Amar {zna} gdje je lopta.|Ivan {zna} gdje je lopta.|Marko {zna} gde je lopta.
+v|1F47B|Duha niko {vidi}.|Duha nitko {vidi}.|
+v|1F415|Štene {sluša} kad ga zovemo.||
+v|1F46C|Ova dva brata se nikad {svađaju}.||
+v|1F4DD|Ovaj zadatak {razumijem}, pa pitam učiteljicu.||Ovaj zadatak {razumem}, pa pitam učiteljicu.
+v|1FA91|Luka nikad {sjedi} na svom mjestu.||Luka nikad {sedi} na svom mestu.
+v|1F43A|Vuk i ovca nikad {postaju} prijatelji.||
+v|1F4FA|Ema nikad {radi} zadaću uz televizor.||Ema nikad {radi} domaći uz televizor.
+v|1F68C|Zbog gužve autobus {stiže} na vrijeme.||Zbog gužve autobus {stiže} na vreme.
+v|1F475|Baka kaže da {treba} žuriti.||
+v|1F63C|Naša mačka se {boji} psa.||
+v|1F97E|Poslije kiše {smijemo} gaziti po blatu.||Posle kiše {smemo} da gazimo po blatu.
+x|1F4DD|Ako {maš} gumicu, uzmi moju.||
+x|1F91E|Obećavam da {ću} kasniti.||
+x|1F4A8|Lana, {moj} otvarati prozor!||
+x|1F989|Sova i miš {će} biti prijatelji.||
+x|1F427|Pingvini {maju} kape, a nije im hladno.||
+x|1F389|Danas {mamo} zadaću.||Danas {mamo} domaći.`};
+/* ---------- jezik: isti izbor kao na početnoj ---------- */
+let LG='bs';try{const s=localStorage.getItem('igraonica.lang');if(s==='hr'||s==='sr')LG=s}catch(e){}
+document.documentElement.lang=LG==='sr'?'sr-Latn':LG;
+const BS={
+ lead:'Pomozi robotu Neni: piše li se „ne“ spojeno ili odvojeno?',ask:'Kako se zoveš?',ph:'Upiši ime',need:'Upiši svoje ime da te upišemo na listu.',
+ lvl:'Nivo',lv:[['Glagoli','ne znam, nemam'],['Imenice i pridjevi','nesreća, nevidljiv'],['Sve pomiješano','nestati, ne vidi']],
+ auto:'Sam pređi na sljedeći nivo',auto2:'Isključeno: poslije nivoa biraš šta dalje',prac:'Vježba',prac2:'Bez života i bez rang liste',
+ go:'Kreni',boards:'Rang liste',exit:'Napusti igru',ok:'Jasno',pause:'Pauza',resume:'Nastavi',end:'Završi igru',again:'Igraj ponovo',change:'Promijeni nivo',close:'Zatvori',next:'Dalje',
+ keys:'Tastatura: strelica lijevo je ljepilo, strelica desno je razmak. Tablet i mobitel: dodirni dugme. Nivo ima 20 riječi, a greška uzima život.',
+ glue:'Ljepilo',glue2:'piše se spojeno',gap:'Razmak',gap2:'piše se odvojeno',
+ say:'Pročitaj rečenicu naglas',blank:'prazno',mOn:'Isključi zvuk',mOff:'Uključi zvuk',lives:'Životi',
+ r1:['Kad ide razmak?','Glagol kaže šta neko radi ili osjeća. Uz glagol „ne“ pišemo odvojeno.',['ne pada','ne spava','ne volim'],1],
+ rx:['Pazi, tri izuzetka!','Uz njih „ne“ uvijek lijepimo, u svim oblicima.',['nemam','neću','nemoj'],0],
+ r2:['Kad ide ljepilo?','Uz imenicu i pridjev „ne“ lijepimo. Imenica imenuje, a pridjev kaže kakvo je nešto.',['nesreća','nered','nevidljiv'],0],
+ r3:['„Ne“ koje je dio glagola','Ovi glagoli se ne pišu bez „ne“. Zato ih uvijek pišemo spojeno.',['nestati','nedostajati'],0],
+ h:'Je li „W“ nešto što neko radi ili osjeća?',hx:'Sjeti se tri izuzetka.',hs:'Ima li rečenica smisla ako kažeš samo „W“?',
+ v:'„W“ je glagol, pa ide razmak.',x:'To je izuzetak: nemam, neću i nemoj pišemo spojeno.',i:'„W“ je imenica, pa ide ljepilo.',p:'„W“ je pridjev, pa ide ljepilo.',s:'Ovdje je „ne“ dio glagola, pa ide ljepilo.',
+ faster:'Brže!',streak:'Niz',life:'+1 život',bravo:'Bravo',try:'Dobar pokušaj',won:'Nivo # je savladan!',wonAll:'Svi nivoi su savladani!',play:'Igraj nivo #',repeat:'Ponovi nivo #',
+ place:'#. mjesto na listi',first:'Novi rekord! Prvo mjesto na listi!',no10:'Ovaj put nije za top 10. Probaj ponovo!',zero:'Pogodi bar jednu riječ da uđeš na listu.',pracEnd:'Vježba je završena.',
+ good:'Tačnih',best:'Najduži niz',acc:'Tačnost',rep:'Zapamti:',empty:'Još nema rezultata.',top:'Top 10',pts:['bod','boda','bodova'],soon:'Sljedeći nivo kreće sam.',cv:'Robot Neno u fabrici riječi drži blok s natpisom ne iznad trake'};
+const HR=Object.assign({},BS,{need:'Upiši svoje ime da te upišemo na ljestvicu.',lvl:'Razina',lv:[['Glagoli','ne znam, nemam'],['Imenice i pridjevi','nesreća, nevidljiv'],['Sve izmiješano','nestati, ne vidi']],
+ lead:'Pomozi robotu Neni: piše li se „ne“ sastavljeno ili rastavljeno?',auto:'Sam prijeđi na sljedeću razinu',auto2:'Isključeno: nakon razine biraš što dalje',prac2:'Bez života i bez ljestvice',boards:'Ljestvice',again:'Igraj ponovno',change:'Promijeni razinu',
+ keys:'Tipkovnica: strelica lijevo je ljepilo, strelica desno je razmak. Tablet i mobitel: dodirni gumb. Razina ima 20 riječi, a pogreška uzima život.',glue2:'piše se sastavljeno',gap2:'piše se rastavljeno',
+ r1:['Kad ide razmak?','Glagol kaže što netko radi ili osjeća. Uz glagol „ne“ pišemo rastavljeno.',['ne pada','ne spava','ne volim'],1],
+ rx:['Pazi, tri iznimke!','Uz njih „ne“ uvijek lijepimo, u svim oblicima.',['nemam','neću','nemoj'],0],
+ r3:['„Ne“ koje je dio glagola','Ovi glagoli ne pišu se bez „ne“. Zato ih uvijek pišemo sastavljeno.',['nestati','nedostajati'],0],
+ h:'Je li „W“ nešto što netko radi ili osjeća?',hx:'Sjeti se tri iznimke.',x:'To je iznimka: nemam, neću i nemoj pišemo sastavljeno.',
+ won:'Razina # je svladana!',wonAll:'Sve razine su svladane!',play:'Igraj razinu #',repeat:'Ponovi razinu #',place:'#. mjesto na ljestvici',first:'Novi rekord! Prvo mjesto na ljestvici!',no10:'Ovaj put nije za top 10. Pokušaj ponovno!',zero:'Pogodi barem jednu riječ da uđeš na ljestvicu.',good:'Točnih',acc:'Točnost',soon:'Sljedeća razina kreće sama.',cv:'Robot Neno u tvornici riječi drži blok s natpisom ne iznad trake'});
+const SR=Object.assign({},BS,{lv:[['Glagoli','ne znam, nemam'],['Imenice i pridevi','nesreća, nevidljiv'],['Sve pomešano','nestati, ne vidi']],
+ auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',prac:'Vežba',change:'Promeni nivo',keys:'Tastatura: strelica levo je lepak, strelica desno je razmak. Tablet i telefon: dodirni dugme. Nivo ima 20 reči, a greška uzima život.',
+ glue:'Lepak',say:'Pročitaj rečenicu naglas',
+ r1:['Kad ide razmak?','Glagol kaže šta neko radi ili oseća. Uz glagol „ne“ pišemo odvojeno.',['ne pada','ne spava','ne volim'],1],
+ rx:['Pazi, tri izuzetka!','Uz njih „ne“ uvek lepimo, u svim oblicima.',['nemam','neću','nemoj'],0],
+ r2:['Kad ide lepak?','Uz imenicu i pridev „ne“ lepimo. Imenica imenuje, a pridev kaže kakvo je nešto.',['nesreća','nered','nevidljiv'],0],
+ r3:['„Ne“ koje je deo glagola','Ovi glagoli se ne pišu bez „ne“. Zato ih uvek pišemo spojeno.',['nestati','nedostajati'],0],
+ h:'Da li je „W“ nešto što neko radi ili oseća?',hx:'Seti se tri izuzetka.',hs:'Da li rečenica ima smisla ako kažeš samo „W“?',
+ i:'„W“ je imenica, pa ide lepak.',p:'„W“ je pridev, pa ide lepak.',s:'Ovde je „ne“ deo glagola, pa ide lepak.',
+ place:'#. mesto na listi',first:'Novi rekord! Prvo mesto na listi!',zero:'Pogodi bar jednu reč da uđeš na listu.',pracEnd:'Vežba je završena.',pts:['poen','poena','poena'],soon:'Sledeći nivo kreće sam.',cv:'Robot Neno u fabrici reči drži blok s natpisom ne iznad trake'});
+const T={bs:BS,hr:HR,sr:SR}[LG];
+const $=s=>document.querySelector(s);
+const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const e of document.querySelectorAll('[data-t]'))e.textContent=T[e.dataset.t];
+$('#nm').placeholder=T.ph;$('#say').setAttribute('aria-label',T.say);$('#pz').setAttribute('aria-label',T.pause);$('#cv').setAttribute('aria-label',T.cv);
+$('#aGt').innerHTML=T.glue+'<small>'+T.glue2+'</small>';$('#aRt').innerHTML=T.gap+'<small>'+T.gap2+'</small>';$('#fixb').textContent=T.next;
+
+/* ---------- riječi ---------- */
+const col=LG==='hr'?3:LG==='sr'?4:2;
+const WORDS={};
+for(const L in RECI)WORDS[L]=RECI[L].split('\n').map((r,id)=>{
+ const a=r.split('|'),t=a[col]||a[2],m=t.match(/^(.*)\{(.+)\}(.*)$/),cap=m[2][0]!==m[2][0].toLowerCase(),w=m[2].toLowerCase(),ne=cap?'Ne':'ne';
+ return{id:L+'-'+id,k:a[0],e:String.fromCodePoint(parseInt(a[1],16)),pre:m[1],post:m[3],w,ne,sep:a[0]==='v',form:ne+(a[0]==='v'?' ':'')+w,full:m[1]+ne+(a[0]==='v'?' ':'')+w+m[3]}});
+const GOAL=20;
+const MIX={1:{v:8,x:7},2:{i:5,p:5,v:7,x:3},3:{s:4,i:3,p:4,v:6,x:3}};
+/* špil: tačno 20 zadataka, najviše 3 ista odgovora zaredom */
+function deck(L){
+ const by={};for(const w of shuffle([...WORDS[L]]))(by[w.k]=by[w.k]||[]).push(w);
+ const head=L===1?by.v.splice(0,5):[],pool=[];
+ for(const k in MIX[L]){const f=new Set();for(const w of by[k])if(f.size<MIX[L][k]&&!f.has(w.form)){f.add(w.form);pool.push(w)}} /* isti oblik samo jednom */
+ for(let t=0;t<400;t++){shuffle(pool);if(L===1&&pool[0].k!=='x')continue; /* odmah poslije kartice dolazi izuzetak */
+  let run=1,ok=1;for(let i=1;i<pool.length;i++){run=pool[i].sep===pool[i-1].sep?run+1:1;if(run>3){ok=0;break}}if(ok)break}
+ return[...head,...pool];
+}
+
+/* ---------- postavke i liste ---------- */
+const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('ne.set',{}));S.level=clamp(S.level|0,1,3);
+const KEYS=['ne.scores.l1','ne.scores.l2','ne.scores.l3'];
+const scores=L=>store.get(KEYS[L-1],[]);
+function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const t=l.slice(0,10);store.set(KEYS[L-1],t);return t.findIndex(x=>x.id===e.id)+1}
+function renderTop(el,L,id){const l=scores(L).slice(0,10);el.innerHTML=l.length?l.map((e,i)=>`<li class="${e.id===id?'me':''}"><span>${i+1}.</span><span class="nm">${esc(e.n)}${e.c>=GOAL?' ★':''}</span><span>${+e.s||0}</span></li>`).join(''):`<li class="empty">${T.empty}</li>`}
+let boardTab=1;
+function renderBoard(L){boardTab=L||boardTab;
+ $('#btabs').innerHTML=[1,2,3].map(i=>`<button type="button" data-t="${i}" aria-pressed="${boardTab===i}">${T.lvl} ${i}</button>`).join('');
+ $('#bcols').innerHTML=[1,2,3].map(i=>`<div class="col3 ${boardTab===i?'on':''}"><h3>${T.lvl} ${i}<span>${T.lv[i-1][0]}</span></h3><ol class="top" id="bt${i}"></ol></div>`).join('');
+ for(let i=1;i<=3;i++)renderTop($('#bt'+i),i)}
+$('#btabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)renderBoard(+b.dataset.t)});
+
+/* ---------- zvuk ---------- */
+let ac=null,muted=store.get('ne.mute',false);
+function snd(k){if(muted)return;try{
+ ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const q={tick:[[520,.05,'square']],glue:[[260,.07,'sine',520],[520,.08,'sine',300]],gap:[[700,.05,'triangle'],[930,.09,'triangle']],ok:[[784,.07,'triangle'],[1047,.07,'triangle'],[1319,.15,'triangle']],bad:[[233,.12,'sawtooth',180],[175,.22,'sawtooth',120]],pack:[[150,.07,'square',90],[620,.07,'triangle']],up:[[523,.09,'square'],[659,.09,'square'],[784,.09,'square'],[1047,.2,'square']],over:[[440,.16,'triangle'],[349,.16,'triangle'],[262,.32,'triangle']],win:[[523,.11,'square'],[659,.11,'square'],[784,.11,'square'],[1047,.18,'square'],[784,.1,'square'],[1047,.36,'square']]}[k];
+ let t=ac.currentTime;for(const[f,d,ty,f2]of q){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);const v=ty==='square'||ty==='sawtooth'?.05:.16;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);t+=d*.85}}catch(e){}}
+function setMute(){$('#mute').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#25235c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6.5" cy="18" r="2.8" fill="#25235c"/><circle cx="17.5" cy="16" r="2.8" fill="#25235c"/>'+(muted?'<path d="M3 3l18 18" stroke="#e8432a" stroke-width="3.4"/>':'')+'</svg>';$('#mute').setAttribute('aria-label',muted?T.mOff:T.mOn)}
+$('#mute').onclick=()=>{muted=!muted;store.set('ne.mute',muted);setMute();if(muted)hush();else snd('tick')};setMute();
+/* glas uređaja: prvo izabrani jezik, pa srodni */
+const SY=window.speechSynthesis;
+function voice(){const v=SY?SY.getVoices():[],o={bs:['bs','hr','sr'],hr:['hr','bs','sr'],sr:['sr','hr','bs']}[LG];for(const l of o){const f=v.find(x=>x.lang.toLowerCase().startsWith(l));if(f)return f}return null}
+if(SY){SY.getVoices();SY.onvoiceschanged=()=>SY.getVoices()}else $('#say').style.display='none';
+const hush=()=>{if(SY)SY.cancel()};
+function speak(t,auto){if(!SY)return;const v=voice();if(auto&&(!v||muted))return;SY.cancel();const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang=LG==='sr'?'sr-RS':'hr-HR';u.rate=.88;SY.speak(u)}
+$('#say').onclick=()=>{if(G.q&&G.mode!=='menu')speak(G.q.full)};
+
+/* ---------- stanje ---------- */
+const G={mode:'menu',t:0,level:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,n:0,deck:[],q:null,x:0,ph:'in',pt:0,qt:0,hl:0,belt:0,parts:[],floats:[],paused:false,missed:[],face:'',sq:0,sqv:0,shelf:[],pop:0};
+const TIME=[0,16,14,16],STEP=[1,1.25,1.5];
+const speed=()=>STEP[G.n<7?0:G.n<14?1:2];
+
+/* ---------- crtanje: limena igračka ---------- */
+const C=$('#cv'),X=C.getContext('2d');
+const INK='#25235c',TIN='#dfe8f2',TIN2='#a9bacf',RED='#e8432a',SUN='#ffc21f',CREAM='#fffaf0',GLUE='#22b88b',COB='#3f4fe0';
+let W=0,H=0,DPR=1,u=1,WW=0,HH=0,by=0,bg=null,MW=150;
+const BH=92,NEW=124,FS=58;
+function rr(c,x,y,w,h,r,f,lw=5){c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(lw){c.lineWidth=lw;c.strokeStyle=INK;c.stroke()}}
+function disc(c,x,y,r,f,lw=5){c.beginPath();c.arc(x,y,r,0,7);if(f){c.fillStyle=f;c.fill()}if(lw){c.lineWidth=lw;c.strokeStyle=INK;c.stroke()}}
+function word(c,t,x,y,f,sz){c.font=`900 ${sz||FS}px Rubik,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=f;c.fillText(t,x,y)}
+const ww=t=>{X.font=`900 ${FS}px Rubik,system-ui,sans-serif`;return X.measureText(t).width+44};
+function layout(){
+ DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=Math.round(W*DPR);C.height=Math.round(H*DPR);
+ const on=G.mode!=='menu'&&$('#ui').classList.contains('on'),a=on?$('#top').getBoundingClientRect().bottom:H*.1,b=on?$('#btns').getBoundingClientRect().top:H*.86;
+ const sh=Math.max(120,b-a-6);const need=Math.max(...WORDS[G.level].map(q=>ww(q.w)))+NEW+64;u=Math.min(sh/402,W/(need+74),1.35);WW=W/u;HH=H/u;by=(b-10)/u-96;MW=clamp(WW-need-8,64,190);
+ $('#banner').style.top=(a+(b-a)*.25)+'px';buildBg();
+}
+function buildBg(){
+ bg=document.createElement('canvas');bg.width=C.width;bg.height=C.height;const c=bg.getContext('2d');c.scale(DPR*u,DPR*u);
+ c.fillStyle='#ffd3dc';c.fillRect(0,0,WW,HH);
+ /* pločice */
+ c.strokeStyle='#ffc0cd';c.lineWidth=3;for(let y=by%64-64,i=0;y<by;y+=64,i++){c.beginPath();c.moveTo(0,y);c.lineTo(WW,y);c.stroke();for(let x=(i%2)*60;x<WW;x+=120){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+64);c.stroke()}}
+ /* prozor */
+ const wx=WW*.5-150,wy=by-430;for(const dx of WW>1000?[-WW*.3,WW*.24]:[0]){const x=wx+dx;rr(c,x,wy,300,190,14,'#bfe6f7',6);c.save();c.beginPath();c.roundRect(x+3,wy+3,294,184,12);c.clip();
+  c.fillStyle='#fff';for(const[a,b,r]of[[70,60,22],[98,52,28],[128,62,20]]){c.beginPath();c.arc(x+a,wy+b,r,0,7);c.fill()}
+  c.fillStyle='#8fcf9f';c.beginPath();c.ellipse(x+80,wy+210,150,70,0,0,7);c.fill();c.fillStyle='#74bd8a';c.beginPath();c.ellipse(x+250,wy+215,130,80,0,0,7);c.fill();c.restore();
+  c.lineWidth=6;c.strokeStyle=INK;c.beginPath();c.moveTo(x+150,wy);c.lineTo(x+150,wy+190);c.moveTo(x,wy+95);c.lineTo(x+300,wy+95);c.stroke()}
+ /* donji dio zida i pod */
+ c.fillStyle='#f58fa6';c.fillRect(0,by-70,WW,HH);c.fillStyle=INK;c.fillRect(0,by-74,WW,5);
+ c.fillStyle='#e9738d';c.fillRect(0,by+96,WW,HH);
+}
+/* polica ispod trake: spakovane riječi, 20 mjesta */
+function shelf(c){
+ if(G.mode==='menu')return;const n=20,ws=WW-MW-30,s=Math.min(30,ws/n-5),x0=15+(ws-n*(s+5))/2,y=by+82;
+ rr(c,x0-10,y,n*(s+5)+15,9,4,SUN,4);
+ for(let i=0;i<n;i++){if(i>=G.shelf.length){c.fillStyle='rgba(37,35,92,.16)';c.fillRect(x0+i*(s+5)+1,y-s+2,s-2,s-6);continue}
+  const p=i===G.shelf.length-1?clamp(G.pop/.25,0,1):1,h=s*p;if(h<2)continue;rr(c,x0+i*(s+5),y-h-2,s,h,4,G.shelf[i]?'#ff9d5c':'#58d3ac',3.5);if(p===1){c.fillStyle=INK;c.fillRect(x0+i*(s+5)+s/2-1.5,y-s,3,s-4)}}
+}
+function belt(c){
+ rr(c,-20,by,WW+40,40,20,'#35336f',5);
+ c.save();c.beginPath();c.rect(0,by+3,WW,34);c.clip();c.strokeStyle='#5553a0';c.lineWidth=7;const o=G.belt%54;for(let x=o-54;x<WW+54;x+=54){c.beginPath();c.moveTo(x+12,by);c.lineTo(x-6,by+40);c.stroke()}c.restore();
+ for(let x=40;x<WW;x+=130){c.save();c.translate(x,by+20);c.rotate(G.belt/20);disc(c,0,0,13,TIN,4);c.fillStyle=INK;c.fillRect(-2,-10,4,20);c.restore();rr(c,x-7,by+42,14,62,0,TIN2,4)}
+}
+function machine(c){ /* mašina za pakovanje, desni kraj trake */
+ const x=WW-MW,wait=G.ph==='wait',bl=wait&&G.t%0.8<.4;
+ rr(c,x,by-196,MW+30,300,18,COB,6);
+ c.fillStyle='#6572f0';c.fillRect(x+10,by-186,12,190);
+ rr(c,x-14,by-122,30,130,8,INK,0);for(let i=0;i<4;i++){c.fillStyle=i%2?'#f0c0c9':RED;c.fillRect(x-11,by-116+i*29,22,28)}
+ disc(c,x+MW*.5,by-214,17,bl?'#ff5a3c':G.ph==='pack'?'#5fe0b4':SUN,5);rr(c,x+MW*.5-24,by-203,48,12,4,TIN,5);
+ if(MW>110){disc(c,x+MW*.58,by-120,32,CREAM,5);c.save();c.translate(x+MW*.58,by-120);c.rotate(-1.2+2.4*G.n/GOAL);c.fillStyle=RED;c.fillRect(-3,-25,6,28);c.restore();disc(c,x+MW*.58,by-120,5,INK,0);
+  for(let i=0;i<3;i++)rr(c,x+38,by-66+i*18,MW-60,9,4,'#2c39b8',0)}
+}
+function hose(c,x1,y1,x2,y2,b){ /* savitljiva limena ruka */
+ const mx=(x1+x2)/2+b,my=Math.max(y1,y2)+34;c.lineCap='round';for(const[w,s,d]of[[25,INK,[]],[15,TIN,[]],[15,TIN2,[4,8]]]){c.lineCap=d.length?'butt':'round';c.setLineDash(d);c.lineWidth=w;c.strokeStyle=s;c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(mx,my,x2,y2);c.stroke()}c.setLineDash([]);
+}
+function robot(c,x,y,lx,ly,rx,ry,face){
+ const bob=RM?0:Math.sin(G.t*5)*2;y+=bob;c.save();
+ /* tijelo */
+ rr(c,x-58,y-150,116,136,20,TIN,6);c.fillStyle=TIN2;c.fillRect(x+34,y-140,14,118);
+ rr(c,x-36,y-140,72,36,8,CREAM,5);word(c,'Neno',x,y-114,RED,23);
+ for(const d of[-1,1])disc(c,x+d*47,y-136,4,INK,0);
+ /* glava */
+ c.save();c.translate(x,y-158);c.rotate(face==='sad'?.09:face==='ok'?-.07:Math.sin(G.t*1.6)*.03);
+ rr(c,-16,-10,32,16,4,TIN2,5);
+ for(const d of[-1,1])rr(c,d*62-9,-66,18,34,6,RED,5);
+ rr(c,-60,-96,120,90,24,TIN,6);c.fillStyle='#fff';c.fillRect(-42,-88,50,6);
+ c.lineWidth=6;c.strokeStyle=INK;c.beginPath();c.moveTo(0,-97);c.lineTo(0,-118);c.stroke();disc(c,0,-126,11,face==='ok'?'#5fe0b4':face==='sad'?'#ff7a62':SUN,5);
+ const lk=clamp((lx-x)/90,-1,1)*(face?0:6),bl=!face&&G.t%3.7<.13;
+ for(const d of[-1,1]){disc(c,d*25,-56,18,'#fff',5);if(face==='ok'||bl){c.lineWidth=5;c.beginPath();c.arc(d*25,-52,9,Math.PI*1.1,Math.PI*1.9);c.stroke()}else disc(c,d*25+lk,-55,8,INK,0)}
+ c.lineWidth=5;c.lineCap='round';c.beginPath();if(face==='ok'){c.moveTo(-18,-30);c.quadraticCurveTo(0,-8,18,-30);c.closePath();c.fillStyle=RED;c.fill()}else if(face==='sad'){c.moveTo(-14,-20);c.quadraticCurveTo(0,-32,14,-20)}else{c.moveTo(-13,-27);c.quadraticCurveTo(0,-18,13,-27)}c.stroke();
+ c.restore();
+ c.restore();
+}
+function block(c,x,y,w,t,bgc,fg,sq){c.save();c.translate(x+w/2,y);c.scale(1+sq*.5,1-sq);rr(c,-w/2+2,-BH,w-4,BH-3,14,bgc,6);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-w/2+16,-BH+9,Math.min(34,w-40),6);word(c,t,0,-29,fg);c.restore()}
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+function unit(c){
+ const q=G.q;if(!q)return;const w=q.width,seam=G.x,gap=q.sep?46:0;
+ /* ne: u ruci dok se bira, poslije spušten na mjesto */
+ const hold={x:seam-NEW-8,y:by-118+(RM?0:Math.sin(G.t*3)*4)};let nx=hold.x,ny=hold.y,k=0;
+ if(G.ph==='fix'||G.ph==='wrong'||G.ph==='pack'){k=G.ph==='pack'?1:ease(G.pt/.28);nx=hold.x+(seam-NEW-gap-hold.x)*k;ny=hold.y+(by-hold.y)*k}
+ const rx=(G.ph==='pack'?G.rx:seam+Math.min(66,w*.45))+(G.shake>0&&!RM?Math.sin(G.t*60)*5:0),packed=G.ph==='pack';
+ const lhx=packed?rx-92:nx+NEW*.5,lhy=packed?by-150-Math.abs(Math.sin(G.t*9))*30:ny-BH+4;
+ robot(c,rx,by,nx+NEW/2,0,0,0,G.face);
+ hose(c,rx-56,by-112,lhx,lhy,-30);
+ c.save();if(packed){c.beginPath();c.rect(0,0,WW-MW-2,HH);c.clip()}
+ block(c,seam,by,w,q.w,CREAM,INK,k>=1?G.sq:0);
+ block(c,nx,ny,NEW,q.ne,RED,'#fff',k>=1?G.sq:0);
+ if(k>=1&&!q.sep){c.fillStyle=GLUE;c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.roundRect(seam-8,by-BH+6,16,BH-16,8);c.fill();c.stroke();disc(c,seam+1,by-BH+4,10,GLUE,4)}
+ c.restore();
+ if(k<1||!packed){ /* desna ruka: čeka na riječi ili pokazuje razmak prstom */
+  const pt=k>=1&&q.sep,hx=pt?seam-gap/2:seam+w*.72,hy=pt?by-26:by-BH-2;hose(c,rx+52,by-112,hx,pt?by-BH-14:hy,26);
+  if(pt){rr(c,hx-9,by-BH-24,18,BH-6,9,SUN,5);disc(c,hx,by-BH-22,17,SUN,5)}else disc(c,hx,hy,15,SUN,5)}
+ else hose(c,rx+52,by-112,rx+96,by-160-Math.abs(Math.cos(G.t*9))*30,20),disc(c,rx+96,by-160-Math.abs(Math.cos(G.t*9))*30,15,SUN,5);
+ disc(c,lhx,lhy,15,SUN,5);
+}
+function draw(){
+ const c=X;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.setTransform(DPR*u,0,0,DPR*u,0,0);
+ if(G.mode==='menu'){belt(c);const x=WW*.5;robot(c,x,by,x-60,0,0,0,'');hose(c,x-56,by-112,x-110,by-70,-20);hose(c,x+52,by-112,x+110,by-70,20);disc(c,x-110,by-70,15,SUN,5);disc(c,x+110,by-70,15,SUN,5)}
+ else{belt(c);shelf(c);unit(c)}
+ machine(c);
+ for(const p of G.parts){c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=clamp(2-2*p.l/p.m,0,1);c.fillStyle=p.c;c.fillRect(-6,-4,12,8);c.restore()}
+ for(const f of G.floats){const k=f.l/1.2;c.globalAlpha=clamp(3-3*k,0,1);c.lineWidth=9;c.strokeStyle=CREAM;c.lineJoin='round';c.font='900 40px Rubik,sans-serif';c.textAlign='center';c.strokeText(f.t,f.x,f.y-50*k);c.fillStyle=f.c;c.fillText(f.t,f.x,f.y-50*k);c.globalAlpha=1}
+}
+function burst(x,y,n){if(RM)return;for(let i=0;i<n;i++){const a=R()*6.3,v=140+R()*300;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-200,r:R()*6,l:0,m:.8+R()*.6,c:[RED,SUN,GLUE,COB,'#fff'][i%5]})}}
+const float=(x,y,t,c)=>G.floats.push({x,y,t,c,l:0});
+
+/* ---------- tok igre ---------- */
+function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={rule:'#ruleb',pause:'#res',over:'#again',board:'#bclose',win:'#wnext'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),60);else if(document.activeElement)document.activeElement.blur()}
+let afterRule=null;
+function rule(r,fn){G.mode='rule';afterRule=fn;$('#ruleh').textContent=r[0];$('#rulep').textContent=r[1];$('#rulex').className='ex'+(r[3]?' s':'');$('#rulex').innerHTML=r[2].map(t=>`<span>${t}</span>`).join('');show('rule')}
+$('#ruleb').onclick=()=>{if(G.mode!=='rule')return;snd('tick');show('');const f=afterRule;afterRule=null;G.mode='play';if(f)f()};
+let winT=0;
+function begin(L){
+ clearTimeout(winT);S.level=L;store.set('ne.set',S);
+ Object.assign(G,{level:L,prac:S.prac,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,n:0,deck:deck(L),q:null,ph:'in',pt:0,parts:[],floats:[],paused:false,missed:[],face:'',shelf:[],rx0:0,shake:0,xCard:false});
+ $('#ui').classList.add('on');$('#sent').textContent='';$('#emo').textContent='';hud();hint('');layout();
+ rule(T['r'+L],nextQ);
+}
+function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent=T.need;$('#nm').focus();return}$('#err').textContent='';S.name=n;snd('tick');begin(S.level)}
+function card(done){const q=G.q;$('#emo').textContent=q.e;$('#sent').innerHTML=esc(q.pre)+(done?`<b class="done">${esc(q.form)}</b>`:`<span class="gap" role="img" aria-label="${T.blank}"></span>`)+esc(q.post)}
+function nextQ(){
+ if(G.level===1&&!G.xCard&&G.deck.length&&G.deck[0].k==='x'){G.xCard=true;G.q=null;rule(T.rx,nextQ);return}
+ const q=G.q=G.deck.shift();q.width=ww(q.w);G.ph='in';G.pt=0;G.qt=0;G.hl=0;G.face='';G.sq=G.sqv=0;G.quick=true;
+ G.x=-q.width*.4;G.x1=Math.max(NEW+50,WW-MW-q.width-24);hint('');$('#fix').classList.remove('on');$('#ui').classList.remove('lock');card(false);$('#btns').style.visibility='';hud();fitCard();
+}
+/* rečenica u dva reda može pomjeriti pozornicu */
+let lastTop=0;function fitCard(){const b=$('#top').getBoundingClientRect().bottom;if(Math.abs(b-lastTop)>4){lastTop=b;layout();if(G.q)G.x1=Math.max(NEW+50,WW-MW-G.q.width-24)}}
+function answer(sep){
+ if(G.mode!=='play'||G.paused||!G.q||(G.ph!=='in'&&G.ph!=='wait')||G.qt<.35)return;
+ const q=G.q;hint('');$('#ui').classList.add('lock');G.pt=0;card(true);
+ if(G.x<NEW+60)G.slide=NEW+60;else G.slide=G.x;
+ if(sep===q.sep){
+  G.streak++;G.best=Math.max(G.best,G.streak);G.correct++;G.n++;
+  const pts=[0,10,15,20][G.level]+Math.min(G.streak-1,10)+(G.quick&&G.ph==='in'?5:0);G.score+=pts;
+  G.ph='fix';G.face='ok';snd(sep?'gap':'glue');setTimeout(()=>snd('ok'),170);speak(q.form,true);
+  float(clamp(G.slide+Math.min(66,q.width*.45)+150,0,WW-60),by-170,'+'+pts,'#0b8a66');
+  if(!G.prac&&G.streak%10===0&&G.lives<5){G.lives++;setTimeout(()=>{float(WW/2,by-190,T.life,RED);snd('up')},500)}
+ }else{
+  G.wrong++;G.streak=0;if(!G.prac)G.lives--;G.ph='wrong';G.face='sad';G.shake=.4;snd('bad');
+  if(!G.missed.includes(q.form.toLowerCase()))G.missed.push(q.form.toLowerCase());
+  G.deck.splice(Math.min(3,G.deck.length),0,Object.assign({},q)); /* ista riječ se vraća malo kasnije */
+  $('#fixw').textContent=q.form;$('#fixr').textContent=T[q.k].replace('W',q.w);$('#btns').style.visibility='hidden';$('#fix').classList.add('on');
+  setTimeout(()=>{if(G.ph==='wrong')$('#fixb').focus({preventScroll:true})},450);
+ }
+ hud();
+}
+function cont(){if(G.ph!=='wrong'||G.pt<.45||G.paused||G.mode!=='play')return;hush();$('#fix').classList.remove('on');if(!G.prac&&G.lives<=0){gameOver();return}snd('tick');nextQ()}
+$('#fixb').onclick=cont;
+function hint(t){const e=$('#hint');e.textContent=t;e.classList.toggle('on',!!t)}
+function hud(){
+ $('#score').textContent=G.score;$('#progt').textContent=G.n+' / '+GOAL;$('#lvl').textContent=T.lvl+' '+G.level;
+ const h='<path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.5 5c2 0 3.6 1.1 4.5 2.6l1 1.4 1-1.4C13.9 6.1 15.5 5 17.5 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/>';
+ let s='';if(W<700&&G.lives>3)s=`<svg viewBox="0 0 24 24" aria-hidden="true">${h}</svg>${G.lives}`;else for(let i=0;i<Math.max(3,G.lives);i++)s+=`<svg viewBox="0 0 24 24" class="${i<G.lives?'':'x'}" aria-hidden="true">${h}</svg>`;
+ $('#lives').innerHTML=G.prac?T.prac:s;$('#lives').setAttribute('aria-label',G.prac?T.prac:T.lives+': '+G.lives)}
+function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function record(){if(G.prac||G.score<=0)return{id:null,rank:0};const id=Date.now()+'-'+Math.floor(R()*1e6);return{id,rank:addScore(G.level,{id,n:S.name,s:G.score,c:G.n,b:G.best,l:G.level,ts:Date.now()})}}
+const pts=n=>{const d=n%10,h=n%100;return n+' '+T.pts[d===1&&h!==11?0:d>=2&&d<=4&&(h<12||h>14)?1:2]};
+const memo=el=>{el.innerHTML=G.missed.length?esc(T.rep)+' <b>'+G.missed.slice(0,8).map(x=>'<span style="white-space:nowrap">'+esc(x)+'</span>').join(', ')+'</b>':''};
+function endUi(){$('#ui').classList.remove('on','lock');$('#btns').style.visibility='';$('#fix').classList.remove('on');hint('')}
+function levelDone(){
+ const L=G.level;if(!G.prac)G.score+=G.lives*25;const{rank}=record();G.mode='win';endUi();snd('win');for(let i=0;i<3;i++)setTimeout(()=>burst(WW*(.2+i*.3),HH*.35,46),i*260);
+ $('#wt').textContent=`${T.bravo}, ${S.name}! ${L<3?T.won.replace('#',L):T.wonAll}`;
+ $('#wm').textContent=G.prac?T.prac:pts(G.score)+(rank?', '+T.place.replace('#',rank):'')+'.'+(S.auto&&L<3?' '+T.soon:'');memo($('#wa'));
+ const n=$('#wnext'),a=$('#wagain');if(L<3){n.textContent=T.play.replace('#',L+1);n.onclick=()=>begin(L+1)}else{n.textContent=T.change;n.onclick=toMenu}a.textContent=T.repeat.replace('#',L);a.onclick=()=>begin(L);
+ show('win');if(S.auto&&L<3)winT=setTimeout(()=>{if(G.mode==='win'&&$('#win').classList.contains('on'))begin(L+1)},6000)}
+function gameOver(){
+ if(G.mode!=='play')return;G.mode='over';snd('over');endUi();const{id,rank}=record();
+ $('#ovt').textContent=`${G.n?T.bravo:T.try}, ${S.name}!`;$('#ovs').textContent=G.score;
+ $('#ovm').textContent=G.prac?T.pracEnd:rank===1?T.first:rank?T.place.replace('#',rank):G.score?T.no10:T.zero;
+ const tot=G.correct+G.wrong;$('#ovst').innerHTML=[[G.n+' / '+GOAL,T.good],[G.best,T.best],[(tot?Math.round(G.correct/tot*100):0)+'%',T.acc]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');memo($('#ova'));
+ $('#ovth').textContent=`${T.top}, ${T.lvl} ${G.level}`;renderTop($('#ovtop'),G.level,id);show('over')}
+function toMenu(){clearTimeout(winT);G.mode='menu';G.q=null;G.face='';endUi();show('menu');$('#nm').value=S.name;renderMenu();layout()}
+function pause(on){if(G.mode!=='play'||G.paused===on)return;G.paused=on;show(on?'pause':'');if(on)hush();else last=performance.now()}
+$('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);$('#quit').onclick=()=>{G.paused=false;gameOver()};
+$('#again').onclick=()=>begin(G.level);$('#tomenu').onclick=toMenu;$('#go').onclick=start;$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+$('#tb').onclick=()=>{renderBoard(S.level);show('board')};$('#wtb').onclick=()=>{clearTimeout(winT);renderBoard(G.level);show('board')};$('#bclose').onclick=()=>{if(G.mode==='win')show('win');else toMenu()};
+addEventListener('blur',()=>pause(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+$('#aG').onclick=()=>answer(false);$('#aR').onclick=()=>answer(true);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat)return;
+ if(e.code==='Escape'||e.code==='KeyP'){pause(!G.paused);return}
+ if(G.mode!=='play'||G.paused)return;
+ if(e.code==='ArrowLeft'||e.code==='KeyA'){e.preventDefault();answer(false)}else if(e.code==='ArrowRight'||e.code==='KeyD'){e.preventDefault();answer(true)}
+ else if((e.code==='Space'||e.code==='Enter')&&G.ph==='wrong'){e.preventDefault();cont()}});
+
+function update(dt){
+ G.t+=dt;G.pop+=dt;G.shake=Math.max(0,(G.shake||0)-dt);
+ for(const p of G.parts){p.l+=dt;p.vy+=700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*6}G.parts=G.parts.filter(p=>p.l<p.m);for(const f of G.floats)f.l+=dt;G.floats=G.floats.filter(f=>f.l<1.2);
+ if(G.mode==='menu'){G.belt+=40*dt;return}
+ if(G.mode!=='play'||!G.q)return;
+ const q=G.q;G.pt+=dt;G.qt+=dt;
+ G.sqv+=(-G.sq*420-G.sqv*16)*dt;G.sq+=G.sqv*dt;
+ if(G.ph==='in'){ /* brz ulaz dok se riječ ne vidi cijela, pa mirna vožnja do mašine */
+  const v0=(G.x1+q.width)/TIME[G.level]*speed(),v=v0+(G.x<NEW+50?460:0);G.x=Math.min(G.x1,G.x+v*dt);G.belt+=v*dt;if(G.x>=G.x1){G.ph='wait'}}
+ if(G.ph==='in'||G.ph==='wait'){
+  if(!G.hl&&G.qt>8){G.hl=1;hint((q.k==='x'?T.hx:q.k==='s'?T.hs:T.h).replace('W',q.w))}
+  if(G.hl===1&&G.qt>15){G.hl=2;hint(T[q.k].replace('W',q.w))}}
+ if(G.ph==='fix'||G.ph==='wrong'){if(G.x<G.slide)G.x=Math.min(G.slide,G.x+700*dt);if(G.pt>=.28&&!G.hit){G.hit=1;G.sqv=2.6}}
+ if(G.ph==='fix'&&G.pt>1.15){G.ph='pack';G.pt=0;G.rx=G.x+Math.min(66,q.width*.45)}
+ if(G.ph==='pack'){const v=Math.max(700,(WW-G.x)*1.7);G.x+=v*dt;G.belt+=v*dt;if(G.x-NEW-60>WW-MW){G.shelf.push(q.sep?1:0);G.pop=0;snd('pack');burst(WW-MW,by-60,10);G.hit=0;
+   if(G.n>=GOAL||!G.deck.length){G.q=null;levelDone();return}
+   if(G.n===7||G.n===14){banner(T.faster);snd('up')}else if(G.streak&&G.streak%5===0)banner(T.streak+' '+G.streak+'!');
+   nextQ()}}
+ if(G.ph==='in'||G.ph==='wait')G.hit=0;
+}
+let last=0;function frame(n){requestAnimationFrame(frame);const dt=Math.min(.033,(n-last)/1000||0);last=n;if(!G.paused)update(dt);draw()}
+function renderMenu(){$('#lv').innerHTML=T.lv.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${T.lvl} ${i+1}</b><span>${l[0]}</span><small>${l[1]}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac}
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;store.set('ne.set',S);renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()});
+$('#auto').onchange=()=>{S.auto=$('#auto').checked;store.set('ne.set',S)};$('#prac').onchange=()=>{S.prac=$('#prac').checked;store.set('ne.set',S)};
+if(location.hash==='#dbg')window.D={G,deck,WORDS,answer,update,draw,layout,T,BS,HR,SR,ww};
+addEventListener('resize',()=>{lastTop=0;layout();if(G.q){G.q.width=ww(G.q.w);G.x1=Math.max(NEW+50,WW-MW-G.q.width-24);G.x=Math.min(G.x,G.x1)}});
+$('#nm').value=S.name;renderMenu();layout();
+(document.fonts?document.fonts.load('900 40px Rubik','neščćžđ').catch(()=>{}):Promise.resolve()).finally(()=>requestAnimationFrame(t=>{last=t;frame(t)}));
+}
+</script>
+</body>
+</html>
