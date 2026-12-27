@@ -120,7 +120,7 @@ ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol.top li.m
 <div id="ui">
  <div id="top">
   <div class="l"><div class="pill" id="scp"><span aria-hidden="true">★</span><b id="score">0</b></div><div class="pill"><span id="progt">0 / 20</span></div><div class="pill" id="lvl"></div></div>
-  <div id="card"><span id="emo" aria-hidden="true"></span><span id="sent" aria-live="polite"></span><button class="pill ico" id="say"><svg viewBox="0 0 24 24" fill="none" stroke="#25235c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#25235c"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+  <div id="card"><span id="emo" aria-hidden="true"></span><span id="sent" aria-live="polite"></span></div>
   <div class="r"><div class="pill" id="lives" role="img"></div><button class="pill ico" id="mute"></button><button class="pill ico" id="pz"><svg viewBox="0 0 24 24" fill="#25235c" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button></div>
   <div id="hint" role="status"></div>
  </div>
@@ -280,7 +280,7 @@ const BS={
  go:'Kreni',boards:'Rang liste',exit:'Napusti igru',ok:'Jasno',pause:'Pauza',resume:'Nastavi',end:'Završi igru',again:'Igraj ponovo',change:'Promijeni nivo',close:'Zatvori',next:'Dalje',
  keys:'Tastatura: strelica lijevo je ljepilo, strelica desno je razmak. Tablet i mobitel: dodirni dugme. Nivo ima 20 riječi, a greška uzima život.',
  glue:'Ljepilo',glue2:'piše se spojeno',gap:'Razmak',gap2:'piše se odvojeno',
- say:'Pročitaj rečenicu naglas',blank:'prazno',mOn:'Isključi zvuk',mOff:'Uključi zvuk',lives:'Životi',
+ blank:'prazno',mOn:'Isključi zvuk',mOff:'Uključi zvuk',lives:'Životi',
  r1:['Kad ide razmak?','Glagol kaže šta neko radi ili osjeća. Uz glagol „ne“ pišemo odvojeno.',['ne pada','ne spava','ne volim'],1],
  rx:['Pazi, tri izuzetka!','Uz njih „ne“ uvijek lijepimo, u svim oblicima.',['nemam','neću','nemoj'],0],
  r2:['Kad ide ljepilo?','Uz imenicu i pridjev „ne“ lijepimo. Imenica imenuje, a pridjev kaže kakvo je nešto.',['nesreća','nered','nevidljiv'],0],
@@ -300,7 +300,7 @@ const HR=Object.assign({},BS,{need:'Upiši svoje ime da te upišemo na ljestvicu
  won:'Razina # je svladana!',wonAll:'Sve razine su svladane!',play:'Igraj razinu #',repeat:'Ponovi razinu #',place:'#. mjesto na ljestvici',first:'Novi rekord! Prvo mjesto na ljestvici!',no10:'Ovaj put nije za top 10. Pokušaj ponovno!',zero:'Pogodi barem jednu riječ da uđeš na ljestvicu.',good:'Točnih',acc:'Točnost',soon:'Sljedeća razina kreće sama.',cv:'Robot Neno u tvornici riječi drži blok s natpisom ne iznad trake'});
 const SR=Object.assign({},BS,{lead:'Pomozi robotu Neni: da li se „ne“ piše spojeno ili odvojeno?',lv:[['Glagoli','ne znam, nemam'],['Imenice i pridevi','nesreća, nevidljiv'],['Sve pomešano','nestati, ne vidi']],
  auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',prac:'Vežba',change:'Promeni nivo',keys:'Tastatura: strelica levo je lepak, strelica desno je razmak. Tablet i telefon: dodirni dugme. Nivo ima 20 reči, a greška uzima život.',
- glue:'Lepak',say:'Pročitaj rečenicu naglas',
+ glue:'Lepak',
  r1:['Kad ide razmak?','Glagol kaže šta neko radi ili oseća. Uz glagol „ne“ pišemo odvojeno.',['ne pada','ne spava','ne volim'],1],
  rx:['Pazi, tri izuzetka!','Uz njih „ne“ uvek lepimo, u svim oblicima.',['nemam','neću','nemoj'],0],
  r2:['Kad ide lepak?','Uz imenicu i pridev „ne“ lepimo. Imenica imenuje, a pridev kaže kakvo je nešto.',['nesreća','nered','nevidljiv'],0],
@@ -316,7 +316,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const e of document.querySelectorAll('[data-t]'))e.textContent=T[e.dataset.t];
-$('#nm').placeholder=T.ph;$('#say').setAttribute('aria-label',T.say);$('#pz').setAttribute('aria-label',T.pause);$('#cv').setAttribute('aria-label',T.cv);
+$('#nm').placeholder=T.ph;$('#pz').setAttribute('aria-label',T.pause);$('#cv').setAttribute('aria-label',T.cv);
 $('#aGt').innerHTML=T.glue+'<small>'+T.glue2+'</small>';$('#aRt').innerHTML=T.gap+'<small>'+T.gap2+'</small>';$('#fixb').textContent=T.next;
 
 /* ---------- riječi ---------- */
@@ -357,14 +357,7 @@ function snd(k){if(muted)return;try{
  const q={tick:[[520,.05,'square']],glue:[[260,.07,'sine',520],[520,.08,'sine',300]],gap:[[700,.05,'triangle'],[930,.09,'triangle']],ok:[[784,.07,'triangle'],[1047,.07,'triangle'],[1319,.15,'triangle']],bad:[[233,.12,'sawtooth',180],[175,.22,'sawtooth',120]],pack:[[150,.07,'square',90],[620,.07,'triangle']],up:[[523,.09,'square'],[659,.09,'square'],[784,.09,'square'],[1047,.2,'square']],over:[[440,.16,'triangle'],[349,.16,'triangle'],[262,.32,'triangle']],win:[[523,.11,'square'],[659,.11,'square'],[784,.11,'square'],[1047,.18,'square'],[784,.1,'square'],[1047,.36,'square']]}[k];
  let t=ac.currentTime;for(const[f,d,ty,f2]of q){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);const v=ty==='square'||ty==='sawtooth'?.05:.16;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);t+=d*.85}}catch(e){}}
 function setMute(){$('#mute').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#25235c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6.5" cy="18" r="2.8" fill="#25235c"/><circle cx="17.5" cy="16" r="2.8" fill="#25235c"/>'+(muted?'<path d="M3 3l18 18" stroke="#e8432a" stroke-width="3.4"/>':'')+'</svg>';$('#mute').setAttribute('aria-label',muted?T.mOff:T.mOn)}
-$('#mute').onclick=()=>{muted=!muted;store.set('ne.mute',muted);setMute();if(muted)hush();else snd('tick')};setMute();
-/* glas uređaja: prvo izabrani jezik, pa srodni */
-const SY=window.speechSynthesis;
-function voice(){const v=SY?SY.getVoices():[],o={bs:['bs','hr','sr'],hr:['hr','bs','sr'],sr:['sr','hr','bs']}[LG];for(const l of o){const f=v.find(x=>x.lang.toLowerCase().startsWith(l));if(f)return f}return null}
-if(SY){SY.getVoices();SY.onvoiceschanged=()=>SY.getVoices()}else $('#say').style.display='none';
-const hush=()=>{if(SY)SY.cancel()};
-function speak(t,auto){if(!SY)return;const v=voice();if(auto&&(!v||muted))return;SY.cancel();const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang=LG==='sr'?'sr-RS':'hr-HR';u.rate=.88;SY.speak(u)}
-$('#say').onclick=()=>{if(G.q&&G.mode!=='menu')speak(G.q.full)};
+$('#mute').onclick=()=>{muted=!muted;store.set('ne.mute',muted);setMute();if(!muted)snd('tick')};setMute();
 
 /* ---------- stanje ---------- */
 const G={mode:'menu',t:0,level:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,n:0,deck:[],q:null,x:0,ph:'in',pt:0,qt:0,hl:0,belt:0,parts:[],floats:[],paused:false,missed:[],face:'',sq:0,sqv:0,shelf:[],pop:0};
@@ -503,7 +496,7 @@ function answer(sep){
  if(sep===q.sep){
   G.streak++;G.best=Math.max(G.best,G.streak);G.correct++;G.n++;
   const pts=[0,10,15,20][G.level]+Math.min(G.streak-1,10)+(G.quick&&G.ph==='in'?5:0);G.score+=pts;
-  G.ph='fix';G.face='ok';snd(sep?'gap':'glue');setTimeout(()=>snd('ok'),170);speak(q.form,true);
+  G.ph='fix';G.face='ok';snd(sep?'gap':'glue');setTimeout(()=>snd('ok'),170);
   float(clamp(G.slide+Math.min(66,q.width*.45)+150,0,WW-60),by-170,'+'+pts,'#0b8a66');
   if(!G.prac&&G.streak%10===0&&G.lives<5){G.lives++;setTimeout(()=>{float(WW/2,by-190,T.life,RED);snd('up')},500)}
  }else{
@@ -515,7 +508,7 @@ function answer(sep){
  }
  hud();
 }
-function cont(){if(G.ph!=='wrong'||G.pt<.45||G.paused||G.mode!=='play')return;hush();$('#fix').classList.remove('on');if(!G.prac&&G.lives<=0){gameOver();return}snd('tick');nextQ()}
+function cont(){if(G.ph!=='wrong'||G.pt<.45||G.paused||G.mode!=='play')return;$('#fix').classList.remove('on');if(!G.prac&&G.lives<=0){gameOver();return}snd('tick');nextQ()}
 $('#fixb').onclick=cont;
 function hint(t){const e=$('#hint');e.textContent=t;e.classList.toggle('on',!!t)}
 function hud(){
@@ -541,7 +534,7 @@ function gameOver(){
  const tot=G.correct+G.wrong;$('#ovst').innerHTML=[[G.n+' / '+GOAL,T.good],[G.best,T.best],[(tot?Math.round(G.correct/tot*100):0)+'%',T.acc]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');memo($('#ova'));
  $('#ovth').textContent=`${T.top}, ${T.lvl} ${G.level}`;renderTop($('#ovtop'),G.level,id);show('over')}
 function toMenu(){clearTimeout(winT);G.mode='menu';G.q=null;G.face='';endUi();show('menu');$('#nm').value=S.name;renderMenu();layout()}
-function pause(on){if(G.mode!=='play'||G.paused===on)return;G.paused=on;show(on?'pause':'');if(on)hush();else last=performance.now()}
+function pause(on){if(G.mode!=='play'||G.paused===on)return;G.paused=on;show(on?'pause':'');if(!on)last=performance.now()}
 $('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);$('#quit').onclick=()=>{G.paused=false;gameOver()};
 $('#again').onclick=()=>begin(G.level);$('#tomenu').onclick=toMenu;$('#go').onclick=start;$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 $('#tb').onclick=()=>{renderBoard(S.level);show('board')};$('#wtb').onclick=()=>{clearTimeout(winT);renderBoard(G.level);show('board')};$('#bclose').onclick=()=>{if(G.mode==='win')show('win');else toMenu()};
