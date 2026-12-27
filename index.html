@@ -261,6 +261,11 @@ sndBtn.addEventListener('click',()=>{if(sndOn&&performance.now()-unlockedAt<800)
 let lastCard=null;
 grid.addEventListener('pointerover',e=>{const c=e.target.closest('.card');if(c&&c!==lastCard){lastCard=c;boing([...grid.querySelectorAll('.card')].indexOf(c))}});
 grid.addEventListener('pointerleave',()=>{lastCard=null});
+/* dugmad za predmete: ton kad miš pređe preko dugmeta, "boing" na klik ili dodir */
+let lastFilt=null;const filtBr=b=>[...$('filt').children].indexOf(b);
+$('filt').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button');if(b&&b!==lastFilt){lastFilt=b;plink(filtBr(b)*2)}});
+$('filt').addEventListener('pointerleave',()=>{lastFilt=null});
+$('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(b)boing(filtBr(b)*2)});
 
 /* floating clay blobs: spring away from pointer */
 const B=[
