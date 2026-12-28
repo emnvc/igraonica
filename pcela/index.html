@@ -116,14 +116,15 @@ body.tiho .cuj{opacity:.45}
 #kart{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;align-items:center;gap:18px;background:var(--papir);border-radius:30px;padding:10px 24px;box-shadow:var(--sj);z-index:4}
 body.play #kart{display:flex}
 #kart .cuj{width:66px;height:66px}
-#kart .pic{flex:none;width:112px;height:104px;display:grid;place-items:center;border-radius:20px;background:#fff}#kart .pic>*{width:92%;height:92%;object-fit:contain;display:block;transition:opacity .3s}
-#kart .pic.taj>*{opacity:0}#kart .pic.taj{background:repeating-linear-gradient(45deg,#FFEFB8 0 10px,#FFE28A 10px 20px)}
+#kart .pic{flex:none;width:112px;height:104px;display:grid;place-items:center;border-radius:20px;background:#fff}#kart .pic>*{width:92%;height:92%;object-fit:contain;display:block}
+
 #kart .tx{flex:1}
 #sace{display:flex;gap:5px;min-height:74px;align-items:center}
 #sace span{flex:none;width:var(--c,66px);height:calc(var(--c,66px)*1.12);display:grid;place-items:center;font-size:calc(var(--c,66px)*.62);line-height:1;background:#E3B94A;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative}
 #sace span::before{content:"";position:absolute;inset:4px;background:#FFF1BF;clip-path:inherit;z-index:-1}
 #sace span{isolation:isolate}#sace span.pun::before{background:#FFC93C}#sace span.sad{background:#17352A}#sace span.fali::before{background:#FFC9CF}
 #sace span.pun.nov{animation:sl .3s cubic-bezier(.2,1.7,.5,1)}@keyframes sl{from{transform:scale(.4)}}
+#sat{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1}#sat>i{flex:1;height:10px;border-radius:5px;background:var(--rub);overflow:hidden}#sat>i>i{display:block;height:100%;background:var(--ok)}#sat b{min-width:1.6em;text-align:right;font-weight:inherit}#sat.malo>i>i{background:var(--src)}#sat.malo b{color:var(--gr)}
 #pom{font-size:18px;line-height:1.2;min-height:1.2em;color:var(--gr)}#pom.dob{color:#23683E}
 .cv{position:absolute;left:0;top:0;width:var(--s);height:var(--s);z-index:2}
 .cv .st{position:absolute;left:50%;top:50%;width:calc(var(--s)*.09);height:var(--d);margin-left:calc(var(--s)*-.045);background:#2F7D45;border-radius:9px;transform-origin:50% 0}
@@ -376,18 +377,21 @@ function enMeni(){
  $('#mute').addEventListener('click',()=>{if(muted)suti();document.body.classList.toggle('tiho',muted);if(IGRA.tiho)IGRA.tiho()});document.body.classList.toggle('tiho',muted);
  for(const id of['#pz','#quit'])$(id).addEventListener('click',suti)}
 
-/* PČELA SPELLY: pčela leti na cvijet sa slovom i puni saće. Nivo 1: fali jedno slovo. Nivo 2: riječ od 3 i 4 slova. Nivo 3: duže riječi, samo po sluhu. */
+/* PČELA SPELLY: pčela leti na cvijet sa slovom i puni saće. Nivo 1: fali jedno slovo. Nivo 2: fale dva, u drugoj polovini tri slova. Nivo 3: cijela riječ.
+   Svaka riječ ima vrijeme; kad istekne, gubi se život i riječ se vrati kasnije. */
 const KEYS=['pc.scores.l1','pc.scores.l2','pc.scores.l3'];
 const BC=['#FF6F7D','#FFFFFF','#FF9E3D','#C78BE8','#FFE04A','#6FB6F2'];
 const cvijet=(b,n)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${Array.from({length:n},(_,i)=>`<ellipse cx="50" cy="${n>7?20:21}" rx="${n>7?13:17}" ry="20" fill="${b}" transform="rotate(${i*360/n} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="30" fill="#FFF8E4"/><circle cx="50" cy="50" r="30" fill="none" stroke="#F6B21B" stroke-width="4"/></svg>`;
 document.body.insertAdjacentHTML('afterbegin',`<div id="sc"><svg id="liv" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H1280V800H0Z" fill="#BFE6EE"/><circle cx="1130" cy="150" r="74" fill="#FFD84D"/><path d="M0 330Q240 230 560 300T1280 250V800H0Z" fill="#A9D65C"/><path d="M0 470Q360 380 700 450T1280 420V800H0Z" fill="#8CC63F"/><path d="M0 640Q420 560 800 620T1280 590V800H0Z" fill="#6DAE3A"/>
 <g transform="translate(96 226)"><path d="M-14 -226h12v64h-12z" fill="#8F5E2B"/><path d="M-60 -60q0-104 52-104t52 104q0 50-52 50t-52-50z" fill="#F6B21B"/><path d="M-50 -110h84M-58 -76h100M-58 -42h100" stroke="#C98412" stroke-width="7" fill="none"/><circle cx="-8" cy="-50" r="16" fill="#5B3A12"/></g>
 ${[[210,690],[420,742],[610,700],[850,748],[1040,690],[1210,740],[60,756]].map(([x,y])=>`<path d="M${x} ${y}q-8-26-20-34M${x} ${y}q0-32 2-42M${x} ${y}q8-24 20-32" stroke="#3F8A3A" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</svg>
-<div id="kart"><div class="pic"></div><div class="tx"><div id="sace" role="img"></div><div id="pom" aria-live="polite"></div><div id="bonus"><i><i></i></i><b></b></div></div><button class="cuj"></button></div>
+<div id="kart"><div class="pic"></div><div class="tx"><div id="sace" role="img"></div><div id="pom" aria-live="polite"></div><div id="sat"><i><i></i></i><b></b></div></div><button class="cuj"></button></div>
 <div id="cvj"></div>
 <div id="pc"><svg viewBox="0 0 120 92" aria-hidden="true"><g class="kr d"><ellipse cx="56" cy="20" rx="15" ry="25" fill="#E9F7FB" stroke="#17352A" stroke-width="3" transform="rotate(-22 56 20)"/></g><g class="kr"><ellipse cx="76" cy="20" rx="15" ry="25" fill="#fff" stroke="#17352A" stroke-width="3" transform="rotate(16 76 20)"/></g><path d="M12 56l-10-4 11-7z" fill="#17352A"/><ellipse cx="54" cy="56" rx="43" ry="29" fill="#FFC93C"/><path d="M34 30.500q-9 26 0 51l14 3q-9-28 0-57zM60 27.200q-8 29 0 57.500l14-3.500q-7-24 0-50z" fill="#17352A"/><circle cx="91" cy="54" r="22" fill="#FFC93C"/><circle cx="96" cy="49" r="5" fill="#17352A"/><circle cx="97.500" cy="47.500" r="1.700" fill="#fff"/><circle cx="87" cy="61" r="4.500" fill="#FF8E73"/><path d="M96 63q5 3 9-2" stroke="#17352A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M88 34q1-13 11-16M98 34q4-9 13-9" stroke="#17352A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="17" r="4" fill="#17352A"/><circle cx="112" cy="25" r="4" fill="#17352A"/></svg></div></div>`);
 /* c: cvjetovi; red: dodirnuti cvjetovi koje pčela još nije obišla; poz: sljedeće mjesto u riječi */
-const V={c:[],red:[],let:null,x:0,y:0,kx:0,ky:0,sm:1,pw:110,s:120,t:0,poz:0,gr:0,rij:'',ot:[],gotovo:false};
+const V={c:[],red:[],let:null,x:0,y:0,kx:0,ky:0,sm:1,pw:110,s:120,t:0,poz:0,gr:0,rij:'',ot:[],gotovo:false,rok:0,sat:0};
+/* sekunde za riječ: 10 za razmišljanje i po 10 za svako slovo koje fali */
+const ROK=n=>10+10*n;
 const grR={};
 const pom=(x,d)=>{const p=$('#pom');p.textContent=x;p.className=d?'dob':''};
 const prevod=p=>JEZIK!=='en'?t('znaci',{r:p.w,p:p.pr[JEZIK]}):'';
@@ -397,34 +401,42 @@ function uljezi(w,n,z){const o=[],ab=shuffle('abcdefghijklmnoprstuwy'.split(''))
 function sace(nov,sve){$('#sace').innerHTML=[...V.rij].map((x,i)=>{const o=V.ot[i];return`<span class="${o?'pun':''} ${i===nov?'nov':''} ${sve&&!o?'fali':''} ${!sve&&!o&&i===V.poz?'sad':''}">${o||sve?x:''}</span>`}).join('');$('#sace').setAttribute('aria-label',[...V.rij].map((x,i)=>V.ot[i]||sve?x:t('prazno')).join(' '))}
 const dalPoz=()=>{while(V.poz<V.rij.length&&V.ot[V.poz])V.poz++};
 function cvijece(sl){$('#cvj').innerHTML='';const bo=shuffle(BC.slice());V.c=sl.map((x,i)=>{const e=document.createElement('div');e.className='cv';e.innerHTML=`<i class="st"></i><button aria-label="${x}">${cvijet(bo[i%6],[6,8,5][i%3])}<b>${x}</b></button>`;e.querySelector('button').onclick=q=>{q.currentTarget.blur();IGRA.odgovor(i)};$('#cvj').append(e);return{e,x,f:R()*6,r:(R()-.5)*.24}});IGRA.raspored()}
-const IGRA={pre:'pc',stanje:V,en:true,cilj:[20,12,10],nivoi:[1,2,3],pomocPoslije:9,pomoc2Poslije:20,boje:['#FF6F7D','#FFC93C','#FFFFFF','#C78BE8','#6FB6F2'],vrijeme:[22,18,15],
+const IGRA={pre:'pc',stanje:V,en:true,cilj:[20,20,12],nivoi:[1,2,3],bezBonusa:true,pomocPoslije:9,pomoc2Poslije:20,boje:['#FF6F7D','#FFC93C','#FFFFFF','#C78BE8','#6FB6F2'],
  zvuk:{zuj:[[[196,204],.07],[[220,228],.09]],slovo:[[660,.06],[880,.08]],ups:[[260,.09],[196,.14]]},
- tekst:enTekst({bs:{naziv:'Pčela Spelly',uvod:'Dodiruj cvjetove sa slovima redom i pomozi pčeli da složi englesku riječ.',d1:'Fali jedno slovo',e1:'_og',d2:'Riječi od 3 i 4 slova',e2:'c-a-t',d3:'Duže riječi, po sluhu',e3:'t-i-g-e-r',tipke:'Laptop: klikni na cvijet ili kucaj slova. Razmak ponavlja izgovor.',prazno:'prazno',oprez:'Nije to slovo. Još jedna greška u ovoj riječi odnosi život.',tacno:'Tačno je: {r}'},
-  hr:{uvod:'Dodiruj cvjetove sa slovima redom i pomozi pčeli da složi englesku riječ.',d1:'Nedostaje jedno slovo',tipke:'Laptop: klikni na cvijet ili tipkaj slova. Razmaknica ponavlja izgovor.',oprez:'Nije to slovo. Još jedna pogreška u ovoj riječi odnosi život.',tacno:'Točno je: {r}'},
-  sr:{uvod:'Dodiruj cvetove sa slovima redom i pomozi pčeli da složi englesku reč.',d2:'Reči od 3 i 4 slova',d3:'Duže reči, po sluhu',tipke:'Laptop: klikni na cvet ili kucaj slova. Razmak ponavlja izgovor.',oprez:'Nije to slovo. Još jedna greška u ovoj reči odnosi život.'},
-  en:{naziv:'Spelly Bee',uvod:'Tap the letter flowers in order and help the bee spell the word.',d1:'One letter is missing',d2:'Words with 3 and 4 letters',d3:'Longer words, by ear',tipke:'Laptop: click a flower or type the letters. Space repeats the word.',prazno:'empty',oprez:'Not that letter. One more mistake in this word costs a life.',tacno:'The answer is: {r}'}}),
- spil(L){uRundi=new Set();for(const k in grR)delete grR[k];const n=IGRA.cilj[L-1],a=album(),od=[0,3,3,5][L],do_=[0,6,4,7][L],u=x=>x.filter(p=>p.w.length>=od&&p.w.length<=do_);
-  /* prvo riječi koje je dijete već srelo, pa ostale; ako tema nema dovoljno, dopuni iz drugih */
-  const te=u(POTEMI[S.tema]||[]),sve=u(Object.values(RIJEC)),sr=x=>shuffle(x.slice()).sort((p,q)=>(a[q.w]?1:0)-(a[p.w]?1:0)),o=[...new Set([...sr(te),...sr(sve)])].slice(0,n);
-  return shuffle(o).map((p,i)=>{const z={...p};if(L===1){const w=p.w,sa=[...w].map((_,j)=>j).filter(j=>j&&'aeiou'.includes(w[j]));z.rupa=i<12||!sa.length?0:pick(sa)}return z})},
+ tekst:enTekst({bs:{naziv:'Pčela Spelly',uvod:'Dodiruj cvjetove sa slovima redom i pomozi pčeli da složi englesku riječ.',d1:'Fali jedno slovo',e1:'_og',d2:'Fale dva ili tri slova',e2:'d__',d3:'Složi cijelu riječ',e3:'d-o-g',tipke:'Laptop: klikni na cvijet ili kucaj slova. Razmak ponavlja izgovor.',prazno:'prazno',oprez:'Nije to slovo. Još jedna greška u ovoj riječi odnosi život.',tacno:'Tačno je: {r}',isteklo:'Vrijeme je isteklo. Riječ je: {r}'},
+  hr:{uvod:'Dodiruj cvjetove sa slovima redom i pomozi pčeli da složi englesku riječ.',d1:'Nedostaje jedno slovo',d2:'Nedostaju dva ili tri slova',tipke:'Laptop: klikni na cvijet ili tipkaj slova. Razmaknica ponavlja izgovor.',oprez:'Nije to slovo. Još jedna pogreška u ovoj riječi odnosi život.',tacno:'Točno je: {r}'},
+  sr:{uvod:'Dodiruj cvetove sa slovima redom i pomozi pčeli da složi englesku reč.',d3:'Složi celu reč',tipke:'Laptop: klikni na cvet ili kucaj slova. Razmak ponavlja izgovor.',oprez:'Nije to slovo. Još jedna greška u ovoj reči odnosi život.',isteklo:'Vreme je isteklo. Reč je: {r}'},
+  en:{naziv:'Spelly Bee',uvod:'Tap the letter flowers in order and help the bee spell the word.',d1:'One letter is missing',d2:'Two or three letters are missing',d3:'Spell the whole word',tipke:'Laptop: click a flower or type the letters. Space repeats the word.',prazno:'empty',oprez:'Not that letter. One more mistake in this word costs a life.',tacno:'The answer is: {r}',isteklo:'Time is up. The word is: {r}'}}),
+ spil(L){uRundi=new Set();for(const k in grR)delete grR[k];const a=album(),uzete=new Set();
+  /* n riječi od od_ do do_ slova: prvo one koje je dijete već srelo; ako tema nema dovoljno, dopuni iz drugih */
+  const biraj=(n,od_,do_)=>{const u=x=>shuffle(x.filter(p=>p.w.length>=od_&&p.w.length<=do_&&!uzete.has(p.w))).sort((p,q)=>(a[q.w]?1:0)-(a[p.w]?1:0)),o=[...new Set([...u(POTEMI[S.tema]||[]),...u(Object.values(RIJEC))])].slice(0,n);o.forEach(p=>uzete.add(p.w));return shuffle(o)};
+  const mjesta=(w,od_,k)=>shuffle([...w].map((_,j)=>j).slice(od_)).slice(0,k);
+  if(L===1)return biraj(20,3,6).map((p,i)=>{const sa=[...p.w].map((_,j)=>j).filter(j=>j&&'aeiou'.includes(p.w[j]));return{...p,rupe:[i<12||!sa.length?0:pick(sa)]}});
+  /* kratke riječi zadrže prvo slovo; u drugoj polovini su duže riječi i tri praznine */
+  if(L===2)return[...biraj(10,3,4).map(p=>({...p,rupe:mjesta(p.w,1,2)})),...biraj(10,5,7).map(p=>({...p,rupe:mjesta(p.w,0,3)}))];
+  return[...biraj(4,3,3),...biraj(4,4,4),...biraj(4,5,6)].map(p=>({...p,rupe:[...p.w].map((_,j)=>j)}))},
  pocni(L){document.body.classList.remove('n1','n2','n3');document.body.classList.add('n'+L);V.c=[];$('#cvj').innerHTML='';V.red=[];V.let=null;IGRA.raspored();V.x=V.kx;V.y=V.ky;G.deck.forEach(p=>snimak(p.w))},
- zadatak(p,prvi){const L=G.level,w=p.w;V.rij=w;V.gr=0;V.red=[];V.let=null;V.gotovo=false;V.ot=[...w].map((_,i)=>L===1&&i!==p.rupa);V.poz=0;dalPoz();pom('');
-  $('#kart .pic').innerHTML=slicica(p);$('#kart .pic').classList.toggle('taj',L===3&&!muted);IGRA.slova();sace();
-  const tr=L===1?[w[p.rupa]]:[...w];cvijece(shuffle([...tr,...uljezi(w,2,L===1?tr:shuffle([...new Set(w)]).slice(0,1))]));
+ zadatak(p,prvi){const L=G.level,w=p.w;V.rij=w;V.gr=0;V.red=[];V.let=null;V.gotovo=false;V.ot=[...w].map((_,i)=>!p.rupe.includes(i));V.rok=ROK(p.rupe.length);V.sat=0;V.poz=0;dalPoz();pom('');
+  $('#kart .pic').innerHTML=slicica(p);IGRA.slova();sace();
+  const tr=p.rupe.map(i=>w[i]);cvijece(shuffle([...tr,...uljezi(w,2,shuffle([...new Set(tr)]).slice(0,1))]));
   kasnije(prvi?300:150,()=>{govori(w);pitaj()})},
  slova(){const W=innerWidth,uz=W<=700,n=V.rij.length||3,c=innerHeight<500?Math.min(36,196/n):uz?Math.min(52,(W-26-24-76-50-20-6-n*3)/n):Math.min(68,440/n);$('#sace').style.setProperty('--c',c+'px')},
- pomoc(p){$('#kart .pic').classList.remove('taj');govori(p.w)},
- pomoc2(){const x=V.rij[V.poz],c=V.c.find(q=>q.x===x&&!q.uzet);if(c)c.e.classList.add('pok')},
- tiho(){if(muted)$('#kart .pic').classList.remove('taj')},
+ pomoc(p){govori(p.w)},
+ /* samo u vježbi, gdje nema vremena: pokaži sljedeći cvijet */
+ pomoc2(){if(!G.prac)return;const x=V.rij[V.poz],c=V.c.find(q=>q.x===x&&!q.uzet);if(c)c.e.classList.add('pok')},
  odgovor(i){const c=V.c[i];if(!G.pitanje||G.paused||V.gotovo||!c||c.uzet||V.red.includes(c)||(V.let&&V.let.c===c))return;V.red.push(c)},
  stigao(c){
   const p=G.p,L=G.level,x=V.rij[V.poz];c.e.classList.remove('pok');
   if(c.x===x){c.uzet=true;c.e.classList.add('uzet');V.ot[V.poz]=true;const j=V.poz;dalPoz();sace(j);G.qt=Math.min(G.qt,G.pom>1?0:G.qt);if(G.pom>1){G.pom=1}
-   if(V.poz>=V.rij.length){V.gotovo=true;V.red=[];$('#kart .pic').classList.remove('taj');const kraj=ok($('#sace'),[10,14,20][L-1]-(V.gr?5:0)),u=!G.prac&&!grR[p.w]&&zapisi(p.w);pom(u?t('ualbum',{r:p.w}):'',1);kasnije(180,()=>govori(p.w));kasnije(u?1700:1250,()=>kraj?levelDone():dalje())}
+   if(V.poz>=V.rij.length){V.gotovo=true;V.red=[];const kraj=ok($('#sace'),[10,15,20][L-1]-(V.gr?5:0)),u=!G.prac&&!grR[p.w]&&zapisi(p.w);pom(u?t('ualbum',{r:p.w}):'',1);kasnije(180,()=>govori(p.w));kasnije(u?1700:1250,()=>kraj?levelDone():dalje())}
    else{snd('slovo');if(!V.gr)pom('')}return}
   V.red=[];V.gr++;c.e.classList.remove('kriv');void c.e.offsetWidth;c.e.classList.add('kriv');
   if(L>1&&V.gr<2){snd('ups');G.streak=0;pom(t('oprez'));kasnije(700,()=>c.e.classList.remove('kriv'));return}
-  V.gotovo=true;grR[p.w]=(grR[p.w]||0)+1;const kraj=krivo();$('#kart .pic').classList.remove('taj');sace(-1,true);pom(grR[p.w]>1&&prevod(p)||t('tacno',{r:p.w}));kasnije(450,()=>govori(p.w));kasnije(2700,()=>kraj?gameOver():dalje())},
+  IGRA.promasaj('tacno')},
+ /* izgubljen život: pokaži cijelu riječ */
+ promasaj(k){const p=G.p;V.gotovo=true;V.red=[];grR[p.w]=(grR[p.w]||0)+1;const kraj=krivo();sace(-1,true);pom(k==='tacno'&&grR[p.w]>1&&prevod(p)||t(k,{r:p.w}));kasnije(450,()=>govori(p.w));kasnije(2700,()=>kraj?gameOver():dalje())},
+ /* sat stoji dok pčela leti na zadnje dodirnuto slovo */
+ otkucaj(dt){const s=$('#sat'),on=G.pitanje&&!G.prac&&!V.gotovo;s.style.visibility=on?'':'hidden';if(!on)return;V.sat+=dt;const o=Math.max(0,V.rok-V.sat);s.firstChild.firstChild.style.width=o/V.rok*100+'%';s.lastChild.textContent=Math.ceil(o);s.className=o<=5?'malo':'';if(!o&&!V.let&&!V.red.length)IGRA.promasaj('isteklo')},
  tipka(e){if(e.code==='Space'){if(G.p)govori(G.p.w);return true}const k=e.key.toLowerCase();if(!/^[a-z]$/.test(k))return false;
   let i=V.c.findIndex(c=>c.x===k&&!c.uzet&&!V.red.includes(c)&&!(V.let&&V.let.c===c));if(i>=0)IGRA.odgovor(i);return true},
  kraj(){V.red=[];V.let=null;V.c=[];$('#cvj').innerHTML=''},
@@ -433,7 +445,7 @@ const IGRA={pre:'pc',stanje:V,en:true,cilj:[20,12,10],nivoi:[1,2,3],pomocPoslije
   V.pw=nis?66:uz?78:118;V.kx=uz?W-V.pw-10:nis?12:Math.max(20,k.height?k.left-V.pw-40:60);V.ky=uz?top-22:nis?H*.16:k.height?Math.min(k.top+50,H*.3):120;if(!uz&&!nis&&k.height&&k.left<V.pw+40)V.ky=k.bottom+6;$('#pc').style.width=V.pw+'px';if(!n)return;
   const po=n<=3?3:uz?(n>6?3:n===4?2:3):n>5?Math.ceil(n/2):n,re=Math.ceil(n/po),lijevo=nis?90:0,sir=W-lijevo;V.s=Math.min(h/re*.86,sir/po*.82,n<=3?210:168);$('#cvj').style.setProperty('--s',V.s+'px');
   V.c.forEach((c,i)=>{const r=Math.floor(i/po),u=Math.min(po,n-r*po),kor=Math.min(sir/u,V.s*1.62);c.x0=lijevo+sir/2+((i%po)-(u-1)/2)*kor-V.s/2;c.y0=top+h/re*(r+.5)-V.s/2+((i%2)?1:-1)*Math.min(h/re*.07,18);c.e.style.setProperty('--d',H-c.y0-V.s/2+30+'px')})},
- kadar(dt){V.t+=dt;const a=RM?0:[5,8,11][G.sp-1]||5;
+ kadar(dt){V.t+=dt;IGRA.otkucaj(dt);const a=RM?0:[5,8,11][G.sp-1]||5;
   for(const c of V.c){c.px=c.x0+Math.sin(V.t*1.2*[1,1.2,1.4][G.sp-1]+c.f)*a;c.py=c.y0+Math.cos(V.t*.9+c.f)*a*.5;c.e.style.transform=`translate3d(${c.px}px,${c.py}px,0) rotate(${RM?0:Math.sin(V.t*1.2+c.f)*2.5}deg)`}
   if(!V.let&&V.red.length&&G.mode==='play'){const c=V.red.shift();V.let={c,t:0,x:V.x,y:V.y,du:Math.max(.2,Math.min(.42,Math.hypot(c.px-V.x,c.py-V.y)/1500))};V.sm=c.px+V.s/2>V.x+V.pw/2?1:-1;snd('zuj')}
   const l=V.let;if(l){l.t+=dt;const u=clamp(l.t/l.du,0,1),q=u*u*(3-2*u),cx=l.c.px+V.s/2-V.pw/2,cy=l.c.py-V.pw*.36;V.x=l.x+(cx-l.x)*q;V.y=l.y+(cy-l.y)*q-Math.sin(u*Math.PI)*34;if(u===1){V.let=null;V.ceka=.5;IGRA.stigao(l.c)}}
