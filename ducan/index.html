@@ -127,7 +127,8 @@ body.play #kart{display:flex}
 #uvn{display:grid;gap:12px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 .kom{background:#fff;border:3px solid var(--rub);border-radius:var(--rs);padding:8px;transition:scale .2s,border-color .2s}.kom.sad{scale:1.05;border-color:var(--gl)}
 .kom .sl{display:grid;place-items:center;height:112px}.kom .sl>*{display:block;width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}.kom .ri{display:block;font-size:22px;line-height:1.15;margin-top:4px}
-#uvod .big{width:min(320px,100%);margin:20px auto 0}
+#uvod .big{width:min(320px,100%);margin:20px auto 0;position:sticky;bottom:0}
+.puno .kom{padding:6px 2px}.puno .sl{height:76px}.puno .ri{font-size:17px}
 @keyframes tresi{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
 @keyframes pok{50%{scale:1.08}}
 @media(max-width:1480px){#kart{top:76px}}
@@ -135,6 +136,7 @@ body.play #kart{display:flex}
  #uvod{padding:64px 8px 8px}#uvod>div{padding:12px 12px 14px}#uvn{gap:7px;grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}.kom{padding:5px}.kom .sl{height:74px}.kom .ri{font-size:15px}#uvod h2{font-size:27px;margin:0 0 8px}}
 @media(max-height:500px){#kart{top:7px;left:calc(50% - 38px);max-width:calc(100% - 372px);gap:10px;padding:3px 14px 3px 8px}#kart .cuj{width:44px;height:44px}#rec{font-size:21px}#sat{font-size:15px;margin:0}#pom{font-size:14px}
  #uvod{padding:54px 8px 6px}#uvod>div{padding:6px 14px 10px}#uvod h2{margin:0 0 4px;font-size:21px}#uvod h2 small{display:inline;font-size:15px}#uvg{font-size:15px}#uvn{gap:5px;grid-template-columns:repeat(min(calc(var(--n)*2),6),minmax(0,1fr))}.kom{padding:3px}.kom .sl{height:50px}.kom .ri{font-size:14px}#uvod .big{margin-top:8px;min-height:44px}}
+@media(max-width:700px){.puno .sl{height:50px}.puno .ri{font-size:14px}}@media(max-height:500px){.puno .sl{height:34px}.puno .ri{font-size:13px;margin:0}#uvn.puno{gap:3px}}
 
 /* MALI DUĆAN: žuta radnja, crveno-bijela tenda, gajbe na polici i pleteno korpa na pultu */
 #sc{--pult:230px}
@@ -449,8 +451,11 @@ const ROBA=ODJELI.flatMap(d=>d.roba);
 /* narudžba: [[id robe, količina], ...] */
 const narudzba=x=>{const s=x.map(([i,n])=>`${BROJ[n]} ${n===1?ROBA[i].j:ROBA[i].m}`).join(' and ');return s[0].toUpperCase()+s.slice(1)+', please.'};
 const kolicina=(id,i)=>ROBA[id].vel?1+i%2:3+i%3;
-/* NARUDZBE[nivo-1][grupa]: po 12. Nivo 1: grupa je odjel. Nivo 2: po jedna roba iz dva susjedna odjela. */
-const NARUDZBE=[1,2].map(L=>ODJELI.map((_,o)=>Array.from({length:12},(_,i)=>{const r=i/6|0,a=o*6+i%6,b=(o+1)%5*6+(i+2*r+o)%6,x=[[a,kolicina(a,i+r)],[b,kolicina(b,i+r+(i%6/2|0))]];return L===1?[x[0]]:i%2?x.reverse():x})));
+/* nivo 2: samo ove dvije grupe odjela; dvije robe u narudžbi su uvijek iz različitih odjela iste grupe */
+const SKUPA=[[0,1,2],[3,4]];
+const dvije=(p,q,n)=>Array.from({length:n},(_,i)=>{const r=i/6|0,x=[p*6+i%6,q*6+(i+[0,2,1,3][r]+p)%6].map((id,j)=>[id,kolicina(id,i+r+j*(i%6/2|0))]);return i%2?x.reverse():x});
+/* NARUDZBE[nivo-1][grupa]; nivo 1: grupa je odjel */
+const NARUDZBE=[ODJELI.map((_,o)=>Array.from({length:12},(_,i)=>{const id=o*6+i%6;return[[id,kolicina(id,i+(i/6|0))]]})),[[...dvije(0,1,12),...dvije(1,2,12),...dvije(0,2,12)],dvije(3,4,24)]];
 
 /* Zajedničko za Monkey Business i Mali dućan: grupe po 10 zadataka koje idu redom, uvodna kartica, vrijeme po zadatku.
    Završene grupe se pamte po imenu i nivou. Ide poslije engleski.js i recenice.js, a prije igre. */
@@ -469,7 +474,7 @@ function grupe({pre,G:gru,zadaci,uvod,po=10}){
  const zavrsi=(L,k)=>{const s=store.get(GOT,{}),n=ime(),o=s[n]=s[n]||{},g=o[L]=o[L]||[];if(!g.includes(k))g.push(k);store.set(GOT,s)};
  const pocetna=L=>{const g=gotove(L);return X.izbor!=null&&X.izborL===L?X.izbor:Math.max(0,gru(L).findIndex(q=>!g.includes(q.k)))};
  const dio=(L,i)=>[{uvod:true,i},...zadaci(L,i)];
- return Object.assign(X,{po,ukupno:gru(1).length*po,naUvodu:()=>$('#uvod').classList.contains('on'),
+ return Object.assign(X,{po,ukupno:L=>gru(L).length*po,naUvodu:()=>$('#uvod').classList.contains('on'),
   meni(){const s=$('#tema');if(!s)return;const L=S.level,g=gotove(L);s.innerHTML=gru(L).map((q,i)=>`<option value="${i}">${i+1}. ${esc(naziv(q.ime))}${g.includes(q.k)?' ✓':''}</option>`).join('');s.value=pocetna(L)},
   meniPocni(){$('#tema').onchange=()=>{X.izbor=+$('#tema').value;X.izborL=S.level};$('#nm').addEventListener('input',()=>{X.izbor=null;X.meni()})},
   spil(L){uRundi=new Set();X.od=X.i=pocetna(L);X.izbor=null;GOAL=po*(gru(L).length-X.od);return dio(L,X.i)},
@@ -477,7 +482,7 @@ function grupe({pre,G:gru,zadaci,uvod,po=10}){
   prikazi(){const L=G.level,g=gru(L),r=uvod(L,X.i);$('#uvg').textContent=X.i>X.od?t('gotovak',{k:naziv(g[X.i-1].ime)}):'';
    $('#uvod h2').innerHTML=`${esc(naziv(g[X.i].ime))} <small>${esc(t('kojak',{n:X.i+1,u:g.length}))}</small>`;$('#uvod .big').textContent=t('dalje');
    $('#uvn').style.setProperty('--n',r.length>8?6:r.length>6?4:r.length>4?3:r.length);
-   $('#uvn').innerHTML=r.map((p,i)=>`<button class="kom" data-i="${i}"><span class="sl">${p.sl}</span><span class="ri">${esc(p.ri)}</span></button>`).join('');$('#uvod').classList.add('on');$('#uvod>div').scrollTop=0;r.forEach(p=>snimak(p.gl));
+   $('#uvn').className=r.length>8?'puno':'';$('#uvn').innerHTML=r.map((p,i)=>`<button class="kom" data-i="${i}"><span class="sl">${p.sl}</span><span class="ri">${esc(p.ri)}</span></button>`).join('');$('#uvod').classList.add('on');$('#uvod>div').scrollTop=0;r.forEach(p=>snimak(p.gl));
    $('#uvn').onclick=e=>{const x=e.target.closest('button');if(x&&!G.paused){for(const q of $('#uvn').children)q.classList.toggle('sad',q===x);govori(r[x.dataset.i].gl)}};
    $('#uvod .big').onclick=()=>{if(G.paused)return;suti();$('#uvod').classList.remove('on');dalje()}},
   /* poslije tačnog odgovora: kraj nivoa, sljedeća grupa s puna tri života ili sljedeći zadatak */
@@ -491,7 +496,7 @@ function otkucaj(V,dt,stoji){const s=$('#sat'),on=G.pitanje&&!G.prac&&!V.gotovo;
 const SAT='<div id="sat"><i><i></i></i><b></b></div>';
 
 /* MALI DUĆAN: kupac kaže i pokaže šta želi, dijete stavlja robu u korpu i potvrdi s "Gotovo".
-   Nivo 1: jedna vrsta robe, pet odjela po 10 kupaca. Nivo 2: dvije vrste iz dva različita odjela. Većih predmeta kupac traži 1 ili 2, manjih 3 do 5 (recenice.js). Život se gubi samo kad se potvrdi pogrešna korpa ili istekne vrijeme. */
+   Nivo 1: jedna vrsta robe, pet odjela po 10 kupaca. Nivo 2: dvije vrste iz različitih odjela, dvije grupe po 10 kupaca. Većih predmeta kupac traži 1 ili 2, manjih 3 do 5 (recenice.js). Život se gubi samo kad se potvrdi pogrešna korpa ili istekne vrijeme. */
 const KEYS=['du.scores.l1','du.scores.l2'];
 const KUPCI=[['1F475','#3E6E8E'],['1F466','#C8372D'],['1F469','#6A4C93'],['1F474','#5B7B4A'],['1F467','#D9822B'],['1F468','#2F6F73']];
 document.body.insertAdjacentHTML('afterbegin',`<div id="sc"><div id="zid"></div><div id="tenda" aria-hidden="true"></div>
@@ -506,13 +511,12 @@ const V={k:[],red:[],gajbe:[],rok:0,sat:0,gotovo:false,kup:0,t:0};
 const MAX=14,grR={};
 const ROK=x=>10+10*x.length+2*x.reduce((a,q)=>a+q[1],0);
 const slk=s=>`<img src="../slike/${s}.svg" alt="" draggable="false">`;
-/* nivo 2: grupu čine dva susjedna odjela */
-const PAROVI=ODJELI.map((a,i)=>{const b=ODJELI[(i+1)%5],ime={};for(const j of['bs','hr','sr','en']){const n=q=>q.ime[j]||q.ime.bs;ime[j]=n(a)+(j==='en'?' and ':' i ')+n(b).toLowerCase()}return{k:a.k+'-'+b.k,ime,roba:[...a.roba,...b.roba]}});
+const PAROVI=SKUPA.map(g=>{const o=g.map(i=>ODJELI[i]),ime={};for(const j of['bs','hr','sr','en']){const n=o.map((q,i)=>{const x=q.ime[j]||q.ime.bs;return i?x.toLowerCase():x});ime[j]=n.slice(0,-1).join(', ')+(j==='en'?' and ':' i ')+n[n.length-1]}return{k:o.map(q=>q.k).join('-'),ime,roba:o.flatMap(q=>q.roba)}});
 const odj=L=>L===1?ODJELI:PAROVI;
 const X=grupe({pre:'du',G:odj,
  zadaci:(L,i)=>shuffle(NARUDZBE[L-1][i].slice()).slice(0,10).map(x=>({x,w:narudzba(x)})),
  uvod:(L,i)=>odj(L)[i].roba.map(r=>({ri:r.m,gl:r.m,sl:slk(r.sl)}))});
-const IGRA={pre:'du',stanje:V,en:true,cilj:X.ukupno,nivoi:[1,2],bezBonusa:true,pomocPoslije:14,boje:['#C8372D','#FFD84D','#2E7D4F','#FFFFFF','#E88B2E'],
+const IGRA={pre:'du',stanje:V,en:true,cilj:[1,2].map(X.ukupno),nivoi:[1,2],bezBonusa:true,pomocPoslije:14,boje:['#C8372D','#FFD84D','#2E7D4F','#FFFFFF','#E88B2E'],
  zvuk:{stavi:[[392,.05],[523,.07]],vrati:[[330,.05],[247,.07]],kasa:[[988,.06],[1319,.16]]},
  tekst:grTekst({bs:{naziv:'Mali dućan',uvod:'Pročitaj ili poslušaj šta kupac želi i stavi u korpu tačno toliko.',d1:'Jedna vrsta robe',e1:'3 apples',d2:'Dvije vrste iz različitih odjela',e2:'4 pencils, 1 bag',tipke:'Laptop: klikni robu ili pritisni broj, Backspace vraća zadnju, Enter potvrđuje, razmak ponavlja izgovor.',gotovo:'Gotovo',vrati:'Vrati u gajbu: {r}',stavi:'Stavi u korpu: {r}',puna:'Korpa je puna. Dodirni robu u korpi da je vratiš.',trebalo:'Kupac je tražio ovo.',prazna:'Korpa je prazna. Dodirni robu.',rijeci:['kupac','kupca','kupaca'],nula:'Usluži bar jednog kupca da uđeš na listu.'},
   hr:{rijeci:['kupac','kupca','kupaca'],uvod:'Pročitaj ili poslušaj što kupac želi i stavi u košaru točno toliko.',tipke:'Laptop: klikni robu ili pritisni broj, Backspace vraća zadnju, Enter potvrđuje, razmaknica ponavlja izgovor.',stavi:'Stavi u košaru: {r}',puna:'Košara je puna. Dodirni robu u košari da je vratiš.',prazna:'Košara je prazna. Dodirni robu.',nula:'Usluži bar jednog kupca da uđeš na ljestvicu.'},
@@ -526,8 +530,8 @@ const IGRA={pre:'du',stanje:V,en:true,cilj:X.ukupno,nivoi:[1,2],bezBonusa:true,p
   IGRA.isprazni();pom('');document.body.classList.toggle('uuvodu',!!p.uvod);
   if(p.uvod){$('#pol').innerHTML='';$('#rec').textContent='';V.gajbe=[];X.prikazi();return}
   const L=G.level,treba=p.x.map(q=>q[0]);V.gotovo=false;V.sat=0;V.rok=ROK(p.x);
-  /* na policama su četiri gajbe: tražena roba i ostala iz istih odjela, uvijek istim redom */
-  const jos=o=>shuffle(ODJELI[o].roba.map(r=>r.id).filter(i=>!treba.includes(i))).slice(0,L===1?3:1);V.gajbe=[...treba,...treba.flatMap(i=>jos(i/6|0))].sort((a,b)=>a-b);
+  /* na policama su četiri gajbe: tražena roba i ostala iz iste grupe, uvijek istim redom */
+  V.gajbe=[...treba,...shuffle(odj(L)[X.i].roba.map(r=>r.id).filter(i=>!treba.includes(i)))].slice(0,4).sort((a,b)=>a-b);
   $('#pol').innerHTML=V.gajbe.map(i=>{const r=ROBA[i];return`<button class="gaj" data-i="${i}" aria-label="${t('stavi',{r:r.m})}"><span class="ro">${slk(r.sl).repeat(3)}</span><span class="da">${r.m}</span></button>`}).join('');
   V.kup=(V.kup+1)%6;const[gl,b]=KUPCI[V.kup];$('#kupac .gl').innerHTML=$('#kg').innerHTML=slk(gl);$('#kupac .odj').setAttribute('fill',b);$('#kupac').className='ulaz';
   $('#rec').textContent=p.w;IGRA.raspored();G.deck.slice(0,2).forEach(q=>q.w&&snimak(q.w));

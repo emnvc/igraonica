@@ -128,7 +128,8 @@ body.play #kart{display:flex}
 #uvn{display:grid;gap:12px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 .kom{background:#fff;border:3px solid var(--rub);border-radius:var(--rs);padding:8px;transition:scale .2s,border-color .2s}.kom.sad{scale:1.05;border-color:var(--gl)}
 .kom .sl{display:grid;place-items:center;height:112px}.kom .sl>*{display:block;width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}.kom .ri{display:block;font-size:22px;line-height:1.15;margin-top:4px}
-#uvod .big{width:min(320px,100%);margin:20px auto 0}
+#uvod .big{width:min(320px,100%);margin:20px auto 0;position:sticky;bottom:0}
+.puno .kom{padding:6px 2px}.puno .sl{height:76px}.puno .ri{font-size:17px}
 @keyframes tresi{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
 @keyframes pok{50%{scale:1.08}}
 @media(max-width:1480px){#kart{top:76px}}
@@ -136,6 +137,7 @@ body.play #kart{display:flex}
  #uvod{padding:64px 8px 8px}#uvod>div{padding:12px 12px 14px}#uvn{gap:7px;grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}.kom{padding:5px}.kom .sl{height:74px}.kom .ri{font-size:15px}#uvod h2{font-size:27px;margin:0 0 8px}}
 @media(max-height:500px){#kart{top:7px;left:calc(50% - 38px);max-width:calc(100% - 372px);gap:10px;padding:3px 14px 3px 8px}#kart .cuj{width:44px;height:44px}#rec{font-size:21px}#sat{font-size:15px;margin:0}#pom{font-size:14px}
  #uvod{padding:54px 8px 6px}#uvod>div{padding:6px 14px 10px}#uvod h2{margin:0 0 4px;font-size:21px}#uvod h2 small{display:inline;font-size:15px}#uvg{font-size:15px}#uvn{gap:5px;grid-template-columns:repeat(min(calc(var(--n)*2),6),minmax(0,1fr))}.kom{padding:3px}.kom .sl{height:50px}.kom .ri{font-size:14px}#uvod .big{margin-top:8px;min-height:44px}}
+@media(max-width:700px){.puno .sl{height:50px}.puno .ri{font-size:14px}}@media(max-height:500px){.puno .sl{height:34px}.puno .ri{font-size:13px;margin:0}#uvn.puno{gap:3px}}
 
 /* MONKEY BUSINESS: džungla izrezana od papira, daska s rečenicom, majmun visi na lijani koja uvijek ide iznad ekrana */
 #sc{--pod:220px;--mw:180px;--sl:200px;background:#23806A}
@@ -447,8 +449,11 @@ const ROBA=ODJELI.flatMap(d=>d.roba);
 /* narudžba: [[id robe, količina], ...] */
 const narudzba=x=>{const s=x.map(([i,n])=>`${BROJ[n]} ${n===1?ROBA[i].j:ROBA[i].m}`).join(' and ');return s[0].toUpperCase()+s.slice(1)+', please.'};
 const kolicina=(id,i)=>ROBA[id].vel?1+i%2:3+i%3;
-/* NARUDZBE[nivo-1][grupa]: po 12. Nivo 1: grupa je odjel. Nivo 2: po jedna roba iz dva susjedna odjela. */
-const NARUDZBE=[1,2].map(L=>ODJELI.map((_,o)=>Array.from({length:12},(_,i)=>{const r=i/6|0,a=o*6+i%6,b=(o+1)%5*6+(i+2*r+o)%6,x=[[a,kolicina(a,i+r)],[b,kolicina(b,i+r+(i%6/2|0))]];return L===1?[x[0]]:i%2?x.reverse():x})));
+/* nivo 2: samo ove dvije grupe odjela; dvije robe u narudžbi su uvijek iz različitih odjela iste grupe */
+const SKUPA=[[0,1,2],[3,4]];
+const dvije=(p,q,n)=>Array.from({length:n},(_,i)=>{const r=i/6|0,x=[p*6+i%6,q*6+(i+[0,2,1,3][r]+p)%6].map((id,j)=>[id,kolicina(id,i+r+j*(i%6/2|0))]);return i%2?x.reverse():x});
+/* NARUDZBE[nivo-1][grupa]; nivo 1: grupa je odjel */
+const NARUDZBE=[ODJELI.map((_,o)=>Array.from({length:12},(_,i)=>{const id=o*6+i%6;return[[id,kolicina(id,i+(i/6|0))]]})),[[...dvije(0,1,12),...dvije(1,2,12),...dvije(0,2,12)],dvije(3,4,24)]];
 
 /* Zajedničko za Monkey Business i Mali dućan: grupe po 10 zadataka koje idu redom, uvodna kartica, vrijeme po zadatku.
    Završene grupe se pamte po imenu i nivou. Ide poslije engleski.js i recenice.js, a prije igre. */
@@ -467,7 +472,7 @@ function grupe({pre,G:gru,zadaci,uvod,po=10}){
  const zavrsi=(L,k)=>{const s=store.get(GOT,{}),n=ime(),o=s[n]=s[n]||{},g=o[L]=o[L]||[];if(!g.includes(k))g.push(k);store.set(GOT,s)};
  const pocetna=L=>{const g=gotove(L);return X.izbor!=null&&X.izborL===L?X.izbor:Math.max(0,gru(L).findIndex(q=>!g.includes(q.k)))};
  const dio=(L,i)=>[{uvod:true,i},...zadaci(L,i)];
- return Object.assign(X,{po,ukupno:gru(1).length*po,naUvodu:()=>$('#uvod').classList.contains('on'),
+ return Object.assign(X,{po,ukupno:L=>gru(L).length*po,naUvodu:()=>$('#uvod').classList.contains('on'),
   meni(){const s=$('#tema');if(!s)return;const L=S.level,g=gotove(L);s.innerHTML=gru(L).map((q,i)=>`<option value="${i}">${i+1}. ${esc(naziv(q.ime))}${g.includes(q.k)?' ✓':''}</option>`).join('');s.value=pocetna(L)},
   meniPocni(){$('#tema').onchange=()=>{X.izbor=+$('#tema').value;X.izborL=S.level};$('#nm').addEventListener('input',()=>{X.izbor=null;X.meni()})},
   spil(L){uRundi=new Set();X.od=X.i=pocetna(L);X.izbor=null;GOAL=po*(gru(L).length-X.od);return dio(L,X.i)},
@@ -475,7 +480,7 @@ function grupe({pre,G:gru,zadaci,uvod,po=10}){
   prikazi(){const L=G.level,g=gru(L),r=uvod(L,X.i);$('#uvg').textContent=X.i>X.od?t('gotovak',{k:naziv(g[X.i-1].ime)}):'';
    $('#uvod h2').innerHTML=`${esc(naziv(g[X.i].ime))} <small>${esc(t('kojak',{n:X.i+1,u:g.length}))}</small>`;$('#uvod .big').textContent=t('dalje');
    $('#uvn').style.setProperty('--n',r.length>8?6:r.length>6?4:r.length>4?3:r.length);
-   $('#uvn').innerHTML=r.map((p,i)=>`<button class="kom" data-i="${i}"><span class="sl">${p.sl}</span><span class="ri">${esc(p.ri)}</span></button>`).join('');$('#uvod').classList.add('on');$('#uvod>div').scrollTop=0;r.forEach(p=>snimak(p.gl));
+   $('#uvn').className=r.length>8?'puno':'';$('#uvn').innerHTML=r.map((p,i)=>`<button class="kom" data-i="${i}"><span class="sl">${p.sl}</span><span class="ri">${esc(p.ri)}</span></button>`).join('');$('#uvod').classList.add('on');$('#uvod>div').scrollTop=0;r.forEach(p=>snimak(p.gl));
    $('#uvn').onclick=e=>{const x=e.target.closest('button');if(x&&!G.paused){for(const q of $('#uvn').children)q.classList.toggle('sad',q===x);govori(r[x.dataset.i].gl)}};
    $('#uvod .big').onclick=()=>{if(G.paused)return;suti();$('#uvod').classList.remove('on');dalje()}},
   /* poslije tačnog odgovora: kraj nivoa, sljedeća grupa s puna tri života ili sljedeći zadatak */
@@ -562,7 +567,7 @@ const HX=1.04,HY=.86,grR={};
 /* mjesta na pozornici u postocima: x, y, širina, visina, i gdje stoji donesena stvar */
 const ZONE={'on the table':[12,1,26,36],'under the table':[12,48,26,48],'in the box':[57,16,26,48],'next to the box':[85,50,15,48]};
 const lice=x=>{$('#maj').className=x||''};
-const IGRA={pre:'ms',stanje:V,en:true,cilj:X.ukupno,nivoi:[1,2,3],bezBonusa:true,pomocPoslije:12,boje:['#D9531E','#FFD75E','#7FD0A8','#FFFFFF','#7A4A21'],
+const IGRA={pre:'ms',stanje:V,en:true,cilj:[1,2,3].map(X.ukupno),nivoi:[1,2,3],bezBonusa:true,pomocPoslije:12,boje:['#D9531E','#FFD75E','#7FD0A8','#FFFFFF','#7A4A21'],
  zvuk:{hop:[[262,.06],[392,.09]],uzmi:[[440,.05],[587,.07]],rijec:[[587,.05],[784,.07]],ups:[[260,.09],[196,.14]]},
  tekst:grTekst({bs:{naziv:'Monkey Business',uvod:'Pročitaj ili poslušaj englesku rečenicu i pokaži majmunu šta da uradi.',d1:'Dodirni pravu sliku',e1:'the red ball',d2:'Izaberi stvar i mjesto',e2:'under the table',d3:'Složi rečenicu od riječi',e3:'The ball is…',tipke:'Laptop: klikni ili pritisni broj. Razmak ponavlja izgovor.',slika:'Slika',mjesto1:'Mjesto',uzmi:'Sad izaberi mjesto.',prvoS:'Prvo izaberi šta majmun nosi.',tacno:'Tačno je: {r}',oprez:'Nije ta riječ. Još jedna greška u ovoj rečenici odnosi život.',rijeci:['rečenica','rečenice','rečenica'],nula:'Riješi bar jednu rečenicu da uđeš na listu.'},
   hr:{rijeci:['rečenica','rečenice','rečenica'],uvod:'Pročitaj ili poslušaj englesku rečenicu i pokaži majmunu što da učini.',tacno:'Točno je: {r}',tipke:'Laptop: klikni ili pritisni broj. Razmaknica ponavlja izgovor.',prvoS:'Prvo izaberi što majmun nosi.',oprez:'Nije ta riječ. Još jedna pogreška u ovoj rečenici odnosi život.',nula:'Riješi bar jednu rečenicu da uđeš na ljestvicu.'},

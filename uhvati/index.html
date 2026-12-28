@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="uhvati2" data-key="uh.scores.l2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Čuj i uhvati</title>
+<title>Poslušaj i uhvati</title>
 <meta name="description" content="Dječija igra engleskog: dijete spaja sliku i napisanu riječ, a balon poštar uhvati pravu marku.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&display=swap" rel="stylesheet">
@@ -112,7 +112,7 @@ body.tiho .cuj{opacity:.45}
 @media(max-width:700px){.temred{flex-wrap:wrap;margin-top:10px;gap:8px}.temred select{height:48px}.temred .sec{flex:1 1 100%;min-height:46px}.alr{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px}}
 @media(max-height:500px){#lvlab{display:none}.lv{margin-top:8px}.panel{padding:6px 16px 10px}.temred{margin-top:6px;flex-wrap:nowrap}.temred select{height:44px}.temred .sec{flex:0 1 180px;min-height:44px}#album .lead{display:none}}
 
-/* ČUJ I UHVATI: avionska pošta. Pismo s prugastim rubom, poštanske marke na oblacima, balon poštar. */
+/* POSLUŠAJ I UHVATI: avionska pošta. Pismo s prugastim rubom, poštanske marke na oblacima, balon poštar. */
 .panel,#kart,#uvod>div{border:12px solid;border-image:repeating-linear-gradient(135deg,#C22A22 0 16px,#fff 16px 30px,#1F4B99 30px 46px,#fff 46px 60px) 12}
 .panel{border-radius:0}#prog i{background:#2E8B57}
 #sc{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#7CC3E2,#CDEBF2 72%)}
@@ -384,7 +384,7 @@ function enMeni(){
  $('#mute').addEventListener('click',()=>{if(muted)suti();document.body.classList.toggle('tiho',muted);if(IGRA.tiho)IGRA.tiho()});document.body.classList.toggle('tiho',muted);
  for(const id of['#pz','#quit'])$(id).addEventListener('click',suti)}
 
-/* ČUJ I UHVATI: marke s oblacima plove, balon poštar leti do one koju dijete dodirne.
+/* POSLUŠAJ I UHVATI: marke s oblacima plove, balon poštar leti do one koju dijete dodirne.
    Nivo 1: čuje riječ i hvata sliku. Nivo 2: vidi sliku i hvata napisanu riječ. Nivo 3: čuje i čita rečenicu i hvata sliku. */
 const KEYS=['uh.scores.l1','uh.scores.l2'];
 const OBL='<path d="M22 58a20 20 0 0 1 2-40 30 30 0 0 1 54-8 24 24 0 0 1 40 10 20 20 0 0 1 4 38z"/>';
@@ -422,10 +422,10 @@ const nazivK=i=>TEME[i][1][JEZIK]||TEME[i][1].bs;
 function rijeciK(i){const a=album(),o=shuffle(POTEMI[TEME[i][0]].slice()).sort((x,y)=>(a[x.w]||0)-(a[y.w]||0)).slice(0,PO),t0=POTEMI[TEME[i][0]];return[{uvod:t0.filter(p=>o.includes(p)),kat:i},...shuffle(o.slice()).map(p=>({...p}))]}
 const IGRA={pre:'uh',stanje:V,en:true,bezBonusa:true,cilj:PO*KAT,nivoi:[1,2],pomocPoslije:9,boje:['#C22A22','#1F4B99','#FFD84D','#FFFFFF','#2E8B57'],
  zvuk:{puh:[[196,.12],[262,.16]],zig:[[150,.05],[90,.09]]},
- tekst:enTekst({bs:{naziv:'Čuj i uhvati',uvod:'Spoji sliku i englesku riječ. Dodirni pravu marku, a balon će je uhvatiti.',d1:'Vidi sliku, čuj i izaberi riječ',e1:'dog, duck',d2:'Pročitaj riječ i izaberi sliku',e2:'„dog“',tipke:'Laptop: klikni na marku ili pritisni 1, 2 ili 3. Razmak ponavlja izgovor.',slika:'Slika',tacno:'Tačno je: {r}',tema:'Počni od',kojak:'Kategorija {n} od {u}',gotovak:'Kategorija „{k}“ je gotova!'},
+ tekst:enTekst({bs:{naziv:'Poslušaj i uhvati',uvod:'Spoji sliku i englesku riječ. Dodirni pravu marku, a balon će je uhvatiti.',d1:'Vidi sliku, čuj i izaberi riječ',e1:'dog, duck',d2:'Pročitaj riječ i izaberi sliku',e2:'„dog“',tipke:'Laptop: klikni na marku ili pritisni 1, 2 ili 3. Razmak ponavlja izgovor.',slika:'Slika',tacno:'Tačno je: {r}',tema:'Počni od',kojak:'Kategorija {n} od {u}',gotovak:'Kategorija „{k}“ je gotova!'},
   hr:{tacno:'Točno je: {r}',tipke:'Laptop: klikni na marku ili pritisni 1, 2 ili 3. Razmaknica ponavlja izgovor.'},
   sr:{uvod:'Spoji sliku i englesku reč. Dodirni pravu marku, a balon će je uhvatiti.',d1:'Vidi sliku, čuj i izaberi reč',d2:'Pročitaj reč i izaberi sliku'},
-  en:{naziv:'Hear and catch',e2:'“dog”',uvod:'Match the picture and the word. Tap the right stamp and the balloon will catch it.',d1:'See, hear and pick the word',d2:'Read the word and pick the picture',tipke:'Laptop: click a stamp or press 1, 2 or 3. Space repeats the word.',slika:'Picture',tacno:'The answer is: {r}',tema:'Start from',kojak:'Topic {n} of {u}',gotovak:'“{k}” is complete!'}}),
+  en:{naziv:'Listen and catch',e2:'“dog”',uvod:'Match the picture and the word. Tap the right stamp and the balloon will catch it.',d1:'See, hear and pick the word',d2:'Read the word and pick the picture',tipke:'Laptop: click a stamp or press 1, 2 or 3. Space repeats the word.',slika:'Picture',tacno:'The answer is: {r}',tema:'Start from',kojak:'Topic {n} of {u}',gotovak:'“{k}” is complete!'}}),
  /* meni: ponudi prvu kategoriju koja nije završena */
  meni(){const s=$('#tema');if(!s)return;const g=gotove(S.level),v=pocetna(S.level);s.innerHTML=TEME.map(([k],i)=>`<option value="${i}">${i+1}. ${nazivK(i)}${g.includes(k)?' ✓':''}</option>`).join('');s.value=v},
  meniPocni(){$('#tema').onchange=()=>{V.izbor=+$('#tema').value;V.izborL=S.level};$('#nm').addEventListener('input',()=>{V.izbor=null;IGRA.meni()})},
