@@ -33,7 +33,7 @@ input[type=text]{width:100%;height:56px;border:3px solid var(--ink);border-radiu
 input[type=text]::placeholder{color:var(--mut)}
 .err{color:var(--gr);min-height:1.3em;margin:4px 2px}
 .toprow{display:flex;gap:28px;align-items:flex-end}.toprow>*{flex:1}
-.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv{display:grid;grid-template-columns:repeat(var(--nivoa,3),minmax(0,1fr));gap:14px}
 .lv button{background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs);padding:14px 10px;text-align:center;transition:transform .12s}
 .lv i{display:block;font-style:normal;font-size:29px;line-height:1.15}.lv span{display:block;color:var(--mut);line-height:1.2;margin:3px 0 8px}
 .lv small{display:block;font-size:22px}
@@ -73,7 +73,7 @@ ol.top{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 ol.top li{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 12px;background:var(--kar);border-radius:var(--rs)}
 ol.top .n{color:var(--mut)}ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol.top li.me{background:var(--iz);color:var(--izt)}ol.top li.me .n{color:inherit}ol.top li.empty{display:block;background:none;color:var(--mut)}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(var(--nivoa,3),minmax(0,1fr));gap:14px}
 .col3 h3{margin:0 0 8px;font-size:23px;line-height:1.1;text-align:center;font-weight:inherit}.col3 h3 span{display:block;font-size:17px;color:var(--mut)}
 .tabs{display:none;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:48px;background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs)}.tabs button[aria-pressed=true]{background:var(--iz);color:var(--izt)}
 #win .panel{text-align:center}#win p{margin:0;color:var(--mut)}#win h2{margin:0 0 6px;font-size:26px}
@@ -218,43 +218,40 @@ an[đ]eo|1F47C|Ima bijela krila.|
 gvož[đ]e|2692|Tvrdi metal za alat.|gvozden, gvožđe: D prelazi u Đ
 ro[đ]endan|1F382|Dan kad duvaš svjećice.|roditi, rođendan: D prelazi u Đ`},
 /* ije / je: pravilo je srodna riječ u kojoj se dužina mijenja */
+/* je iza l ili n nije u igri: lj i nj su jedno slovo pa bi praznina podijelila slovo (npr. ljepilo) */
 vjeverica:{
- 1:`ml[ije]ko|1F95B|Bijelo je i daje ga krava.|mljekar
-sn[ije]g|2744|Pada zimi i bijel je.|snjegović
+ 1:`ml[ije]ko|1F95B|Bijelo je i daje ga krava.|
+sn[ije]g|2744|Pada zimi i bijel je.|
 r[ije]ka|1F3DE|Teče kroz grad i ulijeva se u more.|rječica
 zv[ije]zda|2B50|Svijetli noću na nebu.|zvjezdica
 d[ije]te|1F9D2|Još nije odraslo.|djeca
 cv[ije]t|1F338|Raste na livadi i miriše.|cvjetovi
-l[ije]k|1F48A|Piješ ga kad si bolestan.|ljekar
+l[ije]k|1F48A|Piješ ga kad si bolestan.|
 sv[ije]t|1F30D|Sve zemlje i svi ljudi.|svjetski
 vr[ije]me|23F0|Mjeri ga sat.|
 od[ije]lo|1F935|Hlače i sako za svečanost.|
 str[ije]la|1F3F9|Odapinje se iz luka.|
 b[ije]la|1F411|Boja ovce i snijega.|bjelja
 sv[ije]ća|1F56F|Gori na torti.|svjećica
-gn[ije]zdo|1F423|Kuća za ptice na drvetu.|gnjezdašce
+gn[ije]zdo|1F423|Kuća za ptice na drvetu.|
 m[je]sec|1F319|Vidiš ga noću na nebu.|
 p[je]sma|1F3B5|Pjevamo je na času muzičkog.|
 d[je]d|1F474|Tatin ili mamin otac.|
 v[je]tar|1F32C|Puše i nosi lišće.|
 medv[je]d|1F43B|Voli med i spava zimi.|
-l[je]to|2600|Najtoplije godišnje doba.|
 čov[je]k|1F9CD|Hoda na dvije noge i priča.|
 d[je]ca|1F46B|Dječaci i djevojčice.|dijete
 s[je]ver|1F9ED|Tamo pokazuje kompas.|
 p[je]šak|1F6B6|Prelazi ulicu preko zebre.|
 p[je]vač|1F3A4|Drži mikrofon i nastupa.|
-sn[je]gović|26C4|Ima mrkvu umjesto nosa.|snijeg
 v[je]verica|1F43F|Skače po granama i voli lješnike.|
+sv[je]tlo|1F4A1|Upališ ga kad je mrak.|
+zv[je]zdica|2728|Mala i sjajna na nebu.|zvijezda
 s[je]kira|1FA93|Njome se cijepaju drva.|`,
  2:[['cv[ije]t|1F338|Jedan na livadi.','cv[je]tovi|1F490|Mnogo njih u buketu.'],
   ['d[ije]te|1F9D2|Samo jedno.','d[je]ca|1F46B|Ima ih mnogo u školi.'],
-  ['sn[ije]g|2744|Pada zimi.','sn[je]gović|26C4|Ima mrkvu umjesto nosa.'],
   ['r[ije]ka|1F3DE|Velika voda koja teče.','r[je]čica|1F4A7|Mala voda koja teče.'],
   ['zv[ije]zda|2B50|Velika i sjajna na nebu.','zv[je]zdica|2728|Mala i sjajna.'],
-  ['l[ije]k|1F48A|Tableta ili sirup.','l[je]kar|1F468-200D-2695-FE0F|Liječi bolesne ljude.'],
-  ['ml[ije]ko|1F95B|Bijelo je i daje ga krava.','ml[je]kar|1F69A|Nosi flaše od kuće do kuće.'],
-  ['l[ije]p|1F339|Kao ruža.','l[je]pši|1F478|Još više lijep.'],
   ['b[ije]l|1F401|Kao miš na slici.','b[je]lji|2601|Još više bijel.'],
   ['sv[ije]t|1F30D|Sve zemlje i svi ljudi.','sv[je]tski|1F3C6|Takav je prvak cijele planete.'],
   ['r[ije]č|1F4AC|Pravi se od slova.','r[je]čnik|1F4D6|Knjiga puna riječi.'],
@@ -269,7 +266,7 @@ napr[ije]d|27A1|Suprotno od nazad.|
 obav[ije]st|1F514|Poruka koju svi trebaju znati.|
 kor[ije]n|1F331|Dio biljke pod zemljom.|
 kol[ije]vka|1F476|U njoj se ljulja beba.|
-gn[ije]zdo|1F423|Kuća za ptice na drvetu.|gnjezdašce
+gn[ije]zdo|1F423|Kuća za ptice na drvetu.|
 c[ije]na|1F3F7|Piše koliko nešto košta.|
 p[ije]tao|1F413|Kukuriče rano ujutro.|
 od[ije]lo|1F935|Hlače i sako za svečanost.|
@@ -282,7 +279,6 @@ poned[je]ljak|1F4C5|Prvi dan sedmice.|
 ned[je]lja|1F4C6|Zadnji dan sedmice.|
 r[je]čnik|1F4D6|Knjiga puna riječi.|riječ
 v[je]verica|1F43F|Skače po granama i voli lješnike.|
-l[je]pilo||Spaja papir s papirom.|
 m[je]ra|1F4CF|Dužina ili težina, na primjer.|
 s[je]me|1F33B|Iz njega nikne biljka.|
 sv[je]tlo|1F4A1|Upališ ga kad je mrak.|
@@ -292,7 +288,6 @@ sv[je]tionik||Noću pokazuje put brodovima.|
 oc[je]na|1F4AF|Petica u dnevniku.|
 prim[je]r|1F4DD|Učitelj ga napiše na tablu.|
 usp[je]h|1F3C6|Kad ti nešto odlično pođe za rukom.|
-l[je]šnik|1F330|Tvrdi plod koji grize vjeverica.|
 m[je]hurić||Od sapunice, pukne kad ga takneš.|
 s[je]dište|1F4BA|Mjesto za tebe u autobusu.|`},
 /* mačak: riječ | slika | tema | rečenica */
@@ -405,9 +400,9 @@ cvr[č]ak|1F997|Cvrči cijelo ljeto.|
 -gvožđe
 naran[č]a|1F34A|Voće od kojeg se cijedi sok.|
 ro[đ]endan|1F382|Dan kad pušeš svjećice.|roditi, rođendan: D prelazi u Đ`},
- vjeverica:{1:`l[ije]k|1F48A|Piješ ga kad si bolestan.|ljekarna
+ vjeverica:{1:`l[ije]k|1F48A|Piješ ga kad si bolestan.|
 p[je]sma|1F3B5|Pjevamo je na satu glazbenog.|`,
- par:{ljekar:'l[je]karna|1F3E5|Tu ga možeš kupiti.',mljekar:'ml[je]kar|1F69A|Nosi boce od kuće do kuće.',tijesto:'t[ije]sto|1F35E|Od njega se peče kruh.',tjestenina:'t[je]stenina|1F35D|Špageti i makaroni.'},
+ par:{tijesto:'t[ije]sto|1F35E|Od njega se peče kruh.',tjestenina:'t[je]stenina|1F35D|Špageti i makaroni.'},
  3:`poned[je]ljak|1F4C5|Prvi dan u tjednu.|
 ned[je]lja|1F4C6|Zadnji dan u tjednu.|
 prim[je]r|1F4DD|Učitelj ga napiše na ploču.|`},
@@ -648,12 +643,12 @@ function spil(kv,izvor){const out=[];for(const k in kv)out.push(...shuffle(izvor
   for(let i=0;i<200;i++){shuffle(out);if(!out.some((p,j)=>j>2&&p.gap===out[j-1].gap&&p.gap===out[j-2].gap&&p.gap===out[j-3].gap))break}return out}
 
 /* ---------- postavke i liste ---------- */
-const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,3);
+const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,IGRA.nivoi.length);
 if(!S.name)for(const k of['mg','po','tm','ci','vj','ma','zs','lo','mt','mb','hr']){const o=store.get(k+'.set2',null);if(o&&o.name){S.name=o.name;break}}
 const save=()=>store.set(IGRA.pre+'.set2',S);
 const scores=L=>store.get(KEYS[L-1],[]);
 function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEYS[L-1],top);return top.findIndex(x=>x.id===e.id)+1}
-const LV=IGRA.nivoi,NAZ=()=>[t('lako'),t('srednje'),t('tesko')];
+const LV=IGRA.nivoi,ZADNJI=LV.length,NAZ=()=>ZADNJI<3?[t('lako'),t('tesko')]:[t('lako'),t('srednje'),t('tesko')];document.body.style.setProperty('--nivoa',ZADNJI);
 const G={mode:'menu',level:S.level,paused:false,score:0,lives:3,inLevel:0,sp:1,t:0,deck:[]};
 const ciljZa=L=>Array.isArray(IGRA.cilj)?IGRA.cilj[L-1]:IGRA.cilj;let GOAL=ciljZa(S.level);
 /* ---------- zvuk ---------- */
@@ -701,7 +696,7 @@ const bonus=()=>G.prac||IGRA.bezBonusa?0:Math.round(10*clamp(1-Math.max(0,G.qt-1
 /* ---------- tok ---------- */
 const HEART=on=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 23C4 16 1 12 1 7.500A6 6 0 0 1 13 5a6 6 0 0 1 12 2.500C25 12 22 16 13 23z" fill="${on?'var(--src)':'var(--rub)'}"/></svg>`;
 function hud(){$('#score').textContent=G.score;$('#progt').textContent=G.inLevel+'/'+GOAL;$('#prog i').style.width=G.inLevel/GOAL*100+'%';$('#lvl').textContent=t('nivo')+' '+G.level;
-  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives)}
+  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
 function banner(x){const b=$('#banner');b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function plus(x,el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.textContent=x;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+'px';document.body.append(d);d.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1100}).onfinish=()=>d.remove()}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',win:'#wnext',board:'#bclose'}[id];if(f)$(f).focus({preventScroll:true})}
@@ -729,10 +724,10 @@ function record(){if(G.prac||G.score<=0)return 0;G.lastId=Date.now()+'-'+Math.fl
 function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
 function levelDone(){
   const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
-  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<3?t('savladan',{n:L}):t('savladan3');
-  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<3?' '+t('sam'):'');
-  const nx=$('#wnext'),ag=$('#wagain');if(L<3){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
-  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<3)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
+  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<ZADNJI?t('savladan',{n:L}):t('savladan3');
+  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<ZADNJI?' '+t('sam'):'');
+  const nx=$('#wnext'),ag=$('#wagain');if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
+  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
 function gameOver(){
   snd('over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
   $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;
@@ -747,7 +742,7 @@ function renderBoard(L){boardTab=L||boardTab;
   $('#btabs').innerHTML=LV.map((l,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${boardTab===i+1}">${t('nivo')} ${i+1}</button>`).join('');
   $('#bcols').innerHTML=LV.map((l,i)=>{const s=scores(i+1).slice(0,10);return`<div class="col3 ${boardTab===i+1?'on':''}"><h3>${t('nivo')} ${i+1}<span>${NAZ()[i]}</span></h3><ol class="top">${s.length?s.map((e,j)=>`<li class="${G.lastId&&e.id===G.lastId?'me':''}"><span class="n">${j+1}.</span><span class="nm">${esc(e.n)}${e.c>=ciljZa(i+1)?' ★':''}</span><span>${esc(e.s)}</span></li>`).join(''):`<li class="empty">${t('nema')}</li>`}</ol></div>`}).join('')}
 const board=L=>{clearTimeout(winTimer);renderBoard(L);show('board')};
-function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac}
+function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac;IGRA.meni&&IGRA.meni()}
 $('#btabs').onclick=e=>{const b=e.target.closest('button');if(b)renderBoard(+b.dataset.t)};
 $('#lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()};
 $('#auto').onchange=()=>{S.auto=$('#auto').checked;save()};$('#prac').onchange=()=>{S.prac=$('#prac').checked;save()};

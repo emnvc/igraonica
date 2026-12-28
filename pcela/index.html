@@ -34,7 +34,7 @@ input[type=text]{width:100%;height:56px;border:3px solid var(--ink);border-radiu
 input[type=text]::placeholder{color:var(--mut)}
 .err{color:var(--gr);min-height:1.3em;margin:4px 2px}
 .toprow{display:flex;gap:28px;align-items:flex-end}.toprow>*{flex:1}
-.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv{display:grid;grid-template-columns:repeat(var(--nivoa,3),minmax(0,1fr));gap:14px}
 .lv button{background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs);padding:14px 10px;text-align:center;transition:transform .12s}
 .lv i{display:block;font-style:normal;font-size:29px;line-height:1.15}.lv span{display:block;color:var(--mut);line-height:1.2;margin:3px 0 8px}
 .lv small{display:block;font-size:22px}
@@ -74,7 +74,7 @@ ol.top{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 ol.top li{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 12px;background:var(--kar);border-radius:var(--rs)}
 ol.top .n{color:var(--mut)}ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol.top li.me{background:var(--iz);color:var(--izt)}ol.top li.me .n{color:inherit}ol.top li.empty{display:block;background:none;color:var(--mut)}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(var(--nivoa,3),minmax(0,1fr));gap:14px}
 .col3 h3{margin:0 0 8px;font-size:23px;line-height:1.1;text-align:center;font-weight:inherit}.col3 h3 span{display:block;font-size:17px;color:var(--mut)}
 .tabs{display:none;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:48px;background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs)}.tabs button[aria-pressed=true]{background:var(--iz);color:var(--izt)}
 #win .panel{text-align:center}#win p{margin:0;color:var(--mut)}#win h2{margin:0 0 6px;font-size:26px}
@@ -229,7 +229,8 @@ hand|270B|šaka
 foot|1F9B6|stopalo
 leg|1F9B5|noga
 arm|1F4AA|ruka
-tooth|1F9B7|zub`],
+tooth|1F9B7|zub
+tongue|1F445|jezik`],
 ['odjeca',{bs:'Odjeća',sr:'Odeća',en:'Clothes'},`hat|1F452|šešir
 cap|1F9E2|kapa sa šiltom||kačket
 dress|1F457|haljina
@@ -316,40 +317,22 @@ scared|1F628|uplašen||uplašen
 sleepy|1F634|pospan
 sick|1F912|bolestan
 cold|1F976|hladno
-hot|1F975|vruće`]];
+hot|1F975|vruće
+surprised|1F632|iznenađen
+silly|1F92A|blesav`]];
 /* parovi koji se na slici lako zamijene: nikad zajedno u ponudi */
-const SLICNO=[['foot','leg'],['arm','hand'],['rain','cloud'],['rain','umbrella'],['snow','cold'],['shoe','boot'],['cap','hat'],['shirt','coat'],['sick','sad'],['sick','scared'],['cold','scared'],['sun','hot'],['pen','pencil'],['pen','crayon'],['crayon','pencil'],['leaf','tree'],['girl','woman'],['boy','man'],['wolf','fox'],['cook','man'],['teacher','woman'],['farmer','man'],['doctor','man'],['woman','grandma'],['man','grandpa'],['farmer','cook'],['orange','brown'],['sleepy','sick'],['wind','cloud'],['friends','girl'],['moon','star'],['foot','shoe']];
+const SLICNO=[['foot','leg'],['arm','hand'],['rain','cloud'],['rain','umbrella'],['snow','cold'],['shoe','boot'],['cap','hat'],['shirt','coat'],['sick','sad'],['sick','scared'],['cold','scared'],['sun','hot'],['pen','pencil'],['pen','crayon'],['crayon','pencil'],['leaf','tree'],['girl','woman'],['boy','man'],['wolf','fox'],['cook','man'],['teacher','woman'],['farmer','man'],['doctor','man'],['woman','grandma'],['man','grandpa'],['farmer','cook'],['orange','brown'],['sleepy','sick'],['wind','cloud'],['friends','girl'],['moon','star'],['foot','shoe'],['mouth','tongue'],['surprised','scared'],['silly','happy']];
 const RIJEC={},POTEMI={};
 TEME.forEach(([k,,x])=>{POTEMI[k]=x.split('\n').map(r=>{const[w,sl,bs,hr,sr]=r.split('|');return RIJEC[w]={w,sl,tema:k,pr:{bs,hr:hr||bs,sr:sr||bs}}})});
 
-/* ---------- rečenice za nivo 3 (gramatika kao u školi: množina, prijedlozi, have got, present continuous) ---------- */
-const MNOZ={ball:'balls',balloon:'balloons',hat:'hats',car:'cars',book:'books',cup:'cups',kite:'kites',star:'stars'};
-const BOJE=['red','blue','green','yellow','orange','purple'];
-const RADNJE={running:'1F3C3',swimming:'1F3CA',walking:'1F6B6',cooking:'cook',painting:'paint',singing:'sing',dancing:'dance','riding a bike':'1F6B4'};
-const MJESTA=['on the table','under the table','in the box','on the box','next to the box'];
-const clan=w=>(/^[aeiou]/.test(w)?'an ':'a ')+w;
-const recenica=r=>({
- n:()=>`${['','','two','three','four','five'][r.n]} ${r.b} ${MNOZ[r.o]}`,
- m:()=>`The ${r.z} is ${r.m}.`,
- r:()=>`${r.s==='f'?'She':'He'} is ${r.a}.`,
- g:()=>`The ${r.s==='f'?'girl':'boy'} has got ${clan(r.b+' '+r.o)}.`}[r.v]());
-/* tačne rečenice: samo ove imaju snimak */
-const RECENICE=[];
-{const O=Object.keys(MNOZ);
- for(let i=0;i<24;i++)RECENICE.push({v:'n',n:2+(i+(i/8|0))%4,b:BOJE[(i*5+(i/8|0))%6],o:O[(i*3)%8]});
- ['cat','dog','mouse','bird','frog'].forEach(z=>MJESTA.forEach(m=>RECENICE.push({v:'m',z,m})));
- Object.keys(RADNJE).forEach(a=>['f','m'].forEach(s=>RECENICE.push({v:'r',s,a})));
- for(let i=0;i<16;i++)RECENICE.push({v:'g',s:(i+(i/8|0))%2?'m':'f',b:BOJE[(i*5+(i/8|0)+1)%6],o:O[(i*5+1)%8]})}
-const RECI_POMOC={bs:{'two':'dva','three':'tri','four':'četiri','five':'pet',on:'na',under:'ispod','in':'u','next to':'pored',table:'sto',box:'kutija',she:'ona',he:'on',girl:'djevojčica',boy:'dječak'},
- hr:{table:'stol'},sr:{girl:'devojčica',boy:'dečak'}};
 const slug=x=>x.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 
 /* Zajedničko za igre iz engleskog: izgovor, album "Moje riječi", izbor teme i crteži. Ide poslije osnova.js i rijeci.js, a prije igre i jezgra. */
 const ENTX={
- bs:{tema:'Tema',redom:'Idi redom',moje:'Moje riječi',album:'{n} od {u} riječi',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.',nove:'Nove riječi',dalje:'Idemo',cuj:'Poslušaj ponovo',znaci:'{r} znači: {p}',ualbum:'„{r}“ je u albumu!',svetema:'Na ovom nivou su rečenice iz svih tema.'},
- hr:{rijeci:['riječ','riječi','riječi'],cuj:'Poslušaj ponovno',svetema:'Na ovoj razini su rečenice iz svih tema.',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.'},
- sr:{moje:'Moje reči',album:'{n} od {u} reči',album2:'Reč uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.',nove:'Nove reči'},
- en:{tema:'Topic',redom:'Go in order',moje:'My words',album:'{n} of {u} words',album2:'A word joins the album when you get it right in three games. Tap a picture to hear it.',nove:'New words',dalje:'Let’s go',cuj:'Listen again',ualbum:'“{r}” is in your album!',svetema:'This level has sentences from all topics.'}};
+ bs:{tema:'Tema',redom:'Idi redom',moje:'Moje riječi',album:'{n} od {u} riječi',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.',dalje:'Idemo',cuj:'Poslušaj ponovo',znaci:'{r} znači: {p}',ualbum:'„{r}“ je u albumu!'},
+ hr:{rijeci:['riječ','riječi','riječi'],cuj:'Poslušaj ponovno',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.'},
+ sr:{moje:'Moje reči',album:'{n} od {u} reči',album2:'Reč uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.'},
+ en:{tema:'Topic',redom:'Go in order',moje:'My words',album:'{n} of {u} words',album2:'A word joins the album when you get it right in three games. Tap a picture to hear it.',dalje:'Let’s go',cuj:'Listen again',ualbum:'“{r}” is in your album!'}};
 const enTekst=x=>{const o={};for(const j of['bs','hr','sr','en'])o[j]=Object.assign({},ENTX[j],x[j]||{});return o};
 
 /* ---------- izgovor: gotovi snimci, isti na svakom uređaju ---------- */
@@ -374,54 +357,16 @@ function zapisi(w){if(uRundi.has(w))return false;uRundi.add(w);const s=store.get
 
 /* ---------- crteži ---------- */
 const BOJA={red:'#E0362C',blue:'#2A6FDB',green:'#2E9E4F',yellow:'#FFD02E',orange:'#FF8A1F',purple:'#8646C0',black:'#1E1E22',white:'#FFFFFF',pink:'#FF8FC0',brown:'#85522E'};
-const slk=(n,x,y,s)=>`<image href="../slike/${n}.svg" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
-const TACKE=[[],[[50,50]],[[30,50],[70,50]],[[50,28],[28,68],[72,68]],[[30,30],[70,30],[30,70],[70,70]],[[28,28],[72,28],[50,50],[28,72],[72,72]]];
 function slicica(p){const[v,x]=p.sl.split(':');
  if(v==='boja')return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M48 9C62 3 68 16 78 20C92 25 95 38 90 49C86 59 97 68 86 80C76 91 66 82 55 90C43 98 34 88 24 85C9 81 5 70 11 57C15 48 4 40 11 27C18 15 34 16 48 9Z" fill="${BOJA[x]}" stroke="${x==='white'?'#9AA6AE':'none'}" stroke-width="3"/>${x==='white'?'':'<path d="M30 30q7-9 17-9" stroke="#fff" stroke-opacity=".5" stroke-width="6" fill="none" stroke-linecap="round"/>'}</svg>`;
  if(v==='broj')return`<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="80" text-anchor="middle" font-size="${x>9?74:86}" font-weight="700" font-family="Andika,sans-serif" fill="#1F4B99">${x}</text></svg>`;
  return`<img src="../slike/${p.sl}.svg" alt="" draggable="false">`}
-/* predmeti kojima se mijenja boja, u polju 100x100 */
-const PRED={
- ball:c=>`<circle cx="50" cy="50" r="38" fill="${c}"/><path d="M16 34Q50 52 84 34M16 66Q50 48 84 66" stroke="#fff" stroke-width="6" fill="none"/>`,
- balloon:c=>`<path d="M50 72q-8 12 0 24" stroke="#7B858C" stroke-width="3" fill="none"/><ellipse cx="50" cy="39" rx="30" ry="35" fill="${c}"/><path d="M43 78l7-8 7 8z" fill="${c}"/><path d="M34 32q3-13 13-16" stroke="#fff" stroke-opacity=".7" stroke-width="6" fill="none" stroke-linecap="round"/>`,
- hat:c=>`<path d="M27 64V34Q50 14 73 34V64Z" fill="${c}"/><path d="M27 52h46v12H27z" fill="#26313A"/><ellipse cx="50" cy="68" rx="44" ry="11" fill="${c}"/>`,
- car:c=>`<path d="M8 66V52q0-6 8-7l12-3 11-15q3-4 9-4h18q6 0 9 5l8 14q9 2 9 10v14z" fill="${c}"/><path d="M36 42l8-11h9v11zM58 31h9l6 11H58z" fill="#DDF1F8"/><circle cx="28" cy="68" r="10" fill="#26313A"/><circle cx="72" cy="68" r="10" fill="#26313A"/><circle cx="28" cy="68" r="4" fill="#fff"/><circle cx="72" cy="68" r="4" fill="#fff"/>`,
- book:c=>`<path d="M20 14h54q6 0 6 6v66H26q-6 0-6-6z" fill="${c}"/><path d="M26 76h54v10H26q-6 0-6-5t6-5z" fill="#fff" stroke="#B9C2C8" stroke-width="2"/><path d="M34 28h32v14H34z" fill="#fff"/>`,
- cup:c=>`<path d="M70 38q20-2 17 14T66 68" fill="none" stroke="${c}" stroke-width="8"/><path d="M18 28h56v30q0 22-22 22H40Q18 80 18 58z" fill="${c}"/><ellipse cx="46" cy="29" rx="28" ry="7" fill="#6B4226"/>`,
- kite:c=>`<path d="M52 68q-14 8-6 16t-6 12" stroke="#7B858C" stroke-width="3" fill="none"/><path d="M52 5L80 34 52 70 24 34Z" fill="${c}"/><path d="M52 5V70M24 34H80" stroke="#fff" stroke-width="4"/>`,
- star:c=>`<path d="M50 8l13 27 30 4-22 21 6 30-27-15-27 15 6-30L7 39l30-4z" fill="${c}"/>`};
-const pred=(o,b,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})" ${b==='yellow'?'stroke="#C99A00" stroke-width="1.5"':''}>${PRED[o](BOJA[b])}</g>`;
-const OSOBA={running:'1F3C3',swimming:'1F3CA',walking:'1F6B6','riding a bike':'1F6B4'},ZANAT={cooking:'1F373',painting:'1F3A8',singing:'1F3A4'};
-const osoba=(a,s)=>a==='dancing'?(s==='f'?'1F483':'1F57A'):OSOBA[a]?OSOBA[a]+(s==='f'?'-200D-2640':'-200D-2642'):(s==='f'?'1F469':'1F468')+'-200D-'+ZANAT[a];
-const NA=[[],[],[[8,48,64],[84,48,64]],[[50,12,58],[10,78,58],[90,78,58]],[[18,10,58],[84,10,58],[18,80,58],[84,80,58]],[[4,14,52],[54,14,52],[104,14,52],[28,80,52],[80,80,52]]];
-function scena(r){let s='';
- if(r.v==='n')s=NA[r.n].map(([x,y,k])=>pred(r.o,r.b,x,y,k)).join('');
- if(r.v==='r')s=slk(osoba(r.a,r.s),14,12,132);
- if(r.v==='g')s=slk(r.s==='f'?'1F467':'1F466',2,22,96)+pred(r.o,r.b,88,66,70);
- if(r.v==='m'){const z=(RIJEC[r.z]||{}).sl,sto='<path d="M22 74h116v12H22z" fill="#B8743A"/><path d="M32 86h11v60H32zM117 86h11v60h-11z" fill="#94592A"/>',
-   kut=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 16h76v52H0z" fill="#D9A25F"/><path d="M0 16L-10 2H28L38 16zM76 16L86 2H48L38 16z" fill="#C08643"/><path d="M32 16h12v18H32z" fill="#F0D7A6"/></g>`;
-  s=r.m==='on the table'?sto+slk(z,48,12,64):r.m==='under the table'?sto+slk(z,49,86,62):r.m==='in the box'?`<path d="M42 58h76v20H42z" fill="#8F5E2B"/>`+slk(z,46,20,68)+`<path d="M42 78h76v60H42z" fill="#D9A25F"/><path d="M42 78L30 92H20l12-20zM118 78l12 14h10l-12-20z" fill="#C08643"/><path d="M74 78h12v18H74z" fill="#F0D7A6"/>`:
-   r.m==='on the box'?kut(42,76).replace(/<path d="M0 16L-10[^>]*>/,'<path d="M0 16h76v8H0z" fill="#C08643"/>')+slk(z,46,29,64):kut(16,72).replace(/<path d="M0 16L-10[^>]*>/,'<path d="M0 16h76v8H0z" fill="#C08643"/>')+slk(z,96,78,62)}
- return`<svg viewBox="0 0 160 150" aria-hidden="true">${s}</svg>`}
-
-/* ---------- spil riječi: najviše 5 novih odjednom, poslije se miješaju s poznatima ---------- */
+/* ---------- riječi koje smiju biti zajedno u ponudi ---------- */
 const mozeSkupa=(a,b)=>a!==b&&!SLICNO.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
-/* n zadataka; svaka riječ dva puta. Vraća i zadatke {uvod:[...]} koji pokažu nove riječi */
-function spilRijeci(n){const a=album(),sve=S.tema&&POTEMI[S.tema]?POTEMI[S.tema]:Object.values(RIJEC),pola=n/2;
- let nove=sve.filter(p=>!a[p.w]);if(!(S.tema&&POTEMI[S.tema])&&nove.length)nove=nove.filter(p=>p.tema===nove[0].tema);
- const stare=shuffle(sve.filter(p=>a[p.w])).sort((x,y)=>zna(x.w,a)-zna(y.w,a));
- const N=nove.slice(0,Math.max(5,pola-stare.length)).slice(0,pola),st=stare.slice(0,pola-N.length);
- if(N.length+st.length<pola)st.push(...shuffle(Object.values(RIJEC).filter(p=>!N.includes(p)&&!st.includes(p)&&p.tema===(N[0]||st[0]).tema)).slice(0,pola-N.length-st.length));
- const sk=[N.slice(0,5),N.slice(5)],out=[];
- const h=Math.ceil(st.length/2),dio=[st.slice(0,h),st.slice(h)];
- for(const i of[0,1]){const g=[...sk[i],...dio[i]],x=[];if(sk[i].length)out.push({uvod:sk[i]});
-  const k1=shuffle(g.slice());let k2=shuffle(g.slice());for(let j=0;j<20&&k2[0]===k1[k1.length-1]&&g.length>1;j++)shuffle(k2);x.push(...k1,...k2);out.push(...x.map(p=>({...p})))}
- return out}
-
 /* ---------- meni: tema i album ---------- */
 function enMeni(){
  $('#lv').insertAdjacentHTML('afterend',`<div class="temred"><label for="tema">${t('tema')}</label><select id="tema"><option value="">${t('redom')}</option>${TEME.map(([k,n])=>`<option value="${k}">${n[JEZIK]||n.bs}</option>`).join('')}</select><button class="sec" id="mojebtn">${t('moje')}</button></div>`);
- $('#tema').value=POTEMI[S.tema]?S.tema:'';$('#tema').onchange=()=>{S.tema=$('#tema').value;save()};
+ $('#tema').value=POTEMI[S.tema]?S.tema:'';$('#tema').onchange=()=>{S.tema=$('#tema').value;save()};if(IGRA.meni){IGRA.meni();IGRA.meniPocni()}
  document.body.insertAdjacentHTML('beforeend',`<section class="scr" id="album"><div class="panel"><div class="alv"><h2>${t('moje')}</h2><b id="albn"></b></div><p class="lead">${t('album2')}</p><div id="albs"></div><button class="sec" id="albz">${t('zatvori')}</button></div></section>`);
  $('#mojebtn').onclick=()=>{const n=$('#nm').value.trim();if(n){S.name=n;save()}const a=album();
   $('#albn').textContent=t('album',{n:Object.keys(RIJEC).filter(w=>zna(w,a)).length,u:Object.keys(RIJEC).length});
@@ -535,12 +480,12 @@ function spil(kv,izvor){const out=[];for(const k in kv)out.push(...shuffle(izvor
   for(let i=0;i<200;i++){shuffle(out);if(!out.some((p,j)=>j>2&&p.gap===out[j-1].gap&&p.gap===out[j-2].gap&&p.gap===out[j-3].gap))break}return out}
 
 /* ---------- postavke i liste ---------- */
-const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,3);
+const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,IGRA.nivoi.length);
 if(!S.name)for(const k of['mg','po','tm','ci','vj','ma','zs','lo','mt','mb','hr']){const o=store.get(k+'.set2',null);if(o&&o.name){S.name=o.name;break}}
 const save=()=>store.set(IGRA.pre+'.set2',S);
 const scores=L=>store.get(KEYS[L-1],[]);
 function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEYS[L-1],top);return top.findIndex(x=>x.id===e.id)+1}
-const LV=IGRA.nivoi,NAZ=()=>[t('lako'),t('srednje'),t('tesko')];
+const LV=IGRA.nivoi,ZADNJI=LV.length,NAZ=()=>ZADNJI<3?[t('lako'),t('tesko')]:[t('lako'),t('srednje'),t('tesko')];document.body.style.setProperty('--nivoa',ZADNJI);
 const G={mode:'menu',level:S.level,paused:false,score:0,lives:3,inLevel:0,sp:1,t:0,deck:[]};
 const ciljZa=L=>Array.isArray(IGRA.cilj)?IGRA.cilj[L-1]:IGRA.cilj;let GOAL=ciljZa(S.level);
 /* ---------- zvuk ---------- */
@@ -588,7 +533,7 @@ const bonus=()=>G.prac||IGRA.bezBonusa?0:Math.round(10*clamp(1-Math.max(0,G.qt-1
 /* ---------- tok ---------- */
 const HEART=on=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 23C4 16 1 12 1 7.500A6 6 0 0 1 13 5a6 6 0 0 1 12 2.500C25 12 22 16 13 23z" fill="${on?'var(--src)':'var(--rub)'}"/></svg>`;
 function hud(){$('#score').textContent=G.score;$('#progt').textContent=G.inLevel+'/'+GOAL;$('#prog i').style.width=G.inLevel/GOAL*100+'%';$('#lvl').textContent=t('nivo')+' '+G.level;
-  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives)}
+  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
 function banner(x){const b=$('#banner');b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function plus(x,el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.textContent=x;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+'px';document.body.append(d);d.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1100}).onfinish=()=>d.remove()}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',win:'#wnext',board:'#bclose'}[id];if(f)$(f).focus({preventScroll:true})}
@@ -616,10 +561,10 @@ function record(){if(G.prac||G.score<=0)return 0;G.lastId=Date.now()+'-'+Math.fl
 function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
 function levelDone(){
   const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
-  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<3?t('savladan',{n:L}):t('savladan3');
-  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<3?' '+t('sam'):'');
-  const nx=$('#wnext'),ag=$('#wagain');if(L<3){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
-  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<3)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
+  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<ZADNJI?t('savladan',{n:L}):t('savladan3');
+  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<ZADNJI?' '+t('sam'):'');
+  const nx=$('#wnext'),ag=$('#wagain');if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
+  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
 function gameOver(){
   snd('over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
   $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;
@@ -634,7 +579,7 @@ function renderBoard(L){boardTab=L||boardTab;
   $('#btabs').innerHTML=LV.map((l,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${boardTab===i+1}">${t('nivo')} ${i+1}</button>`).join('');
   $('#bcols').innerHTML=LV.map((l,i)=>{const s=scores(i+1).slice(0,10);return`<div class="col3 ${boardTab===i+1?'on':''}"><h3>${t('nivo')} ${i+1}<span>${NAZ()[i]}</span></h3><ol class="top">${s.length?s.map((e,j)=>`<li class="${G.lastId&&e.id===G.lastId?'me':''}"><span class="n">${j+1}.</span><span class="nm">${esc(e.n)}${e.c>=ciljZa(i+1)?' ★':''}</span><span>${esc(e.s)}</span></li>`).join(''):`<li class="empty">${t('nema')}</li>`}</ol></div>`}).join('')}
 const board=L=>{clearTimeout(winTimer);renderBoard(L);show('board')};
-function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac}
+function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac;IGRA.meni&&IGRA.meni()}
 $('#btabs').onclick=e=>{const b=e.target.closest('button');if(b)renderBoard(+b.dataset.t)};
 $('#lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()};
 $('#auto').onchange=()=>{S.auto=$('#auto').checked;save()};$('#prac').onchange=()=>{S.prac=$('#prac').checked;save()};
