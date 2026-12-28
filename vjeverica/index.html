@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="bs">
 <head>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../ikonica.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#ff9f43">
 <script src="../razred.js" data-igra="vjeverica1" data-key="vj.scores.l1"></script>
 <script src="../razred.js" data-igra="vjeverica2" data-key="vj.scores.l2"></script>
 <script src="../razred.js" data-igra="vjeverica3" data-key="vj.scores.l3"></script>
@@ -33,7 +38,7 @@ input[type=text]{width:100%;height:56px;border:3px solid var(--ink);border-radiu
 input[type=text]::placeholder{color:var(--mut)}
 .err{color:var(--gr);min-height:1.3em;margin:4px 2px}
 .toprow{display:flex;gap:28px;align-items:flex-end}.toprow>*{flex:1}
-.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lv{display:grid;grid-template-columns:repeat(var(--nivoa,3),minmax(0,1fr));gap:14px}
 .lv button{background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs);padding:14px 10px;text-align:center;transition:transform .12s}
 .lv i{display:block;font-style:normal;font-size:29px;line-height:1.15}.lv span{display:block;color:var(--mut);line-height:1.2;margin:3px 0 8px}
 .lv small{display:block;font-size:22px}
@@ -73,7 +78,7 @@ ol.top{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 ol.top li{display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px 12px;background:var(--kar);border-radius:var(--rs)}
 ol.top .n{color:var(--mut)}ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol.top li.me{background:var(--iz);color:var(--izt)}ol.top li.me .n{color:inherit}ol.top li.empty{display:block;background:none;color:var(--mut)}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(var(--nivoa,3),minmax(0,1fr));gap:14px}
 .col3 h3{margin:0 0 8px;font-size:23px;line-height:1.1;text-align:center;font-weight:inherit}.col3 h3 span{display:block;font-size:17px;color:var(--mut)}
 .tabs{display:none;gap:8px;margin-bottom:12px}.tabs button{flex:1;min-height:48px;background:var(--kar);border:3px solid var(--rub);border-radius:var(--rs)}.tabs button[aria-pressed=true]{background:var(--iz);color:var(--izt)}
 #win .panel{text-align:center}#win p{margin:0;color:var(--mut)}#win h2{margin:0 0 6px;font-size:26px}
@@ -611,8 +616,8 @@ $('#dug').addEventListener('click',e=>{const b=e.target.closest('.sk');if(b){b.b
 
 /* Zajedničko jezgro igara iz jezika: tekst na tri jezika, meni, životi, bodovi, rang liste, zvuk, pauza.
    Igra daje objekat IGRA (naziv, nivoi, spil, zadatak, slova...) i zove ok(), krivo() i dalje(). */
-/* jezik dolazi s početne stranice; engleski nema ova slova pa igra ostaje na bosanskom */
-const JEZIK=(()=>{let l='';try{l=(location.search.match(/[?&]j=(bs|hr|sr)/)||[])[1]||localStorage.getItem('igraonica.lang')}catch(e){}return l==='hr'||l==='sr'?l:'bs'})();
+/* jezik dolazi s početne stranice; igre iz našeg jezika na engleskoj stranici ostaju na bosanskom, igre s IGRA.en imaju i engleske natpise */
+const JEZIK=(()=>{let l='';try{l=(location.search.match(/[?&]j=(bs|hr|sr|en)/)||[])[1]||localStorage.getItem('igraonica.lang')}catch(e){}return l==='hr'||l==='sr'||l==='en'&&IGRA.en?l:'bs'})();
 document.documentElement.lang=JEZIK==='sr'?'sr-Latn':JEZIK;
 const TX={
  nivo:'Nivo',lako:'Lako',srednje:'Srednje',tesko:'Teško',ime:'Kako se zoveš?',upisi:'Upiši ime',errime:'Upiši svoje ime da te stavimo na listu.',izaberi:'Izaberi nivo',
@@ -623,11 +628,14 @@ const TX={
  tacnih:'Tačnih',niz:'Najduži niz',tacnost:'Tačnost',brze:'Brže!',zivot:'+1 život',rijeci:['riječ','riječi','riječi'],bod:['bod','boda','bodova']};
 const TXR={hr:{srednje:'Srednje',tesko:'Teško',auto:'Sam prijeđi na sljedeću razinu',auto2:'Isključeno: poslije razine biraš što dalje',nivo:'Razina',izaberi:'Izaberi razinu',promijeni:'Promijeni razinu',rang:'Ljestvice',errime:'Upiši svoje ime da te stavimo na ljestvicu.',
   savladan:'Razina {n} je savladana!',savladan3:'Teška razina je savladana!',mjesto:'{m}. mjesto na ljestvici',nalisti:'Mjesto na ljestvici: {m}.',nula:'Riješi bar jednu riječ da uđeš na ljestvicu.',sam:'Sljedeća razina kreće sama.',igrajn:'Igraj razinu {n}',ponovin:'Ponovi razinu {n}',tacnih:'Točnih',tacnost:'Točnost'},
- sr:{ime:'Kako se zoveš?',vjezba:'Vežba',auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',promijeni:'Promeni nivo',uvjezba:'vežba',mjesto:'{m}. mesto na listi',sam:'Sledeći nivo kreće sam.',rekord:'Novi rekord! Prvo mesto na listi!',nalisti:'Mesto na listi: {m}.',nula:'Reši bar jednu reč da uđeš na listu.',krajvj:'Vežba je završena.',rijeci:['reč','reči','reči']}};
+ sr:{ime:'Kako se zoveš?',vjezba:'Vežba',auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',promijeni:'Promeni nivo',uvjezba:'vežba',mjesto:'{m}. mesto na listi',sam:'Sledeći nivo kreće sam.',rekord:'Novi rekord! Prvo mesto na listi!',nalisti:'Mesto na listi: {m}.',nula:'Reši bar jednu reč da uđeš na listu.',krajvj:'Vežba je završena.',rijeci:['reč','reči','reči']},
+ en:{nivo:'Level',lako:'Easy',srednje:'Medium',tesko:'Hard',ime:'What is your name?',upisi:'Type your name',errime:'Type your name so we can put you on the list.',izaberi:'Choose a level',vjezba:'Practice',vjezba2:'No lives and no hurry',auto:'Go to the next level by itself',auto2:'Off: you choose what comes next',kreni:'Start',rang:'Leaderboards',napusti:'Leave the game',
+  pauza:'Pause',nastavi:'Continue',zavrsi:'End the game',ponovo:'Play again',promijeni:'Change level',zatvori:'Close',zvuk0:'Turn sound on',zvuk1:'Turn sound off',zivoti:'Lives',bravo:'Well done, {i}!',pokusaj:'Good try, {i}!',savladan:'Level {n} is complete!',savladan3:'The hard level is complete!',uvjezba:'practice',mjesto:'number {m} on the list',sam:'The next level starts by itself.',igrajn:'Play level {n}',ponovin:'Repeat level {n}',
+  rekord:'New record! First place on the list!',nalisti:'Place on the list: {m}.',nije:'Not in the top 10 this time. Try again!',nula:'Solve at least one word to get on the list.',krajvj:'Practice is over.',nema:'No results yet.',tacnih:'Correct',niz:'Longest streak',tacnost:'Accuracy',brze:'Faster!',zivot:'+1 life',rijeci:['word','words','words'],bod:['point','points','points']}};
 /* igra u ijekavici zadržava ijekavske natpise i na srpskom */
 Object.assign(TX,JEZIK==='sr'&&IGRA.ijekavica?{}:TXR[JEZIK]||{},(IGRA.tekst||{}).bs||{},(IGRA.tekst||{})[JEZIK]||{});
 const t=(k,o)=>String(TX[k]).replace(/\{(\w)\}/g,(_,x)=>o&&o[x]!=null?o[x]:'');
-const broj=(n,v)=>{const d=n%10,h=n%100;return n+' '+(d===1&&h!==11?v[0]:d>=2&&d<=4&&(h<12||h>14)?v[1]:v[2])};
+const broj=(n,v)=>{if(JEZIK==='en')return n+' '+v[n===1?0:1];const d=n%10,h=n%100;return n+' '+(d===1&&h!==11?v[0]:d>=2&&d<=4&&(h<12||h>14)?v[1]:v[2])};
 
 /* ---------- riječi ---------- */
 const DIG=/dž|lj|nj|./gu;
@@ -637,7 +645,7 @@ function citaj(r){const p=r.split('|'),m=p[0].match(/^(.*?)\[(.+?)\](.*)$/);retu
 function lista(igra,L){
   const m=new Map(),dodaj=x=>x.split('\n').filter(Boolean).forEach(r=>{const w=goli(r.split('|')[0]);if(w[0]==='-')m.delete(w.slice(1));else m.set(w,r)});
   dodaj(RIJECI[igra][L]);const d=(RAZLIKE[JEZIK]||{})[igra];if(d&&d[L])dodaj(d[L]);return[...m.values()]}
-const slika=s=>s?`../slike/${s}.svg`:'';
+const slika=s=>s&&!s.includes(":")?`../slike/${s}.svg`:'';
 function ucitajSlike(a){a.forEach(p=>{if(p.sl){const i=new Image();i.src=slika(p.sl)}})}
 
 /* 'n' riječi po odgovoru, izmiješano, bez četiri ista odgovora zaredom */
@@ -645,14 +653,14 @@ function spil(kv,izvor){const out=[];for(const k in kv)out.push(...shuffle(izvor
   for(let i=0;i<200;i++){shuffle(out);if(!out.some((p,j)=>j>2&&p.gap===out[j-1].gap&&p.gap===out[j-2].gap&&p.gap===out[j-3].gap))break}return out}
 
 /* ---------- postavke i liste ---------- */
-const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,3);
+const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get(IGRA.pre+'.set2',{}));S.level=clamp(S.level|0,1,IGRA.nivoi.length);
 if(!S.name)for(const k of['mg','po','tm','ci','vj','ma','zs','lo','mt','mb','hr']){const o=store.get(k+'.set2',null);if(o&&o.name){S.name=o.name;break}}
 const save=()=>store.set(IGRA.pre+'.set2',S);
 const scores=L=>store.get(KEYS[L-1],[]);
 function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const top=l.slice(0,10);store.set(KEYS[L-1],top);return top.findIndex(x=>x.id===e.id)+1}
-const LV=IGRA.nivoi,NAZ=()=>[t('lako'),t('srednje'),t('tesko')];
+const LV=IGRA.nivoi,ZADNJI=LV.length,NAZ=()=>ZADNJI<3?[t('lako'),t('tesko')]:[t('lako'),t('srednje'),t('tesko')];document.body.style.setProperty('--nivoa',ZADNJI);
 const G={mode:'menu',level:S.level,paused:false,score:0,lives:3,inLevel:0,sp:1,t:0,deck:[]};
-const GOAL=IGRA.cilj;
+const ciljZa=L=>Array.isArray(IGRA.cilj)?IGRA.cilj[L-1]:IGRA.cilj;let GOAL=ciljZa(S.level);
 /* ---------- zvuk ---------- */
 let ac=null,muted=store.get(IGRA.pre+'.mute',false);
 const SND={ok:[[659,.08],[880,.1],[1175,.18]],bad:[[220,.14],[156,.3]],up:[[523,.09],[659,.09],[784,.09],[1047,.24]],tick:[[620,.05]],over:[[523,.15],[392,.15],[262,.32]],life:[[1047,.07],[1319,.07],[1568,.16]],skok:[[330,.06],[494,.08],[660,.1]],klik:[[180,.05],[120,.08]]};
@@ -660,6 +668,8 @@ function snd(k){if(muted)return;try{
   ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
   let z=ac.currentTime;for(const[f,d]of SND[k]||(IGRA.zvuk||{})[k]||[]){for(const[ff,ty,v]of(Array.isArray(f)?f:[f]).map(q=>[q,'triangle',.13])){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(ff,z);if(k==='bad')o.frequency.exponentialRampToValueAtTime(ff*.6,z+d);
    g.gain.setValueAtTime(.0001,z);g.gain.exponentialRampToValueAtTime(v,z+.012);g.gain.exponentialRampToValueAtTime(.0001,z+d);o.connect(g).connect(ac.destination);o.start(z);o.stop(z+d+.03)}z+=d*.9}}catch(e){}}
+const TTS=window.speechSynthesis;
+const hush=()=>{if(TTS)TTS.cancel()};
 
 /* ---------- okvir stranice ---------- */
 const HOME='../';
@@ -696,13 +706,13 @@ const bonus=()=>G.prac||IGRA.bezBonusa?0:Math.round(10*clamp(1-Math.max(0,G.qt-1
 /* ---------- tok ---------- */
 const HEART=on=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 23C4 16 1 12 1 7.500A6 6 0 0 1 13 5a6 6 0 0 1 12 2.500C25 12 22 16 13 23z" fill="${on?'var(--src)':'var(--rub)'}"/></svg>`;
 function hud(){$('#score').textContent=G.score;$('#progt').textContent=G.inLevel+'/'+GOAL;$('#prog i').style.width=G.inLevel/GOAL*100+'%';$('#lvl').textContent=t('nivo')+' '+G.level;
-  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives)}
+  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
 function banner(x){const b=$('#banner');b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function plus(x,el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.textContent=x;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+'px';document.body.append(d);d.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1100}).onfinish=()=>d.remove()}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',win:'#wnext',board:'#bclose'}[id];if(f)$(f).focus({preventScroll:true})}
 let winTimer=0;
 function startLevel(L){
-  clearTimeout(winTimer);snd('tick');S.level=L;save();posao=[];$('#fw').innerHTML='';
+  clearTimeout(winTimer);snd('tick');S.level=L;GOAL=ciljZa(L);save();posao=[];$('#fw').innerHTML='';
   Object.assign(G,{run:(G.run||0)+1,mode:'play',level:L,prac:S.prac,sp:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,paused:false,p:null,pitanje:false,qt:0,pom:0,t:0,lastId:null,deck:IGRA.spil(L)});
   ucitajSlike(G.deck);show('');document.body.classList.add('play');hud();IGRA.pocni&&IGRA.pocni(L);dalje(true)}
 function dalje(prvi){G.p=G.deck.shift();G.qt=0;G.pom=0;G.pitanje=false;$('#sro').textContent=G.p.rec;IGRA.zadatak(G.p,prvi===true)}
@@ -721,13 +731,13 @@ function krivo(vrati){
   if(vrati!==false)G.deck.splice(Math.min(3,G.deck.length),0,G.p);hud();
   if(!G.prac&&G.lives<=0){G.mode='ending';return true}return false}
 function record(){if(G.prac||G.score<=0)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel,b:G.best,l:G.level,ts:Date.now()})}
-function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;IGRA.kraj&&IGRA.kraj()}
+function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
 function levelDone(){
   const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
-  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<3?t('savladan',{n:L}):t('savladan3');
-  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<3?' '+t('sam'):'');
-  const nx=$('#wnext'),ag=$('#wagain');if(L<3){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
-  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<3)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
+  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<ZADNJI?t('savladan',{n:L}):t('savladan3');
+  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<ZADNJI?' '+t('sam'):'');
+  const nx=$('#wnext'),ag=$('#wagain');if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
+  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
 function gameOver(){
   snd('over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
   $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;
@@ -735,14 +745,14 @@ function gameOver(){
   $('#ovst').innerHTML=[[G.inLevel+'/'+GOAL,t('tacnih')],[G.best,t('niz')],[(tot?Math.round(G.correct/tot*100):0)+'%',t('tacnost')],[G.level,t('nivo')]].map(([b,x])=>`<div><b>${b}</b><span>${x}</span></div>`).join('');show('over')}
 function vatromet(){if(RM)return;const f=$('#fw');f.innerHTML='';for(let s=0;s<5;s++){const cx=innerWidth*(.15+R()*.7),cy=innerHeight*(.12+R()*.4);for(let i=0;i<22;i++){const e=document.createElement('i');e.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(IGRA.boje)};opacity:0`;f.append(e);const a=i/22*6.283,d=70+R()*120;e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.1}px,${Math.sin(a)*d+130}px)`,opacity:0}],{duration:1500,delay:s*420,easing:'cubic-bezier(.1,.7,.4,1)'})}}setTimeout(()=>{if(!f.dataset.x)f.innerHTML=''},4200)}
 function toMenu(){clearTimeout(winTimer);G.mode='menu';G.paused=false;show('menu');$('#nm').value=S.name;renderMenu()}
-function pause(on){if(!document.body.classList.contains('play')||G.paused===on)return;G.paused=on;show(on?'pause':'');document.getAnimations().forEach(a=>{try{if(on&&a.playState==='running'){a.pause();a.stoji=1}else if(!on&&a.stoji){a.stoji=0;a.play()}}catch(e){}});if(!on)zadnji=performance.now()}
+function pause(on){if(!document.body.classList.contains('play')||G.paused===on)return;G.paused=on;show(on?'pause':'');document.getAnimations().forEach(a=>{try{if(on&&a.playState==='running'){a.pause();a.stoji=1}else if(!on&&a.stoji){a.stoji=0;a.play()}}catch(e){}});if(on)hush();else zadnji=performance.now()}
 function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent=t('errime');$('#nm').focus();return}$('#err').textContent='';S.name=n;save();startLevel(S.level)}
 let boardTab=1;
 function renderBoard(L){boardTab=L||boardTab;
   $('#btabs').innerHTML=LV.map((l,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${boardTab===i+1}">${t('nivo')} ${i+1}</button>`).join('');
-  $('#bcols').innerHTML=LV.map((l,i)=>{const s=scores(i+1).slice(0,10);return`<div class="col3 ${boardTab===i+1?'on':''}"><h3>${t('nivo')} ${i+1}<span>${NAZ()[i]}</span></h3><ol class="top">${s.length?s.map((e,j)=>`<li class="${G.lastId&&e.id===G.lastId?'me':''}"><span class="n">${j+1}.</span><span class="nm">${esc(e.n)}${e.c>=GOAL?' ★':''}</span><span>${esc(e.s)}</span></li>`).join(''):`<li class="empty">${t('nema')}</li>`}</ol></div>`}).join('')}
+  $('#bcols').innerHTML=LV.map((l,i)=>{const s=scores(i+1).slice(0,10);return`<div class="col3 ${boardTab===i+1?'on':''}"><h3>${t('nivo')} ${i+1}<span>${NAZ()[i]}</span></h3><ol class="top">${s.length?s.map((e,j)=>`<li class="${G.lastId&&e.id===G.lastId?'me':''}"><span class="n">${j+1}.</span><span class="nm">${esc(e.n)}${e.c>=ciljZa(i+1)?' ★':''}</span><span>${esc(e.s)}</span></li>`).join(''):`<li class="empty">${t('nema')}</li>`}</ol></div>`}).join('')}
 const board=L=>{clearTimeout(winTimer);renderBoard(L);show('board')};
-function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac}
+function renderMenu(){$('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>${t('nivo')} ${i+1}</b><i>${NAZ()[i]}</i><span>${t('d'+(i+1))}</span><small>${t('e'+(i+1))}</small></button>`).join('');$('#auto').checked=S.auto;$('#prac').checked=S.prac;IGRA.meni&&IGRA.meni()}
 $('#btabs').onclick=e=>{const b=e.target.closest('button');if(b)renderBoard(+b.dataset.t)};
 $('#lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()};
 $('#auto').onchange=()=>{S.auto=$('#auto').checked;save()};$('#prac').onchange=()=>{S.prac=$('#prac').checked;save()};
