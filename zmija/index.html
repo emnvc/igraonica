@@ -13,8 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zmija</title>
 <meta name="claude:search" content="Dječija igra sabiranja u stilu školske bilježnice: zelena zmija nacrtana bojicom nosi zbir na glavi i jede jabuku s tačnim rezultatom, npr. 8 + 5. Tri nivoa po 20 zadataka (do 20, do 100 bez prelaza i s prelazom), tri brzine, pomoć, vježba bez života i tri rang liste. Za laptop, tablet i telefon.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Patrick Hand';src:url(../fonts/patrick-hand-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Patrick Hand';src:url(../fonts/patrick-hand-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--paper:#F6F8FB;--grid:#C7DBF0;--ink:#2F3640;--mut:#5B6472;--red:#E86A62;--pen:#D2443B;--grn:#3E9B5A;--hl:#FFE45C;--blu:#2F6FB8;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -251,7 +250,7 @@ const carry=(v,left)=>{const u=v%10;if(u<2)return 0;const du=rnd(10-u,9),dt=R()<
 function deck(L){let naj=null,m=99;for(let i=0;i<120&&m>0;i++){const d=noviDeck(L),n=d.length-new Set(d.map(p=>p.a+' '+p.b)).size;if(n<m){m=n;naj=d}}return naj}
 function noviDeck(L){
   const s=(a,b)=>()=>rnd(a,b);let out=[];
-  if(L===1){for(const n of shuffle([3,3,4]))out.push(...chain(s(1,4),n,upTo(10,1,5)));for(const n of shuffle([3,3,4]))out.push(...chain(s(5,9),n,upTo(20,2,9)))}
+  if(L===1){for(const n of shuffle([3,3,4]))out.push(...chain(s(2,4),n,(v,l)=>{const b=upTo(10,1,5)(v,l);return v<5&&b===1&&l>1?0:b}));for(const n of shuffle([3,3,4]))out.push(...chain(s(5,9),n,upTo(20,2,9)))}
   else if(L===2){for(let i=0;i<2;i++)out.push(...chain(()=>rnd(1,2)*10,3,(v,l)=>upTo(10,1,5)(v/10,l)*10));for(const n of shuffle([5,5,4]))out.push(...chain(()=>rnd(1,2)*10+rnd(1,2),n,noCarry))}
   else for(const n of shuffle([3,3,3,3,4,4]))out.push(...chain(s(13,29),n,carry));
   return out;

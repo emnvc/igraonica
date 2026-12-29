@@ -12,8 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mali dućan</title>
 <meta name="description" content="Dječija igra engleskog: dijete pročita ili posluša šta kupac želi i stavi u korpu tačno toliko.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Paytone+One&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Andika';src:url(../fonts/andika-latin-ext.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Andika';src:url(../fonts/andika-latin.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Paytone One';src:url(../fonts/paytone-one-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Paytone One';src:url(../fonts/paytone-one-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--f:"Andika",system-ui,sans-serif;--w:700;--wh:400;--ink:#3A2418;--papir:#FFFDF6;--polje:#FFFFFF;--kar:#FFF0C2;--rub:#E2C27C;--mut:#6B5140;--nas:#B32B22;--gl:#C8372D;--glt:#fff;--iz:#2E7D4F;--izt:#fff;--ok:#2E7D4F;--gr:#B3211A;--src:#D8392F;--ban:#FFD84D;--fokus:#1D5FA8;--bg:#F3C95B;--veo:rgba(58,36,24,.55);--r:26px;--rs:14px;--sj:0 7px 0 rgba(58,36,24,.2);--sjd:0 4px 0 rgba(58,36,24,.28)}
 h1,h2,#banner,.big,#got{font-family:"Paytone One","Andika",sans-serif}
@@ -356,10 +355,10 @@ const slug=x=>x.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 
 /* Zajedničko za igre iz engleskog: izgovor, album "Moje riječi", izbor teme i crteži. Ide poslije osnova.js i rijeci.js, a prije igre i jezgra. */
 const ENTX={
- bs:{tema:'Tema',redom:'Idi redom',moje:'Moje riječi',album:'{n} od {u} riječi',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.',dalje:'Idemo',cuj:'Poslušaj ponovo',znaci:'{r} znači: {p}',ualbum:'„{r}“ je u albumu!'},
+ bs:{tema:'Tema',redom:'Idi redom',moje:'Moje riječi',album:'{n} od {u} riječi',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.',dalje:'Idemo',cuj:'Poslušaj ponovo',znaci:'{r} znači: {p}',ualbum:'„{r}“ je u albumu!',dosta:'Dosta za danas'},
  hr:{rijeci:['riječ','riječi','riječi'],cuj:'Poslušaj ponovno',album2:'Riječ uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.'},
  sr:{moje:'Moje reči',album:'{n} od {u} reči',album2:'Reč uđe u album kad je pogodiš u tri igre. Dodirni sličicu i poslušaj je.'},
- en:{tema:'Topic',redom:'Go in order',moje:'My words',album:'{n} of {u} words',album2:'A word joins the album when you get it right in three games. Tap a picture to hear it.',dalje:'Let’s go',cuj:'Listen again',ualbum:'“{r}” is in your album!'}};
+ en:{tema:'Topic',redom:'Go in order',moje:'My words',album:'{n} of {u} words',album2:'A word joins the album when you get it right in three games. Tap a picture to hear it.',dalje:'Let’s go',cuj:'Listen again',ualbum:'“{r}” is in your album!',dosta:'Enough for today'}};
 const enTekst=x=>{const o={};for(const j of['bs','hr','sr','en'])o[j]=Object.assign({},ENTX[j],x[j]||{});return o};
 
 /* ---------- izgovor: gotovi snimci, isti na svakom uređaju ---------- */
@@ -382,10 +381,18 @@ let uRundi=new Set();
 /* vraća true kad je riječ upravo ušla u album */
 function zapisi(w){if(uRundi.has(w))return false;uRundi.add(w);const s=store.get(ALB,{}),k=S.name.toLowerCase(),a=s[k]=s[k]||{};a[w]=(a[w]||0)+1;store.set(ALB,s);return a[w]===U_ALBUM}
 
+/* ---------- bodovi po kategoriji: ko nastavi drugi dan, nastavlja i zbir ---------- */
+const bodK=(L)=>((store.get(IGRA.pre+'.bodovi',{})[S.name.toLowerCase()]||{})[L]||{});
+/* zbir najboljih rezultata kategorija prije početne; završena prije nego što se zbir pamtio nosi 100 */
+function bazaBod(L,prije,gotove,po){const s=bodK(L);G.prije=prije.every(k=>gotove.includes(k))?prije.length*po:0;return prije.reduce((z,k)=>z+(s[k]||(gotove.includes(k)?100:0)),0)}
+function upisiBod(L,k){const x=G.score-G.katOd;G.katOd=G.score;if(G.prac)return;const s=store.get(IGRA.pre+'.bodovi',{}),n=S.name.toLowerCase(),o=s[n]=s[n]||{},q=o[L]=o[L]||{};q[k]=Math.max(q[k]||0,x);store.set(IGRA.pre+'.bodovi',s)}
+/* poslije završene kategorije dijete može stati, a sutra nastavlja odavde */
+function dostaDugme(vidi){let b=$('#dosta');if(!b){b=document.createElement('button');b.className='sec';b.id='dosta';b.textContent=t('dosta');$('#uvod .big').after(b);b.onclick=()=>{if(G.paused)return;suti();posao=[];G.run++;gameOver(true)}}b.style.display=vidi?'':'none'}
+
 /* ---------- crteži ---------- */
 const BOJA={red:'#E0362C',blue:'#2A6FDB',green:'#2E9E4F',yellow:'#FFD02E',orange:'#FF8A1F',purple:'#8646C0',black:'#1E1E22',white:'#FFFFFF',pink:'#FF8FC0',brown:'#85522E'};
 function slicica(p){const[v,x]=p.sl.split(':');
- if(v==='boja')return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M48 9C62 3 68 16 78 20C92 25 95 38 90 49C86 59 97 68 86 80C76 91 66 82 55 90C43 98 34 88 24 85C9 81 5 70 11 57C15 48 4 40 11 27C18 15 34 16 48 9Z" fill="${BOJA[x]}" stroke="${x==='white'?'#9AA6AE':'none'}" stroke-width="3"/>${x==='white'?'':'<path d="M30 30q7-9 17-9" stroke="#fff" stroke-opacity=".5" stroke-width="6" fill="none" stroke-linecap="round"/>'}</svg>`;
+ if(v==='boja')return`<svg viewBox="0 0 100 100" aria-hidden="true">${x==='white'?'<rect width="100" height="100" rx="12" fill="#6F9DBD"/>':''}<path d="M48 9C62 3 68 16 78 20C92 25 95 38 90 49C86 59 97 68 86 80C76 91 66 82 55 90C43 98 34 88 24 85C9 81 5 70 11 57C15 48 4 40 11 27C18 15 34 16 48 9Z" fill="${BOJA[x]}" stroke="${x==='white'?'#9AA6AE':'none'}" stroke-width="3"/>${x==='white'?'':'<path d="M30 30q7-9 17-9" stroke="#fff" stroke-opacity=".5" stroke-width="6" fill="none" stroke-linecap="round"/>'}</svg>`;
  if(v==='broj')return`<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="80" text-anchor="middle" font-size="${x>9?74:86}" font-weight="700" font-family="Andika,sans-serif" fill="#1F4B99">${x}</text></svg>`;
  return`<img src="../slike/${p.sl}.svg" alt="" draggable="false">`}
 /* ---------- riječi koje smiju biti zajedno u ponudi ---------- */
@@ -479,14 +486,15 @@ function grupe({pre,G:gru,zadaci,uvod,po=10}){
   meniPocni(){$('#tema').onchange=()=>{X.izbor=+$('#tema').value;X.izborL=S.level};$('#nm').addEventListener('input',()=>{X.izbor=null;X.meni()})},
   spil(L){uRundi=new Set();X.od=X.i=pocetna(L);X.izbor=null;GOAL=po*(gru(L).length-X.od);return dio(L,X.i)},
   hud(){const n=G.inLevel-(X.i-X.od)*po;$('#progt').textContent=n+'/'+po;$('#prog i').style.width=n/po*100+'%';$('#lvl').textContent=naziv(gru(G.level)[X.i].ime)},
-  prikazi(){const L=G.level,g=gru(L),r=uvod(L,X.i);$('#uvg').textContent=X.i>X.od?t('gotovak',{k:naziv(g[X.i-1].ime)}):'';
+  baza:L=>bazaBod(L,gru(L).slice(0,X.od).map(q=>q.k),gotove(L),po),
+  prikazi(){dostaDugme(X.i>X.od);const L=G.level,g=gru(L),r=uvod(L,X.i);$('#uvg').textContent=X.i>X.od?t('gotovak',{k:naziv(g[X.i-1].ime)}):'';
    $('#uvod h2').innerHTML=`${esc(naziv(g[X.i].ime))} <small>${esc(t('kojak',{n:X.i+1,u:g.length}))}</small>`;$('#uvod .big').textContent=t('dalje');
    $('#uvn').style.setProperty('--n',r.length>8?6:r.length>6?4:r.length>4?3:r.length);
    $('#uvn').className=r.length>8?'puno':'';$('#uvn').innerHTML=r.map((p,i)=>`<button class="kom" data-i="${i}"><span class="sl">${p.sl}</span><span class="ri">${esc(p.ri)}</span></button>`).join('');$('#uvod').classList.add('on');$('#uvod>div').scrollTop=0;r.forEach(p=>snimak(p.gl));
    $('#uvn').onclick=e=>{const x=e.target.closest('button');if(x&&!G.paused){for(const q of $('#uvn').children)q.classList.toggle('sad',q===x);govori(r[x.dataset.i].gl)}};
    $('#uvod .big').onclick=()=>{if(G.paused)return;suti();$('#uvod').classList.remove('on');dalje()}},
   /* poslije tačnog odgovora: kraj nivoa, sljedeća grupa s puna tri života ili sljedeći zadatak */
-  poslije(ms,kraj){const L=G.level,gk=G.inLevel%po===0;if(gk)zavrsi(L,gru(L)[X.i].k);
+  poslije(ms,kraj){const L=G.level,gk=G.inLevel%po===0;if(gk){zavrsi(L,gru(L)[X.i].k);upisiBod(L,gru(L)[X.i].k)}
    kasnije(ms,()=>{if(kraj)return levelDone();if(gk){X.i++;G.lives=Math.max(3,G.lives);G.deck=dio(L,X.i);hud();snd('up')}dalje()})},
   kraj(){X.izbor=G.inLevel>=GOAL?null:X.i;X.izborL=G.level;$('#uvod').classList.remove('on')},
   tipka(e){if(e.code==='Enter'||e.code==='Space')$('#uvod .big').click();return true}})}
@@ -522,7 +530,7 @@ const IGRA={pre:'du',stanje:V,en:true,cilj:[1,2].map(X.ukupno),nivoi:[1,2],bezBo
   hr:{rijeci:['kupac','kupca','kupaca'],uvod:'Pročitaj ili poslušaj što kupac želi i stavi u košaru točno toliko.',tipke:'Laptop: klikni robu ili pritisni broj, Backspace vraća zadnju, Enter potvrđuje, razmaknica ponavlja izgovor.',stavi:'Stavi u košaru: {r}',puna:'Košara je puna. Dodirni robu u košari da je vratiš.',prazna:'Košara je prazna. Dodirni robu.',nula:'Usluži bar jednog kupca da uđeš na ljestvicu.'},
   sr:{uvod:'Pročitaj ili poslušaj šta kupac želi i stavi u korpu tačno toliko.',d2:'Dve vrste iz različitih odeljenja'},
   en:{naziv:'Little shop',uvod:'Read or hear what the customer wants and put exactly that many in the basket.',d1:'One kind of thing',d2:'Two kinds from different shelves',tipke:'Laptop: click a thing or press its number, Backspace takes the last one out, Enter confirms, Space repeats.',gotovo:'Done',vrati:'Put back: {r}',stavi:'Put in the basket: {r}',puna:'The basket is full. Tap a thing in it to put it back.',trebalo:'The customer asked for this.',prazna:'The basket is empty. Tap a thing.',rijeci:['customer','customers','customers'],nula:'Serve at least one customer to get on the list.'}}),
- meni:X.meni,meniPocni:X.meniPocni,hud:X.hud,
+ meni:X.meni,baza:X.baza,meniPocni:X.meniPocni,hud:X.hud,
  spil(L){for(const k in grR)delete grR[k];return X.spil(L)},
  pocni(){V.kup=Math.floor(R()*6);IGRA.isprazni();$('#pol').innerHTML='';$('#got').textContent=t('gotovo');},
  isprazni(){V.k={};V.red=[];$('#uk').innerHTML=''},
@@ -667,7 +675,7 @@ const bonus=()=>G.prac||IGRA.bezBonusa?0:Math.round(10*clamp(1-Math.max(0,G.qt-1
 /* ---------- tok ---------- */
 const HEART=on=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 23C4 16 1 12 1 7.500A6 6 0 0 1 13 5a6 6 0 0 1 12 2.500C25 12 22 16 13 23z" fill="${on?'var(--src)':'var(--rub)'}"/></svg>`;
 function hud(){$('#score').textContent=G.score;$('#progt').textContent=G.inLevel+'/'+GOAL;$('#prog i').style.width=G.inLevel/GOAL*100+'%';$('#lvl').textContent=t('nivo')+' '+G.level;
-  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
+  $('#lives').innerHTML=G.prac?t('vjezba'):G.lives>3&&(innerWidth<900||innerHeight<500)?HEART(1)+G.lives:Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
 function banner(x){const b=$('#banner');b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function plus(x,el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.textContent=x;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+'px';document.body.append(d);d.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1100}).onfinish=()=>d.remove()}
 /* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
@@ -677,7 +685,8 @@ function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.t
 let winTimer=0;
 function startLevel(L){
   clearTimeout(winTimer);snd('tick');S.level=L;GOAL=ciljZa(L);save();posao=[];$('#fw').innerHTML='';
-  Object.assign(G,{run:(G.run||0)+1,mode:'play',level:L,prac:S.prac,sp:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,paused:false,p:null,pitanje:false,qt:0,pom:0,t:0,lastId:null,deck:IGRA.spil(L)});
+  Object.assign(G,{run:(G.run||0)+1,mode:'play',level:L,prac:S.prac,sp:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,paused:false,p:null,pitanje:false,qt:0,pom:0,t:0,lastId:null,baza:0,prije:0,deck:IGRA.spil(L)});
+  if(IGRA.baza&&!G.prac)G.score=G.baza=IGRA.baza(L);G.katOd=G.score;
   ucitajSlike(G.deck);show('');document.body.classList.add('play');hud();IGRA.pocni&&IGRA.pocni(L);dalje(true)}
 function dalje(prvi){G.p=G.deck.shift();G.qt=0;G.pom=0;G.pitanje=false;$('#sro').textContent=G.p.rec;IGRA.zadatak(G.p,prvi===true)}
 const pitaj=()=>{G.pitanje=true;G.qt=0};
@@ -687,14 +696,14 @@ function ok(el,osnova){
   const pts=(osnova==null?10:osnova)+Math.min(G.streak-1,5)*2+b;G.score+=pts;snd('ok');if(el)plus('+'+pts,el);
   const st=G.inLevel>=Math.ceil(GOAL*.7)?3:G.inLevel>=Math.ceil(GOAL*.35)?2:1;
   if(st>G.sp&&!G.prac&&!IGRA.bezBonusa&&G.inLevel<GOAL){G.sp=st;kasnije(500,()=>{banner(t('brze'));snd('up')})}
-  else if(!G.prac&&G.streak%10===0&&G.lives<3){G.lives++;kasnije(500,()=>{banner(t('zivot'));snd('life')})}
+  else if(!G.prac&&G.streak%10===0&&G.lives<5){G.lives++;kasnije(500,()=>{banner(t('zivot'));snd('life')})}
   hud();return G.inLevel>=GOAL}
 /* pogrešno: riječ se vrati poslije tri druge; vraća true kad nema više života */
 function krivo(vrati){
   G.pitanje=false;G.wrong++;G.streak=0;snd('bad');if(!G.prac)G.lives--;
   if(vrati!==false)G.deck.splice(Math.min(3,G.deck.length),0,G.p);hud();
   if(!G.prac&&G.lives<=0){G.mode='ending';return true}return false}
-function record(){if(G.prac||G.score<=0)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel,b:G.best,l:G.level,ts:Date.now()})}
+function record(){if(G.prac||G.score<=G.baza)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel+G.prije,b:G.best,l:G.level,ts:Date.now()})}
 function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
 function levelDone(){
   const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
@@ -702,10 +711,10 @@ function levelDone(){
   $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<ZADNJI?' '+t('sam'):'');
   const nx=$('#wnext'),ag=$('#wagain');if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
   ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
-function gameOver(){
-  snd('over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
+function gameOver(mirno){
+  snd(mirno===true?'up':'over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
   $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;
-  $('#ovm').textContent=G.prac?t('krajvj'):rank===1?t('rekord'):rank?t('nalisti',{m:rank}):t(G.score>0?'nije':'nula');
+  $('#ovm').textContent=G.prac?t('krajvj'):rank===1?t('rekord'):rank?t('nalisti',{m:rank}):t(G.score>G.baza?'nije':'nula');
   $('#ovst').innerHTML=[[G.inLevel+'/'+GOAL,t('tacnih')],[G.best,t('niz')],[(tot?Math.round(G.correct/tot*100):0)+'%',t('tacnost')],[G.level,t('nivo')]].map(([b,x])=>`<div><b>${b}</b><span>${x}</span></div>`).join('');show('over')}
 function vatromet(){if(RM)return;const f=$('#fw');f.innerHTML='';for(let s=0;s<5;s++){const cx=innerWidth*(.15+R()*.7),cy=innerHeight*(.12+R()*.4);for(let i=0;i<22;i++){const e=document.createElement('i');e.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(IGRA.boje)};opacity:0`;f.append(e);const a=i/22*6.283,d=70+R()*120;e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.1}px,${Math.sin(a)*d+130}px)`,opacity:0}],{duration:1500,delay:s*420,easing:'cubic-bezier(.1,.7,.4,1)'})}}setTimeout(()=>{if(!f.dataset.x)f.innerHTML=''},4200)}
 function toMenu(){clearTimeout(winTimer);G.mode='menu';G.paused=false;show('menu');$('#nm').value=S.name;renderMenu()}

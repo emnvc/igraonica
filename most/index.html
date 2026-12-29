@@ -17,8 +17,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bajk avantura</title>
 <meta name="claude:search" content="Dječija igra dijeljenja i razlomaka u stilu izrezanog papira. Voziš biciklo preko brda do mosta kojem fale daske i biraš dasku koja tačno stane. Dijeljenje ili razlomci, po tri nivoa s 20 mostova, uz pomoć, vježbu bez života i rang listu za svaki nivo. Za laptop, tablet i telefon.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Baloo 2';src:url(../fonts/baloo-2-latin-ext.woff2) format('woff2');font-weight:500 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Baloo 2';src:url(../fonts/baloo-2-latin.woff2) format('woff2');font-weight:500 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--sky:#8ccff0;--paper:#fffaf0;--ink:#2b2b2b;--mut:#5f5a52;--red:#cf3522;--blue:#1b69b8;--green:#3fae5a;--dgreen:#1f6b33;--yel:#f2c230;--wood:#e3ab6e;--grain:none;--sh:0 2px 3px rgba(0,0,0,.35);color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -330,9 +329,9 @@ function sfx(k){switch(k){
 }}
 
 /* ---------- canvas & view ---------- */
-const cv=$('#cv'),ctx=cv.getContext('2d');
+const cv=$('#cv'),osnova=cv.getContext('2d');let ctx=osnova;
 let VW=1280,VH=720,SC=1,DPR=1;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;SC=Math.min(h/720,w/(w<h?680:960));VW=w/SC;VH=h/SC;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);layoutTray()}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;SC=Math.min(h/720,w/(w<h?680:960));VW=w/SC;VH=h/SC;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);sloj=null;layoutTray()}
 const grainPat=ctx.createPattern(grain,'repeat');
 
 /* ---------- world ---------- */
@@ -451,7 +450,7 @@ function newGame(){
   bridgeCount:0,t:0,state:'ride',stateT:0,cam:{x:-200,y:-430},paused:false,shake:0,rider:null,cur:null,finish:0,stopX:0,wheelieT:0,fw:0,idle:0};
  lastId=null;segs=[];buckets=new Map();groundPts=[];bridges=[];genX=0;decor=[];falling=[];parts=[];floats=[];
  addGround([[-900,0],[0,0]]);addSeg(-900,0,-900,-600,'w');
- decor.push({k:'start',x:40});
+ decor.push({k:'start',x:190});
  genChunk();
  G.bike=mkBike(60,-WR);
  show('');$('#hud').classList.add('on');setBridge(bridges[0]);
@@ -680,6 +679,14 @@ function rr(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 const MOUNT=[];{let x=0;while(x<2400){const w=180+R()*220,h=120+R()*140;MOUNT.push([x,w,h]);x+=w*.6}}
 const HILLS=[];{let x=0;while(x<2000){const w=260+R()*300;HILLS.push([x,w,40+R()*60]);x+=w*.7}}
 const CLOUDS=Array.from({length:7},(_,i)=>({x:i*360+R()*120,y:40+R()*140,s:.7+R()*.6}));
+/* oblaci, planine i brda se nacrtaju jednom, pa se samo pomjeraju */
+let sloj=null;
+function naSloj(w,h,f){const k=Math.min(SC*DPR,1.5),c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);ctx=c.getContext('2d');ctx.scale(k,k);paper(true);f();ctx=osnova;return c}
+function slojevi(){return{
+ obl:naSloj(150,80,()=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(72,48,70,24,0,0,7);ctx.ellipse(106,32,42,26,0,0,7);ctx.fill()}),
+ pla:naSloj(2400,275,()=>{for(const[mx,w,h]of MOUNT)for(const x of[mx,mx-2400]){poly([[x,275],[x+w/2,275-h],[x+w,275]],'#9fb6c9');poly([[x+w/2,275-h],[x+w/2-w*.12,275-h+h*.24],[x+w/2+w*.12,275-h+h*.24]],'#fff')}}),
+ brd:naSloj(2000,115,()=>{ctx.fillStyle='#86c86f';ctx.beginPath();for(const[hx,w,h]of HILLS)for(const x of[hx,hx-2000]){ctx.moveTo(x,115);ctx.quadraticCurveTo(x+w/2,115-h*2,x+w,115);ctx.closePath()}ctx.fill()})}}
+function traka(c,per,off,y,h){for(let x=-((off%per)+per)%per;x<VW;x+=per)ctx.drawImage(c,x,y,per,h)}
 const step8=t=>Math.floor(t*(RM?0:8));
 function drawBg(){
  const cx=G?G.cam.x:0,cy=G?G.cam.y:-430;
@@ -687,14 +694,15 @@ function drawBg(){
  paper(true);
  // sun
  ctx.fillStyle='#fff3b8';ctx.beginPath();ctx.arc(VW-170,120,56,0,7);ctx.fill();
+ paper(false);if(!sloj)sloj=slojevi();
  // clouds
- for(const c of CLOUDS){const x=((c.x-cx*.08)%2520+2520)%2520-200,y=c.y;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,y,70*c.s,24*c.s,0,0,7);ctx.ellipse(x+34*c.s,y-16*c.s,42*c.s,26*c.s,0,0,7);ctx.fill()}
+ for(const c of CLOUDS){const x=((c.x-cx*.08)%2520+2520)%2520-200,y=c.y;ctx.drawImage(sloj.obl,x-72*c.s,y-48*c.s,150*c.s,80*c.s)}
  // mountains
  const by=VH*.62+(-cy-VH*.62)*.25+60;
- for(const [mx,w,h] of MOUNT){const x=((mx-cx*.22)%2400+2400)%2400-300;poly([[x,by],[x+w/2,by-h],[x+w,by]],'#9fb6c9');poly([[x+w/2,by-h],[x+w/2-w*.12,by-h+h*.24],[x+w/2+w*.12,by-h+h*.24]],'#fff')}
+ traka(sloj.pla,2400,cx*.22,by-275,275);
  rr(0,by,VW,VH,'#9fb6c9');
  const hy=VH*.62+(-cy-VH*.62)*.5+90;
- ctx.fillStyle='#86c86f';ctx.beginPath();ctx.moveTo(0,VH);for(const [hx,w,h] of HILLS){const x=((hx-cx*.45)%2000+2000)%2000-300;ctx.moveTo(x,hy);ctx.quadraticCurveTo(x+w/2,hy-h*2,x+w,hy);ctx.lineTo(x+w,VH);ctx.lineTo(x,VH);ctx.closePath()}ctx.fill();
+ traka(sloj.brd,2000,cx*.45,hy-115,115.5);
  rr(0,hy,VW,VH,'#86c86f');
  paper(false);
 }
