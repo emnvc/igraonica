@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="trka2" data-key="tm.scores.l2"></script>
 <script src="../razred.js" data-igra="trka3" data-key="tm.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Utrka množenja</title>
 <meta name="claude:search" content="Dječija igra množenja u stilu retro arkadne trke: plavo kockasto auto vozi pikseliziranom cestom, a dijete bira traku i prolazi ispod table s tačnim rezultatom. Tri nivoa: brojevi od 2 do 5, od 6 do 9 i sve izmiješano, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +73,6 @@ input[type=text]::placeholder{color:#7a7183}
 .q{display:flex;gap:12px;align-items:center}
 #prob{font-family:"Press Start 2P",monospace;font-size:38px;line-height:1;padding:16px 24px;white-space:nowrap;word-spacing:-.25em;box-shadow:6px 6px 0 var(--ink)}
 #prob.ok{background:#c8f5c4}
-#say{pointer-events:auto;width:58px;height:58px;padding:0;justify-content:center;background:var(--sun);flex:none}
 #hint{display:none;max-width:94vw;background:#e3f1fc;border:3px dashed var(--ink);padding:10px 16px;font:400 19px/1.4 "Press Start 2P",monospace;word-spacing:-.35em;text-align:center}
 #hint.on{display:block}
 .r{display:flex;gap:10px;justify-content:flex-end;align-items:flex-start;flex-wrap:wrap}
@@ -123,13 +122,16 @@ ol.top li.empty{display:block;background:none;border:0;color:var(--mut)}
  .lv{grid-template-columns:1fr;gap:12px}.lv button{display:grid;grid-template-columns:1fr auto;text-align:left;padding:9px 14px;align-items:center;column-gap:10px}.lv b{font-size:20px;line-height:1}.lv i{font-size:18px}.lv span{margin:0;font-size:22px}.lv small{grid-column:2;grid-row:1/4;font-size:18px}
  .row3{flex-wrap:wrap;gap:12px}.row3 .big{flex:1 1 100%}.row3 .sec{font-size:23px}.keys{display:none}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}}
-@media(max-width:600px){#pm{top:calc(max(12px,env(safe-area-inset-top)) + 116px);gap:10px}#prog .bar{width:120px}#prob{font-size:25px;padding:13px 14px}#say{width:52px;height:52px}#hint{font-size:14px;padding:9px 12px}#gear{display:none}.sc{font-size:16px}.score{font-size:40px}}
+@media(max-width:600px){#pm{top:calc(max(12px,env(safe-area-inset-top)) + 116px);gap:10px}#prog .bar{width:120px}#prob{font-size:25px;padding:13px 14px}#hint{font-size:14px;padding:9px 12px}#gear{display:none}.sc{font-size:16px}.score{font-size:40px}}
 @media(max-width:820px) and (min-width:601px) and (min-height:501px){#pm{top:76px}#gear{display:none}}
 @media(max-height:500px){.panel{padding:12px 18px}.toprow h1{margin:0}.lead,.keys,.lv span,.tog small{display:none}.err{min-height:0;margin:2px}.lv button{padding:6px}.lv i{font-size:16px}.lv small{font-size:14px}.togs,.row3{margin-top:8px}.big,.sec{min-height:48px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}.stars svg{width:36px;height:36px}#win h1{font-size:24px;margin:0 0 6px}#win h2{font-size:17px;margin:0 0 4px}
- #gear{display:none}#pm{gap:8px}#prog{position:fixed;left:12px;top:112px;min-height:34px;padding:3px 8px;font-size:11px}#prog .bar{width:60px;height:14px}#prob{font-size:22px;padding:11px 14px}#say{width:46px;height:46px}#hint{font-size:14px;padding:4px 12px}}
+ #gear{display:none}#pm{gap:8px}#prog{position:fixed;left:12px;top:112px;min-height:34px;padding:3px 8px;font-size:11px}#prog .bar{width:60px;height:14px}#prob{font-size:22px;padding:11px 14px}#hint{font-size:14px;padding:4px 12px}}
 @media(prefers-reduced-motion:reduce){#banner.on{animation-duration:.01s}body.wait #gas:not(.on){animation:none}}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
+@media(max-height:500px){#menu .toprow{flex-direction:row;align-items:center}#menu .panel{padding-bottom:8px}#menu .row3{position:sticky;bottom:-8px;background:inherit;z-index:1;padding-bottom:6px}}
+@media(max-height:500px){#menu .lbl{display:none}#menu .togs{gap:0 30px;margin:4px 0 6px}#menu .toprow{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -141,7 +143,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 </div>
 <div id="pm">
   <div class="box" id="prog"><span id="progt">0/20</span><div class="bar"><i></i></div></div>
-  <div class="q"><div class="box" id="prob" aria-live="polite"></div><button class="box" id="say" aria-label="Pročitaj zadatak naglas"><svg width="42" height="42" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 3h8v5H6v1H5v1H4V8H2z" fill="#2a2430"/><path d="M4 5h1v1H4zM6 5h1v1H6zM8 5h1v1H8z" fill="#ffd23f"/></svg></button></div>
+  <div class="q"><div class="box" id="prob" aria-live="polite"></div></div>
   <div id="hint" aria-live="polite"></div>
 </div>
 <div id="banner"></div>
@@ -154,7 +156,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
   <div class="panel">
     <div class="toprow">
       <div><h1>Utrka množenja</h1><p class="lead">Vozi auto i prođi ispod table s tačnim rezultatom.</p></div>
-      <div><label class="f" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+      <div><label class="f" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="lbl" id="lvlab">Izaberi nivo</div>
@@ -276,6 +278,7 @@ function hintText(p,done){
 /* ---------- settings / storage ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('tm.set2',{}));S.level=clamp(S.level,1,3);
 const old=store.get('tm.set',null);if(old&&!S.name&&old.name)S.name=old.name;
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('tm.set2',S);
 const KEYS=['tm.scores.l1','tm.scores.l2','tm.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -428,7 +431,9 @@ function gas(on){
   if(on&&!G.gas&&G.mode==='play')snd('gas');
   G.gas=on;$('#gas').classList.toggle('on',on);if(on)drive();
 }
+/* dva zadatka zaredom bez ijednog dodira, a zadnji pogrešan: dijete nije tu, pa igra stane */
 function resolve(){
+  G.afk=G.dirnuo?0:(G.afk||0)+1;G.dirnuo=false;
   const g=G.gate,p=G.prob,good=G.li===g.ok;g.res=good?'ok':'no';g.pick=G.li;
   const cx=lw/2+(G.carX-G.camX)*RW*(port?.8:1),cy=lh-40*CS-(port?100/PS:0);
   gas(false);G.deck.shift();$('#prob').textContent=p.full;
@@ -452,6 +457,7 @@ function resolve(){
     $('#prob').className='box ok';hint(hintText(p,1));
     G.deck.splice(Math.min(2,G.deck.length),0,p);G.wave=.3; /* isti zadatak se vrati poslije dva druga */
     if(!G.prac&&G.lives<=0){G.mode='ending';setTimeout(gameOver,2200)}
+    else if(!G.prac&&G.afk>1){G.afk=0;setTimeout(()=>pause(true,1),1600)}
   }
   hud();
 }
@@ -509,6 +515,9 @@ function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('on')
 /* ---------- flow ---------- */
 let cdShown=0,winTimer=0,rotWait=0;
 function countTick(){const n=Math.ceil(G.cd);if(n!==cdShown&&n>0){cdShown=n;banner(String(n));snd('tick')}if(G.cd<=0){G.mode='play';banner('Kreni!');snd('go');cdShown=0;G.wave=1.1}}
+/* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
+let listaOd='menu';
+function otvoriListu(){const e=document.querySelector('.scr.on');if(e&&e.id!=='board')listaOd=e.id;show('board')}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50)}
 /* položen mobitel: prije starta zamoli da se okrene uspravno */
 const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
@@ -522,8 +531,8 @@ $('#rgo').onclick=()=>{const L=rotWait||S.level;rotWait=0;startLevel(L)};
 function rotCheck(){if(rotWait&&upright()&&$('#rot').classList.contains('on')){const L=rotWait;rotWait=0;setTimeout(()=>startLevel(L),250)}}
 function start(){
   const n=$('#nm').value.trim();
-  if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
-  $('#err').textContent='';S.name=n;save();begin(S.level);
+  if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
+  $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);save();begin(S.level);
 }
 function startLevel(L){
   clearTimeout(winTimer);snd('tick');S.level=L;save();
@@ -536,7 +545,7 @@ function record(){
   G.lastId=Date.now()+'-'+Math.floor(R()*1e6);
   return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel,b:G.best,l:G.level,ts:Date.now()});
 }
-function endHud(){gas(false);setWait(false);$('#hud').classList.remove('on');$('#pm').classList.remove('on');document.body.classList.remove('play');G.gate=null;G.prob=null;G.hold=0;hush()}
+function endHud(){gas(false);setWait(false);$('#hud').classList.remove('on');$('#pm').classList.remove('on');document.body.classList.remove('play');G.gate=null;G.prob=null;G.hold=0}
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
 function levelDone(){
   if(G.mode!=='play')return;
@@ -564,7 +573,7 @@ function gameOver(){
   show('over');G.mode='menu';G.sp=1;
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;G.sp=1;show('menu');$('#nm').value=S.name;renderMenu()}
-function pause(on){if(G.mode!=='play'&&G.mode!=='count')return;gas(false);G.paused=on;show(on?'pause':'');if(on)hush();else last=performance.now()}
+function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;gas(false);G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');if(!on)last=performance.now()}
 function move(d){if(G.mode!=='play'&&G.mode!=='count')return;if(G.paused||G.hold>0)return;const n=clamp(G.li+d,0,2);if(n!==G.li){G.li=n;snd('lane')}}
 $('#pz').onclick=()=>pause(true);
 $('#res').onclick=()=>pause(false);
@@ -572,22 +581,13 @@ $('#quit').onclick=()=>{G.paused=false;G.mode='ending';gameOver()};
 $('#again').onclick=()=>begin(G.level);
 $('#tomenu').onclick=toMenu;
 $('#go').onclick=start;
-const board=L=>{clearTimeout(winTimer);renderBoard(L,G.lastId);show('board')};
+const board=L=>{clearTimeout(winTimer);renderBoard(L,G.lastId);otvoriListu()};
 $('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.level);
-$('#bclose').onclick=toMenu;
+$('#bclose').onclick=()=>listaOd==='menu'?toMenu():show(listaOd);
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-const TTS=window.speechSynthesis;
-function hush(){if(TTS)TTS.cancel()}
-function voice(){const v=TTS.getVoices();return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(TTS)TTS.getVoices();else $('#say').style.display='none';
-$('#say').onclick=()=>{
-  if(!G.prob||!TTS)return;hush();const u=new SpeechSynthesisUtterance(`${G.prob.a} puta ${G.prob.b}. Koliko je to?`);
-  const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);$('#say').blur();
-};
 
 /* meni */
 function renderMenu(){
@@ -617,6 +617,7 @@ C.addEventListener('pointercancel',()=>sw=null);
 const hold=(el,d)=>el.addEventListener('pointerdown',e=>{e.preventDefault();document.body.classList.add('touch');move(d)});
 hold($('#al'),-1);hold($('#ar'),1);
 let gasId=null;
+for(const t of['pointerdown','keydown'])addEventListener(t,()=>{G.dirnuo=true},true);
 $('#gas').addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType!=='mouse')document.body.classList.add('touch');gasId=e.pointerId;gas(true)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===gasId){gasId=null;gas(false)}});
 for(const q of['#gas','#al','#ar'])$(q).addEventListener('contextmenu',e=>e.preventDefault());

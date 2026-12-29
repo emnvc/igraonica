@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="lavirint2" data-key="lo.scores.l2"></script>
 <script src="../razred.js" data-igra="lavirint3" data-key="lo.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MOON-MAN</title>
 <meta name="claude:search" content="Dječija arkadna igra oduzimanja u 8-bit stilu: okrugli mjesec s antenama šeta crnim lavirintom s indigo neon zidovima i jede kuglu s tačnim rezultatom, npr. 13 - 5 = 8, pa od 8 broji dalje sve do nule. Tri nivoa (do 20, do 100 bez prelaza, do 100 s prelazom), 20 tačnih po nivou, pomoć, vježba bez iskrica i tri top 10 liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,7 +75,6 @@ input[type=text]:focus{outline:none;box-shadow:0 0 0 3px var(--yel)}
 #pbox.no{border-color:var(--red)}
 #prog{display:flex;align-items:center;gap:10px;margin-top:8px;font:400 12px/1 "Press Start 2P",monospace;color:var(--ink)}
 #prog .bar{flex:1;height:10px;background:#2A2250}#prog .bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .3s steps(4)}
-#say{pointer-events:auto;width:58px;display:flex;align-items:center;justify-content:center;background:var(--yel);border-radius:12px;flex:none}
 #hint{min-height:32px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--ink);text-align:center;line-height:1.1}
 #hint .dt{display:grid;grid-template-columns:repeat(10,20px);gap:3px 5px}
 #hint .dt.w{grid-template-columns:repeat(20,18px)}
@@ -122,15 +121,18 @@ ol.top li.empty{display:block;color:var(--mut);text-align:center}
  #hud{padding-left:10px;padding-right:10px}
  #hud .top{grid-template-columns:1fr auto}.mid{grid-column:1/3;grid-row:2}
  .lt{gap:3px}#sc{font-size:17px}.ib{width:46px;height:46px}.ri{flex-wrap:nowrap;gap:8px}#lives i{width:21px;height:18px}
- #prob{font-size:25px}#pbox{padding:9px 12px 8px}#say{width:54px}#hint{font-size:23px;min-height:34px}#hint .dt.w{grid-template-columns:repeat(10,20px)}
+ #prob{font-size:25px}#pbox{padding:9px 12px 8px}#hint{font-size:23px;min-height:34px}#hint .dt.w{grid-template-columns:repeat(10,20px)}
 }
 @media(max-width:420px){#prob{font-size:22px}}
 @media(max-height:500px){
  .panel{padding:12px 18px}.lead,.keys,.lv span,.tog small{display:none}.err{min-height:0;margin:2px}.lv button{padding:6px}.lv i{font-size:16px}.lv small{font-size:14px}.togs,.row3{margin-top:8px}.big,.sec{min-height:48px}h1{margin:0 0 4px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}.stars{display:none}
- #prob{font-size:20px}#pbox{padding:5px 12px}#prog{margin-top:3px}#say{width:46px}.mid{gap:2px}#hint{min-height:24px;font-size:20px}#lives i{width:18px;height:16px}.ib{width:42px;height:42px}
+ #prob{font-size:20px}#pbox{padding:5px 12px}#prog{margin-top:3px}.mid{gap:2px}#hint{min-height:24px;font-size:20px}#lives i{width:18px;height:16px}.ib{width:42px;height:42px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
+@media(max-height:500px){#menu .toprow{flex-direction:row;align-items:center}#menu .panel{padding-bottom:8px}#menu .row3{position:sticky;bottom:-8px;background:inherit;z-index:1;padding-bottom:6px}}
+@media(max-height:500px){#menu .lbl{display:none}#menu .togs{gap:0 30px;margin:4px 0 6px}#menu .toprow{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -140,8 +142,7 @@ ol.top li.empty{display:block;color:var(--mut);text-align:center}
   <div class="top">
     <div class="lt"><div id="sc" aria-label="Bodovi">0</div><div id="lvl"><span id="lvn">Nivo 1</span><span id="gear" role="img" aria-label="Brzina 1 od 3"><i></i><i></i><i></i></span></div></div>
     <div class="mid">
-      <div class="q"><div id="pbox"><div id="prob" aria-live="polite"></div><div id="prog"><div class="bar"><i></i></div><span id="progt">0/20</span></div></div>
-        <button id="say" aria-label="Pročitaj zadatak naglas"><svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 3h8v5H6v1H5v1H4V8H2z" fill="#1A1030"/><path d="M4 5h1v1H4zM6 5h1v1H6zM8 5h1v1H8z" fill="#FFE05A"/></svg></button></div>
+      <div class="q"><div id="pbox"><div id="prob" aria-live="polite"></div><div id="prog"><div class="bar"><i></i></div><span id="progt">0/20</span></div></div></div>
       <div id="hint" aria-live="polite"></div>
     </div>
     <div class="ri"><div id="lives" role="img" aria-label="Životi"></div>
@@ -163,7 +164,7 @@ ol.top li.empty{display:block;color:var(--mut);text-align:center}
   <div class="panel">
     <div class="toprow">
       <div><h1>MOON-<span>MAN</span></h1><p class="lead">Izračunaj i odvedi mjesec do kugle s tačnim rezultatom. Oduzimaj sve do nule!</p></div>
-      <div><label class="f" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+      <div><label class="f" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="lbl" id="lvlab">Izaberi nivo</div>
@@ -262,7 +263,9 @@ function chainBorrow(S){
     return null};
   return go(S,4,[]);
 }
-function deck(L){
+/* od više izmiješanih nizova uzmi onaj u kojem se zadaci najmanje ponavljaju */
+function deck(L){let naj=null,m=99;for(let i=0;i<120&&m>0;i++){const d=noviDeck(L),n=d.length-new Set(d.map(p=>p.a+' '+p.b)).size;if(n<m){m=n;naj=d}}return naj}
+function noviDeck(L){
   const ch=L===1?[[10,chain1(10,4)],[10,chain1(10,4)],[20,chain1(20,6)],[20,chain1(20,6)]]
     :L===2?[[100,chainTens()],...[rnd(5,6)*10+rnd(6,9),rnd(7,8)*10+rnd(5,9),90+rnd(6,9)].map(S=>[S,chainNo(S)])]
     :[60+rnd(1,3),70+rnd(1,3),80+rnd(1,3),100].map(S=>[S,chainBorrow(S)]);
@@ -288,7 +291,7 @@ function hintHtml(L,p){
   const{a,b}=p,t=b-b%10,o=b%10;
   if(L===1)return`<div class="dt${a>10?' w':''}" role="img" aria-label="${a} tačkica, ${b} precrtano">${Array.from({length:a},(_,i)=>`<i class="${i>=a-b?'x':''}"></i>`).join('')}</div>`;
   if(a===b)return'Kad oduzmeš sve, ostane nula.';
-  if(a%10===0&&o===0)return`${a/10} - ${b/10} = ${(a-b)/10}, pa dodaj nulu`;
+  if(a%10===0&&o===0)return`Oduzmi desetice: ${a/10} - ${b/10} = ?, pa dodaj nulu`;
   if(t&&o)return`${a} - ${t} = ${a-t}, pa ${a-t} - ${o}`;
   if(t)return`Oduzmi desetice: ${Math.floor(a/10)} - ${t/10}`;
   const u=a%10;return o>u&&u>0?`${a} - ${u} = ${a-u}, pa ${a-u} - ${o-u}`:o>u?`${a} je ${a-10} i 10, pa 10 - ${o}`:`Oduzmi jedinice: ${u} - ${o}`;
@@ -297,6 +300,7 @@ function hintHtml(L,p){
 /* ---------- postavke i tri rang liste ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('lo.set2',{}));S.level=clamp(S.level,1,3);
 const old=store.get('lo.set',null);if(old&&!S.name&&old.name)S.name=old.name;
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('lo.set2',S);
 const KEYS=['lo.scores.l1','lo.scores.l2','lo.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -516,6 +520,9 @@ function hitEnemy(e){
 
 /* ---------- tok igre ---------- */
 let winTimer=0,rotWait=0;
+/* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
+let listaOd='menu';
+function otvoriListu(){const e=document.querySelector('.scr.on');if(e&&e.id!=='board')listaOd=e.id;show('board')}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50)}
 /* položen mobitel: prije starta zamoli da se okrene uspravno */
 const isPhone=()=>touch&&Math.min(screen.width,screen.height)<600,upright=()=>innerHeight>innerWidth;
@@ -524,8 +531,8 @@ $('#rgo').onclick=()=>{const n=rotWait||S.level;rotWait=0;startLevel(n)};
 function rotCheck(){if(rotWait&&upright()&&$('#rot').classList.contains('on')){const n=rotWait;rotWait=0;setTimeout(()=>startLevel(n),250)}}
 function start(){
   const n=$('#nm').value.trim();
-  if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
-  $('#err').textContent='';S.name=n;$('#nm').blur();save();begin(S.level);
+  if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
+  $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);$('#nm').blur();save();begin(S.level);
 }
 function startLevel(n){
   clearTimeout(winTimer);snd('tick');S.level=n;save();
@@ -538,7 +545,7 @@ function record(){
   G.lastId=Date.now()+'-'+Math.floor(R()*1e6);
   return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.k,b:G.best,l:G.level,ts:Date.now()});
 }
-function endHud(){$('#hud').classList.remove('on');$('#pad').classList.remove('on');G.later=[];hush()}
+function endHud(){$('#hud').classList.remove('on');$('#pad').classList.remove('on');G.later=[]}
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
 function levelDone(){
   const n=G.level;if(!G.prac)G.score+=G.lives*25;
@@ -563,29 +570,20 @@ function gameOver(){
   G.mode='menu';show('over');
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;show('menu');$('#nm').value=S.name;renderMenu()}
-function pause(on){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;show(on?'pause':'');if(on)hush();last=performance.now()}
+function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');last=performance.now()}
 $('#pz').onclick=()=>pause(true);
 $('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;G.mode='ending';gameOver()};
 $('#again').onclick=()=>begin(G.level);
 $('#tomenu').onclick=toMenu;
 $('#go').onclick=start;
-const board=n=>{clearTimeout(winTimer);renderBoard(n,G.lastId);show('board')};
+const board=n=>{clearTimeout(winTimer);renderBoard(n,G.lastId);otvoriListu()};
 $('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.level);
-$('#bclose').onclick=toMenu;
+$('#bclose').onclick=()=>listaOd==='menu'?toMenu():show(listaOd);
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-const TTS=window.speechSynthesis;
-function hush(){if(TTS)TTS.cancel()}
-function voice(){const v=TTS.getVoices();return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(TTS)TTS.getVoices();else $('#say').style.display='none';
-$('#say').onclick=()=>{
-  if(!G.task||!TTS)return;hush();const u=new SpeechSynthesisUtterance(`${G.task.a} minus ${G.task.b}. Koliko je to?`);
-  const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);$('#say').blur();
-};
 
 /* meni */
 function renderMenu(){
@@ -648,6 +646,7 @@ function update(dt){
   const due=G.later.filter(l=>l.t<=0);G.later=G.later.filter(l=>l.t>0);for(const l of due)l.f();
   if(G.mode==='count'){G.cd-=dt;const k=Math.ceil(G.cd);if(k!==G.lastCd&&k>0){banner(String(k),'#FFE05A');snd('tick')}G.lastCd=k;if(G.cd<=0){G.mode='play';banner('Kreni!','#7CF29A');snd('eat');nextTask()}}
   if(G.mode==='play'){
+    G.idle=(G.idle||0)+dt;if(G.idle>IDLE)pause(true,1);
     if(G.hold>0)G.hold-=dt;
     else{
       G.inv=Math.max(0,G.inv-dt);heroStep(dt);
@@ -667,6 +666,8 @@ function update(dt){
   for(const f of G.floats){f.y-=dt*40;f.l-=dt*.8}G.floats=G.floats.filter(f=>f.l>0);
   G.shake=Math.max(0,G.shake-dt*30);G.celebrate=Math.max(0,G.celebrate-dt*1.6);
 }
+const IDLE=15; /* toliko sekundi bez dodira, pa igra stane sama */
+for(const t of['pointerdown','pointermove','keydown'])addEventListener(t,()=>{if(G)G.idle=0},true);
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;

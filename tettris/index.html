@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="tettris2" data-key="mt.scores.l2"></script>
 <script src="../razred.js" data-igra="tettris3" data-key="mt.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tettris</title>
 <meta name="claude:search" content="Dječija igra sabiranja i oduzimanja s padajućim oblicima u retro stilu starih igrica u boji. Dijete spušta oblik na broj koji daje cilj i oba nestaju. Tri nivoa: do 10, do 20 i do 100, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,6 @@ body.play #app{visibility:visible}
 .q{display:flex;gap:8px;align-items:stretch;justify-content:center;max-width:100%}
 #prob{font:400 clamp(22px,2.5vw,32px)/1 "Press Start 2P",monospace;word-spacing:-.3em;white-space:nowrap;padding:12px 16px;border:4px solid var(--ink);background:#fff;display:flex;align-items:center}
 #prob.ok{background:var(--ok)}#prob.no{background:var(--no)}
-#say{width:54px;min-height:52px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--yel);border:4px solid var(--ink)}
 #hint{min-height:30px;font-size:25px;line-height:30px;white-space:nowrap;text-align:center}
 #hint b{font-weight:400;letter-spacing:2px;color:var(--pink)}#hint .o{color:var(--mid)}
 #boardwrap{grid-area:board;justify-self:center;position:relative;border:10px solid;border-color:#fff var(--ink) var(--ink) #fff;box-shadow:6px 8px 0 rgba(46,58,107,.18);background:var(--field)}
@@ -71,7 +70,7 @@ body.touch .keys{display:none}
  #stat{max-width:290px;align-self:end;display:grid;grid-template-columns:1fr auto;gap:6px}
  .box{padding:3px 9px}#gear{display:none}#score{font-size:16px}#lives{min-height:38px;gap:4px;justify-content:center}#lives svg{width:21px;height:18px}
  #prog{gap:3px}#prog div{gap:12px}#prog .bar{height:12px}#progt{font-size:12px}.tools button{width:44px;height:44px;flex:none}
- #task{align-self:start;justify-self:end;max-width:290px}#prob{font-size:18px;padding:9px 10px}#say{width:46px;min-height:44px}#hint{font-size:20px;line-height:22px;white-space:normal}
+ #task{align-self:start;justify-self:end;max-width:290px}#prob{font-size:18px;padding:9px 10px}#hint{font-size:20px;line-height:22px;white-space:normal}
  #ctl{max-width:240px;gap:8px}#ctl button{height:70px}.keys{display:none}#banner{font-size:26px}#boardwrap{border-width:6px}
 }
 /* ekrani */
@@ -129,6 +128,8 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{display:block;background:none
 @media(max-height:500px){.panel{padding:10px 16px}.toprow{align-items:center}h1{font-size:28px;margin:0}.lead,.lv span,.tog small{display:none}.err{min-height:0;margin:2px}input[type=text]{height:48px}.lv button{padding:5px}.lv i{font-size:16px}.lv small{font-size:13px}.togs,.row3{margin-top:8px}.big,.sec{min-height:48px}.stars svg{width:34px;height:34px}h2{margin:0 0 8px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
+@media(max-height:500px){#menu .lbl{display:none}#menu .togs{gap:0 30px;margin:4px 0 6px}#menu .toprow{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -141,7 +142,7 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{display:block;background:none
     <div class="tools"><button class="bev" id="mute" aria-label="Isključi zvuk"></button><button class="bev" id="pz" aria-label="Pauza"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2h6v18H2zM12 2h6v18h-6z" fill="#2E3A6B"/></svg></button></div>
   </div>
   <div id="task">
-    <div class="q"><div id="prob" aria-live="polite"></div><button id="say" aria-label="Pročitaj zadatak naglas"><svg width="38" height="38" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 3h8v5H6v1H5v1H4V8H2z" fill="#2E3A6B"/><path d="M4 5h1v1H4zM6 5h1v1H6zM8 5h1v1H8z" fill="#FFE34D"/></svg></button></div>
+    <div class="q"><div id="prob" aria-live="polite"></div></div>
     <div id="hint" aria-live="polite"></div>
   </div>
   <div id="boardwrap"><canvas id="cv" role="img" aria-label="Polje za igru"></canvas><div id="banner" aria-hidden="true"></div></div>
@@ -159,7 +160,7 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{display:block;background:none
   <div class="panel">
     <div class="toprow">
       <div><h1>Tettris</h1><p class="lead">Spusti oblik na broj koji daje tačan rezultat. Oba nestaju!</p></div>
-      <div><label class="f" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+      <div><label class="f" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="lbl" id="lvlab">Izaberi nivo</div>
@@ -275,6 +276,7 @@ function hintHTML(n,p){
 /* ---------- postavke i tri rang liste ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('mt.set2',{}));S.level=clamp(S.level,1,3);
 const old=store.get('mt.set',null);if(old&&!S.name&&old.name)S.name=old.name;
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('mt.set2',S);
 const KEYS=['mt.scores.l1','mt.scores.l2','mt.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -306,15 +308,6 @@ function snd(k){
 }
 function muteIcon(){$('#mute').innerHTML=`<svg width="28" height="26" viewBox="0 0 26 24" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="none" stroke="#2E3A6B" stroke-width="3" stroke-linejoin="round"/>${muted?'<path d="M18 8l6 8M24 8l-6 8" stroke="#C81E5E" stroke-width="3" stroke-linecap="round"/>':'<path d="M18 8q3 4 0 8M21 5q6 7 0 14" fill="none" stroke="#2E3A6B" stroke-width="2.5" stroke-linecap="round"/>'}</svg>`;$('#mute').setAttribute('aria-label',muted?'Uključi zvuk':'Isključi zvuk')}
 $('#mute').onclick=()=>{muted=!muted;store.set('mt.mute',muted);muteIcon();snd('tick');$('#mute').blur()};muteIcon();
-const TTS=window.speechSynthesis;
-function hush(){if(TTS)TTS.cancel()}
-function voice(){const v=TTS.getVoices();return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(TTS)TTS.getVoices();else $('#say').style.display='none';
-$('#say').onclick=()=>{
- $('#say').blur();if(!TTS||!G.cur)return;hush();const{n,p}=G.cur,{op,T}=G.tg;
- const u=new SpeechSynthesisUtterance(op==='+'?`${n} plus koliko je ${T}?`:p<n?`${n} minus koliko je ${T}?`:`Koliko minus ${n} je ${T}?`);
- const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);
-};
 
 /* ---------- oblici ---------- */
 const COLS=['#FF4D8D','#8CE600','#E6E600','#1A75FF','#9966FF','#CCCCCC'];
@@ -461,7 +454,7 @@ function resolve(){
  const full=[];for(let y=0;y<RH;y++)if(G.grid[y].every(v=>v))full.push(y);
  if(full.length&&G.inLevel<GOAL){
   for(const y of full)for(let x=0;x<CW;x++){G.flash.push({x,y,l:1});burst(x+.5,y+.5,G.pc[G.grid[y][x]].col,RM?1:2)}
-  G.score+=Math.round(10*LV[G.level-1].f)*full.length;snd('row');banner('Pun red!');
+  if(G.inLevel>0)G.score+=Math.round(10*LV[G.level-1].f)*full.length; /* prije prvog tačnog odgovora red ne nosi bodove */ snd('row');banner('Pun red!');
   for(const y of full){G.grid.splice(y,1);G.grid.unshift(Array(CW).fill(0))}
   sweep();G.mode='settle';G.wait=300;hud();return;
  }
@@ -570,10 +563,13 @@ function draw(now){
 }
 
 /* ---------- petlja ---------- */
+const IDLE=25; /* toliko sekundi bez dodira, pa igra stane sama */
+for(const t of['pointerdown','pointermove','keydown'])addEventListener(t,()=>{if(G)G.idle=0},true);
 let last=performance.now();
 const REST=['resolve','settle','hold','gap','refill','ending'];
 function update(dt){
  if(G.mode==='play'&&G.cur){
+  if(!G.prac){G.idle=(G.idle||0)+dt/1000;if(G.idle>IDLE){pause(true,1);return}}
   G.cur.t+=dt;G.acc+=dt;
   if(!G.cur.hint&&G.cur.t>=(G.prac?5000:interval()*4)){G.cur.hint=true;hint(hintHTML(G.cur.n,G.cur.p))}
   if(G.prac&&G.cur.t>=10000)G.hl=G.cur.n;
@@ -630,13 +626,13 @@ function startLevel(L){
  setPart(0);addSeeds();document.body.classList.add('play');show('');hud();prob(bigTarget());hint('');layout();banner(bigTarget());last=performance.now();
 }
 function record(){
- if(G.prac||G.score<=0)return 0;lastId=Date.now()+'-'+rnd(1,1e6);
+ if(G.prac||G.score<=0||!G.inLevel)return 0;lastId=Date.now()+'-'+rnd(1,1e6);
  return addScore(G.level,{id:lastId,n:S.name,s:G.score,c:Math.min(GOAL,G.inLevel),b:G.best,l:G.level,ts:Date.now()});
 }
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
 function levelDone(){
  const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();
- G.mode='win';G.fw=5000;hush();hud();snd('up');
+ G.mode='win';G.fw=5000;hud();snd('up');
  $('#wt').textContent=`Bravo, ${S.name}!`;$('#wl').textContent=L<3?`Nivo ${L} je savladan!`:'Teški nivo je savladan!';
  $('#wm').textContent=`${GOAL} tačnih odgovora, `+(G.prac?'vježba':`${G.score} ${bod(G.score)}`)+(rank?`, ${rank}. mjesto na listi`:'')+(S.auto&&L<3?'. Sljedeći nivo kreće sam.':'');
  const nx=$('#wnext'),ag=$('#wagain');
@@ -645,7 +641,7 @@ function levelDone(){
  if(S.auto&&L<3)winTimer=setTimeout(()=>{if(G.mode==='win')begin(L+1)},4500);
 }
 function gameOver(){
- G.mode='over';G.cur=null;hush();snd('over');const rank=record(),tot=G.correct+G.wrong;
+ G.mode='over';G.cur=null;snd('over');const rank=record(),tot=G.correct+G.wrong;
  $('#ovt').textContent=G.inLevel>0?`Bravo, ${S.name}!`:`Dobar pokušaj, ${S.name}!`;$('#ovs').textContent=G.score;
  $('#ovm').textContent=G.prac?'Vježba je završena.':rank===1?'Novi rekord! Prvo mjesto na listi!':rank?`Mjesto na listi: ${rank}.`:G.score>0?'Ovaj put nije za top 10. Probaj ponovo!':'Spoji bar jedan par da uđeš na listu.';
  $('#ovst').innerHTML=[[G.inLevel+'/'+GOAL,'Tačnih'],[G.best,'Najduži niz'],[(tot?Math.round(G.correct/tot*100):0)+'%','Tačnost'],[G.level,'Nivo']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
@@ -653,7 +649,7 @@ function gameOver(){
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G={mode:'menu'};document.body.classList.remove('play');renderMenu();show('menu')}
 const playing=()=>G.mode==='play'||REST.includes(G.mode);
-function pause(on){if(!playing())return;G.paused=on;G.soft=false;if(on)hush();show(on?'pause':'');last=performance.now()}
+function pause(on,sam){if(!playing())return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';G.soft=false;show(on?'pause':'');last=performance.now()}
 $('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;gameOver()};
 $('#again').onclick=()=>begin(G.level);$('#tomenu').onclick=toMenu;
@@ -670,8 +666,8 @@ function renderMenu(){
 }
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.name=$('#nm').value.trim()||S.name;S.level=+b.dataset.l;save();renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()});
 $('#auto').onchange=e=>{S.auto=e.target.checked;save()};$('#prac').onchange=e=>{S.prac=e.target.checked;save()};
-function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
- $('#err').textContent='';S.name=n;save();begin(S.level)}
+function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
+ $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);save();begin(S.level)}
 $('#go').onclick=start;$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 
 /* ---------- upravljanje ---------- */
