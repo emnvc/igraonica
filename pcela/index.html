@@ -364,8 +364,8 @@ function zapisi(w){if(uRundi.has(w))return false;uRundi.add(w);const s=store.get
 
 /* ---------- bodovi po kategoriji: ko nastavi drugi dan, nastavlja i zbir ---------- */
 const bodK=(L)=>((store.get(IGRA.pre+'.bodovi',{})[S.name.toLowerCase()]||{})[L]||{});
-/* zbir najboljih rezultata kategorija prije početne; završena prije nego što se zbir pamtio nosi 100 */
-function bazaBod(L,prije,gotove,po){const s=bodK(L);G.prije=prije.every(k=>gotove.includes(k))?prije.length*po:0;return prije.reduce((z,k)=>z+(s[k]||(gotove.includes(k)?100:0)),0)}
+/* zbir najboljih rezultata kategorija prije početne; računaju se samo one završene u pravoj igri, vježba ne nosi bodove */
+function bazaBod(L,prije,po){const s=bodK(L),b=prije.filter(k=>s[k]);G.prije=b.length*po;return b.reduce((z,k)=>z+s[k],0)}
 function upisiBod(L,k){const x=G.score-G.katOd;G.katOd=G.score;if(G.prac)return;const s=store.get(IGRA.pre+'.bodovi',{}),n=S.name.toLowerCase(),o=s[n]=s[n]||{},q=o[L]=o[L]||{};q[k]=Math.max(q[k]||0,x);store.set(IGRA.pre+'.bodovi',s)}
 /* poslije završene kategorije dijete može stati, a sutra nastavlja odavde */
 function dostaDugme(vidi){let b=$('#dosta');if(!b){b=document.createElement('button');b.className='sec';b.id='dosta';b.textContent=t('dosta');$('#uvod .big').after(b);b.onclick=()=>{if(G.paused)return;suti();posao=[];G.run++;gameOver(true)}}b.style.display=vidi?'':'none'}
@@ -476,14 +476,14 @@ const TX={
  nivo:'Nivo',lako:'Lako',srednje:'Srednje',tesko:'Teško',ime:'Tvoj nadimak (vide ga svi)',upisi:'Upiši nadimak',errime:'Upiši nadimak da te stavimo na listu.',izaberi:'Izaberi nivo',
  vjezba:'Vježba',vjezba2:'Bez života i bez žurbe',auto:'Sam pređi na sljedeći nivo',auto2:'Isključeno: poslije nivoa biraš šta dalje',kreni:'Kreni',rang:'Rang liste',napusti:'Napusti igru',
  pauza:'Pauza',nastavi:'Nastavi',zavrsi:'Završi igru',ponovo:'Igraj ponovo',promijeni:'Promijeni nivo',zatvori:'Zatvori',zvuk0:'Uključi zvuk',zvuk1:'Isključi zvuk',zivoti:'Životi',
- bravo:'Bravo, {i}!',pokusaj:'Dobar pokušaj, {i}!',savladan:'Nivo {n} je savladan!',savladan3:'Teški nivo je savladan!',sve:'{g} {r}',uvjezba:'vježba',mjesto:'{m}. mjesto na listi',sam:'Sljedeći nivo kreće sam.',igrajn:'Igraj nivo {n}',ponovin:'Ponovi nivo {n}',
+ bravo:'Bravo, {i}!',pokusaj:'Dobar pokušaj, {i}!',savladan:'Nivo {n} je savladan!',dijelovi:'Nivo {n}, gotovi dijelovi: {d} od {u}',nastavin:'Nastavi nivo {n}',savladan3:'Teški nivo je savladan!',sve:'{g} {r}',uvjezba:'vježba',mjesto:'{m}. mjesto na listi',sam:'Sljedeći nivo kreće sam.',igrajn:'Igraj nivo {n}',ponovin:'Ponovi nivo {n}',
  rekord:'Novi rekord! Prvo mjesto na listi!',nalisti:'Mjesto na listi: {m}.',nije:'Ovaj put nije za top 10. Probaj ponovo!',nula:'Riješi bar jednu riječ da uđeš na listu.',krajvj:'Vježba je završena.',nema:'Još nema rezultata.',
  tacnih:'Tačnih',niz:'Najduži niz',tacnost:'Tačnost',brze:'Brže!',zivot:'+1 život',rijeci:['riječ','riječi','riječi'],bod:['bod','boda','bodova']};
 const TXR={hr:{srednje:'Srednje',tesko:'Teško',auto:'Sam prijeđi na sljedeću razinu',auto2:'Isključeno: poslije razine biraš što dalje',nivo:'Razina',izaberi:'Izaberi razinu',promijeni:'Promijeni razinu',rang:'Ljestvice',errime:'Upiši nadimak da te stavimo na ljestvicu.',
-  savladan:'Razina {n} je savladana!',savladan3:'Teška razina je savladana!',mjesto:'{m}. mjesto na ljestvici',nalisti:'Mjesto na ljestvici: {m}.',nula:'Riješi bar jednu riječ da uđeš na ljestvicu.',sam:'Sljedeća razina kreće sama.',igrajn:'Igraj razinu {n}',ponovin:'Ponovi razinu {n}',tacnih:'Točnih',tacnost:'Točnost'},
- sr:{vjezba:'Vežba',auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',promijeni:'Promeni nivo',uvjezba:'vežba',mjesto:'{m}. mesto na listi',sam:'Sledeći nivo kreće sam.',rekord:'Novi rekord! Prvo mesto na listi!',nalisti:'Mesto na listi: {m}.',nula:'Reši bar jednu reč da uđeš na listu.',krajvj:'Vežba je završena.',rijeci:['reč','reči','reči']},
+  savladan:'Razina {n} je savladana!',dijelovi:'Razina {n}, gotovi dijelovi: {d} od {u}',nastavin:'Nastavi razinu {n}',savladan3:'Teška razina je savladana!',mjesto:'{m}. mjesto na ljestvici',nalisti:'Mjesto na ljestvici: {m}.',nula:'Riješi bar jednu riječ da uđeš na ljestvicu.',sam:'Sljedeća razina kreće sama.',igrajn:'Igraj razinu {n}',ponovin:'Ponovi razinu {n}',tacnih:'Točnih',tacnost:'Točnost'},
+ sr:{vjezba:'Vežba',auto:'Sam pređi na sledeći nivo',auto2:'Isključeno: posle nivoa biraš šta dalje',promijeni:'Promeni nivo',uvjezba:'vežba',mjesto:'{m}. mesto na listi',dijelovi:'Nivo {n}, gotovi delovi: {d} od {u}',sam:'Sledeći nivo kreće sam.',rekord:'Novi rekord! Prvo mesto na listi!',nalisti:'Mesto na listi: {m}.',nula:'Reši bar jednu reč da uđeš na listu.',krajvj:'Vežba je završena.',rijeci:['reč','reči','reči']},
  en:{nivo:'Level',lako:'Easy',srednje:'Medium',tesko:'Hard',ime:'Your nickname (everyone sees it)',upisi:'Type a nickname',errime:'Type a nickname so we can put you on the list.',izaberi:'Choose a level',vjezba:'Practice',vjezba2:'No lives and no hurry',auto:'Go to the next level by itself',auto2:'Off: you choose what comes next',kreni:'Start',rang:'Leaderboards',napusti:'Leave the game',
-  pauza:'Pause',nastavi:'Continue',zavrsi:'End the game',ponovo:'Play again',promijeni:'Change level',zatvori:'Close',zvuk0:'Turn sound on',zvuk1:'Turn sound off',zivoti:'Lives',bravo:'Well done, {i}!',pokusaj:'Good try, {i}!',savladan:'Level {n} is complete!',savladan3:'The hard level is complete!',uvjezba:'practice',mjesto:'number {m} on the list',sam:'The next level starts by itself.',igrajn:'Play level {n}',ponovin:'Repeat level {n}',
+  pauza:'Pause',nastavi:'Continue',zavrsi:'End the game',ponovo:'Play again',promijeni:'Change level',zatvori:'Close',zvuk0:'Turn sound on',zvuk1:'Turn sound off',zivoti:'Lives',bravo:'Well done, {i}!',pokusaj:'Good try, {i}!',savladan:'Level {n} is complete!',dijelovi:'Level {n}: {d} of {u} parts complete',nastavin:'Continue level {n}',savladan3:'The hard level is complete!',uvjezba:'practice',mjesto:'number {m} on the list',sam:'The next level starts by itself.',igrajn:'Play level {n}',ponovin:'Repeat level {n}',
   rekord:'New record! First place on the list!',nalisti:'Place on the list: {m}.',nije:'Not in the top 10 this time. Try again!',nula:'Solve at least one word to get on the list.',krajvj:'Practice is over.',nema:'No results yet.',tacnih:'Correct',niz:'Longest streak',tacnost:'Accuracy',brze:'Faster!',zivot:'+1 life',rijeci:['word','words','words'],bod:['point','points','points']}};
 /* igra u ijekavici zadržava ijekavske natpise i na srpskom */
 Object.assign(TX,JEZIK==='sr'&&IGRA.ijekavica?{}:TXR[JEZIK]||{},(IGRA.tekst||{}).bs||{},(IGRA.tekst||{})[JEZIK]||{});
@@ -589,12 +589,13 @@ function krivo(vrati){
   if(!G.prac&&G.lives<=0){G.mode='ending';return true}return false}
 function record(){if(G.prac||G.score<=G.baza)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel+G.prije,b:G.best,l:G.level,ts:Date.now()})}
 function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
+/* igre s dijelovima: nivo je savladan tek kad su gotovi svi dijelovi, a bonus za živote ide samo uz sve dijelove iz prave igre */
 function levelDone(){
-  const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
-  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=L<ZADNJI?t('savladan',{n:L}):t('savladan3');
-  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<ZADNJI?' '+t('sam'):'');
-  const nx=$('#wnext'),ag=$('#wagain');if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
-  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
+  const L=G.level,[d,u]=IGRA.dijelovi?IGRA.dijelovi(L):[1,1],cio=d>=u;if(!G.prac&&G.inLevel+G.prije>=ciljZa(L))G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
+  $('#wt').textContent=t('bravo',{i:S.name});$('#wl').textContent=!cio?t('dijelovi',{n:L,d,u}):L<ZADNJI?t('savladan',{n:L}):t('savladan3');
+  $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&cio&&L<ZADNJI?' '+t('sam'):'');
+  const nx=$('#wnext'),ag=$('#wagain');if(!cio){nx.textContent=t('nastavin',{n:L});nx.onclick=()=>startLevel(L);ag.textContent=t('promijeni');ag.onclick=toMenu}else{if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
+  ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L)}show('win');if(S.auto&&cio&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
 function gameOver(mirno){
   snd(mirno===true?'up':'over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
   $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;

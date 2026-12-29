@@ -851,7 +851,7 @@ if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 /* ================= start ================= */
 addEventListener('resize',()=>{resize();rotCheck()});
 $('#nm').value=S.name;resize();renderMenu();
-Promise.race([document.fonts.load('16px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]).then(()=>{buildSprites();ready=true;requestAnimationFrame(loop)});
+Promise.race([document.fonts.load('16px "Press Start 2P"').catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>{buildSprites();ready=true;requestAnimationFrame(loop)});
 
 if(location.hash==='#dbg')window.T={get G(){return G},S,deck,wrong,hintHTML,startLevel,levelDone,gameOver,update,render,doJump,doDown,runOn,inp,curGate,show,toMenu,W:()=>W};
 }

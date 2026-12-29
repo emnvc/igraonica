@@ -29,8 +29,12 @@
     return {fields:{igra:{stringValue:G},ime:{stringValue:(String(e.n||'?').trim()||'?').slice(0,20)},
       bodovi:{integerValue:String(Math.max(0,Math.min(999999,Math.round(+e.s||0))))},
       vrijeme:{integerValue:String(Math.round(+e.ts||Date.now()))},podaci:{stringValue:d}}}}
-  function send(e){return fetch(B+'/rezultati?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(doc(e))})
-    .then(function(r){if(!r.ok&&r.status!==400)throw r.status})} /* 400 = neispravan zapis, ne šalji ponovo; ostalo pokušaj kasnije */
+  /* ime dokumenta je uvijek isto za isti rezultat, pa ga dvije kartice ili ponovljeno slanje ne mogu upisati dvaput.
+     400 = neispravan zapis, ne šalji ponovo; 409 = već je upisan; 403 može značiti isto, pa provjeri; ostalo pokušaj kasnije */
+  function send(e){var id=G+'-'+String(e.id).replace(/[^\w-]/g,'').slice(0,60);
+    return fetch(B+'/rezultati?documentId='+id+'&key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(doc(e))})
+    .then(function(r){if(r.ok||r.status===400||r.status===409)return;if(r.status!==403)throw r.status;
+      return fetch(B+'/rezultati/'+id+'?key='+K).then(function(x){if(!x.ok)throw 403})})}
   function upit(q){q.from=[{collectionId:'rezultati'}];q.where={fieldFilter:{field:{fieldPath:'igra'},op:'EQUAL',value:{stringValue:G}}};
     return fetch(B+':runQuery?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:q})})}
   /* čita samo najboljih 10. Za to baza treba indeks (rezultati: igra rastuće, bodovi opadajuće); dok ga nema, vrati 400 pa čitamo po starom */
