@@ -13,8 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MOON-MAN</title>
 <meta name="claude:search" content="Dječija arkadna igra oduzimanja u 8-bit stilu: okrugli mjesec s antenama šeta crnim lavirintom s indigo neon zidovima i jede kuglu s tačnim rezultatom, npr. 13 - 5 = 8, pa od 8 broji dalje sve do nule. Tri nivoa (do 20, do 100 bez prelaza, do 100 s prelazom), 20 tačnih po nivou, pomoć, vježba bez iskrica i tri top 10 liste. Za laptop, tablet i telefon.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jersey+15&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Jersey 15';src:url(../fonts/jersey-15-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Jersey 15';src:url(../fonts/jersey-15-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--bg:#000;--ind:#6A5CFF;--ind2:#3B2FB8;--ink:#F2EEFF;--mut:#B5ACDE;--yel:#FFE05A;--peach:#FFB897;--red:#FF4F6D;--grn:#7CF29A;--card:#0B0820;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -237,38 +236,40 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PXF='"Press Start 2P",monospace';
 
-/* ---------- nivoi: 20 zadataka, u četiri odbrojavanja do nule ---------- */
+/* ---------- nivoi: 20 zadataka u četiri niza, posljednji ide do nule ---------- */
 const GOAL=20,SPEEDS=[1,1.3,1.6],BASE=3.3; /* polja u sekundi na brzini 1 */
 const HINT=9,FAR=17; /* sekundi do pomoći i do nestanka jedne pogrešne kugle */
 /* en iskrica, es njihova brzina prema mjesecu, chase koliko prate mjesec, calm sekunde mirovanja, soft = ne uzimaju život */
 const LV=[
- {n:'Lako',d:'Brojevi do 20',ex:'13 - 5',f:1,en:1,es:.4,chase:0,calm:3,soft:1},
- {n:'Srednje',d:'Do 100, bez prelaza',ex:'68 - 25',f:1.5,en:2,es:.38,chase:0,calm:3},
- {n:'Teško',d:'Do 100, s prelazom',ex:'52 - 27',f:2,en:2,es:.44,chase:.1,calm:3}];
+ {n:'Lako',d:'Brojevi do 20',ex:'13 – 5',f:1,en:1,es:.4,chase:0,calm:3,soft:1},
+ {n:'Srednje',d:'Do 100, bez prelaza',ex:'68 – 25',f:1.5,en:2,es:.38,chase:0,calm:3},
+ {n:'Teško',d:'Do 100, s prelazom',ex:'52 – 27',f:2,en:2,es:.44,chase:.1,calm:3}];
 /* nivo 1: prvo do 10 (8 zadataka), pa do 20 (12), brzina svaki put kreće ispočetka */
 const speedStep=(L,k)=>L===1?(k<8?(k<3?0:k<6?1:2):(k<12?0:k<16?1:2)):(k<7?0:k<14?1:2);
-function sample(gen,ok){let a;for(let i=0;i<4000;i++){a=gen();if(ok(a))return a}return a}
+function sample(gen,ok){let a;for(let i=0;i<40000;i++){a=gen();if(ok(a))return a}return a}
 /* rastavi S na n dijelova između lo i hi */
 function parts(S,n,lo,hi){const a=[];let r=S;for(let i=n;i>1;i--){const v=rnd(Math.max(lo,r-hi*(i-1)),Math.min(hi,r-lo*(i-1)));a.push(v);r-=v}a.push(r);return shuffle(a)}
-function chain1(S,n){return sample(()=>parts(S,n,1,S===10?5:7),a=>a.filter(v=>v===1).length<2&&new Set(a).size>=(S===10?3:4)&&(S===10||a[0]>1))}
-function chainTens(){return sample(()=>parts(10,5,1,4),a=>new Set(a).size>2).map(v=>v*10)}
-function chainNo(S){const t=Math.floor(S/10),o=S%10;
-  return sample(()=>{const x=parts(t,5,0,4),y=parts(o,5,0,6);return x.map((v,i)=>v*10+y[i])},a=>a.every(v=>v>1)&&a.filter(v=>v>10&&v%10).length>=3&&new Set(a).size>=4)}
+function chain1(S,n){return sample(()=>parts(S,n,1,S===10?5:n>6?6:7),a=>a.filter(v=>v===1).length<2&&new Set(a).size>=(S===10?3:4)&&(S===10||a[0]>1))}
+function chainTens(n){return sample(()=>parts(10,n,1,4),a=>new Set(a).size>2).map(v=>v*10)}
+function chainNo(S,n){const t=Math.floor(S/10),o=S%10;
+  return sample(()=>{const x=parts(t,n,0,4),y=parts(o,n,0,6);return x.map((v,i)=>v*10+y[i])},a=>a.every(v=>v>1)&&a.filter(v=>v>10&&v%10).length>=3&&new Set(a).size>=4)}
 /* svako oduzimanje osim posljednjeg ima prelaz preko desetice */
-function chainBorrow(S){
+function chainBorrow(S,n){
   const go=(v,k,a)=>{
-    if(!k){const c=[...a,v];return v<=25&&c.filter(z=>z>10).length>=(S<75?2:3)&&new Set(c).size>=4?c:null}
+    if(!k){const c=[...a,v];return v<=25&&c.filter(z=>z>10).length>=(n>5||S<75?2:3)&&new Set(c).size>=4?c:null}
     const xs=[];for(let x=5;x<=Math.min(39,v-4);x++)if(x%10>v%10)xs.push(x);
     for(const x of shuffle(xs)){const r=go(v-x,k-1,[...a,x]);if(r)return r}
     return null};
-  return go(S,4,[]);
+  return go(S,n-1,[]);
 }
 /* od više izmiješanih nizova uzmi onaj u kojem se zadaci najmanje ponavljaju */
 function deck(L){let naj=null,m=99;for(let i=0;i<120&&m>0;i++){const d=noviDeck(L),n=d.length-new Set(d.map(p=>p.a+' '+p.b)).size;if(n<m){m=n;naj=d}}return naj}
 function noviDeck(L){
-  const ch=L===1?[[10,chain1(10,4)],[10,chain1(10,4)],[20,chain1(20,6)],[20,chain1(20,6)]]
-    :L===2?[[100,chainTens()],...[rnd(5,6)*10+rnd(6,9),rnd(7,8)*10+rnd(5,9),90+rnd(6,9)].map(S=>[S,chainNo(S)])]
-    :[60+rnd(1,3),70+rnd(1,3),80+rnd(1,3),100].map(S=>[S,chainBorrow(S)]);
+  /* do nule ide samo posljednji niz; ostali stanu korak ranije, da ne bude četiri laka zadatka a - a */
+  const niz=(f,n,i)=>i===3?f(n):f(n+1).slice(0,-1);
+  const ch=L===1?[[10,4],[10,4],[20,6],[20,6]].map(([S,n],i)=>[S,niz(m=>chain1(S,m),n,i)])
+    :L===2?[100,60+rnd(7,9),rnd(7,8)*10+rnd(7,9),90+rnd(6,9)].map((S,i)=>[S,niz(m=>i?chainNo(S,m):chainTens(m),5,i)])
+    :[70,80,90].map(x=>x+rnd(1,2)).concat(100).map((S,i)=>[S,niz(m=>chainBorrow(S,m),5,i)]);
   const out=[];
   for(const[S,c]of ch){let v=S;c.forEach((b,i)=>{out.push({a:v,b,ans:v-b,first:i===0});v-=b})}
   return out;
@@ -286,15 +287,15 @@ function distract(L,p){
   }
   return[near,far];
 }
-const q=p=>`${p.a} - ${p.b} = ?`,full=p=>`${p.a} - ${p.b} = ${p.ans}`;
+const q=p=>`${p.a} – ${p.b} = ?`,full=p=>`${p.a} – ${p.b} = ${p.ans}`;
 function hintHtml(L,p){
   const{a,b}=p,t=b-b%10,o=b%10;
   if(L===1)return`<div class="dt${a>10?' w':''}" role="img" aria-label="${a} tačkica, ${b} precrtano">${Array.from({length:a},(_,i)=>`<i class="${i>=a-b?'x':''}"></i>`).join('')}</div>`;
   if(a===b)return'Kad oduzmeš sve, ostane nula.';
-  if(a%10===0&&o===0)return`Oduzmi desetice: ${a/10} - ${b/10} = ?, pa dodaj nulu`;
-  if(t&&o)return`${a} - ${t} = ${a-t}, pa ${a-t} - ${o}`;
-  if(t)return`Oduzmi desetice: ${Math.floor(a/10)} - ${t/10}`;
-  const u=a%10;return o>u&&u>0?`${a} - ${u} = ${a-u}, pa ${a-u} - ${o-u}`:o>u?`${a} je ${a-10} i 10, pa 10 - ${o}`:`Oduzmi jedinice: ${u} - ${o}`;
+  if(a%10===0&&o===0)return`Oduzmi desetice: ${a/10} – ${b/10} = ?, pa dodaj nulu`;
+  if(t&&o)return`${a} – ${t} = ${a-t}, pa ${a-t} – ${o}`;
+  if(t)return`Oduzmi desetice: ${Math.floor(a/10)} – ${t/10}`;
+  const u=a%10;return o>u&&u>0?`${a} – ${u} = ${a-u}, pa ${a-u} – ${o-u}`:o>u?`${a} je ${a-10} i 10, pa 10 – ${o}`:`Oduzmi jedinice: ${u} – ${o}`;
 }
 
 /* ---------- postavke i tri rang liste ---------- */
@@ -435,7 +436,7 @@ function placeOrbs(vals){
 }
 function nextTask(){
   const p=G.deck[G.k];G.task=p;G.taskT=0;G.fix=false;G.hinted=false;G.v=p.a;
-  G.calm=lvl().calm;placeOrbs([p.ans,...distract(G.level,p)]);
+  G.calm=lvl().calm+(G.level===3&&!G.k?5:0);placeOrbs([p.ans,...distract(G.level,p)]);
   prob(q(p));hint('');
   $('#sro').textContent='Kugle: '+shuffle(live().map(t=>t.val)).join(', ');
 }
@@ -500,10 +501,10 @@ function eat(t){
   let pts=5;
   if(!G.fix){G.streak++;G.best=Math.max(G.best,G.streak);G.correct++;pts=Math.round((10+Math.min(G.streak-1,10))*lvl().f)}
   G.score+=pts;float(x,y-L.cell*.6,'+'+pts,'#FFE05A',1);prob(full(p),'ok');hint('');
-  const zero=G.v===0;
+  const zero=G.k>=GOAL||G.deck[G.k].first; /* kraj niza */
   burst(x,y,zero?CONF:['#FFB897','#FFE05A','#fff'],zero?34:14);snd(zero?'win':'eat');
   if(!G.prac&&!G.fix&&G.streak%10===0&&G.lives<5){G.lives++;after(1,()=>{const[a,b]=cellC(G.hero.x,G.hero.y);float(a,b-L.cell,'+1 život','#FF8FA3',1);snd('life')})}
-  if(zero)banner('NULA!','#7CF29A');
+  if(zero)banner(G.v===0?'NULA!':'Bravo!','#7CF29A');
   if(G.k>=GOAL){G.mode='ending';after(1.3,levelDone);hud();return}
   const st=speedStep(G.level,G.k)+1,up=st>G.sp;G.sp=st;
   if(zero){G.hold=2.5;G.hero.go=false;after(1.3,()=>{fillDots();banner('Od '+G.deck[G.k].a,'#FFE05A');snd('up')});after(1.6,nextTask)}

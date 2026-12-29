@@ -13,8 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tettris</title>
 <meta name="claude:search" content="Dječija igra sabiranja i oduzimanja s padajućim oblicima u retro stilu starih igrica u boji. Dijete spušta oblik na broj koji daje cilj i oba nestaju. Tri nivoa: do 10, do 20 i do 100, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Jersey 15';src:url(../fonts/jersey-15-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Jersey 15';src:url(../fonts/jersey-15-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Press Start 2P';src:url(../fonts/press-start-2p-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--bg:#B9C9DC;--panel:#F3F6EE;--field:#E6EFE0;--ink:#2E3A6B;--mut:#5A6690;--mid:#7F8FC0;--pink:#C81E5E;--yel:#FFE34D;--grn:#5ea000;--ok:#D3F2BE;--no:#FFD9D2;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -397,7 +396,10 @@ function spawn(){
  G.lastP=p;
  let c=SHAPES[i];if(G.level>1)for(let r=rnd(0,3);r>0;r--)c=rot(c);
  const[w]=dims(c);G.acc=0;
- const cur={cells:c.map(q=>q.slice()),n,p,x:Math.floor((CW-w)/2),y:0,t:0,hint:false,col:pick(COLS)};
+ /* novi blok ne kreće iznad svog para, da se zadatak ne riješi sam od sebe */
+ const sr=Math.floor((CW-w)/2),sam=x=>{const y=landY(c,x);return c.some(([a,b])=>{const id=(G.grid[y+b+1]||[])[x+a];return id&&ok(n,G.pc[id].n)})};
+ const x0=[0,1,-1,2,-2,3,-3,4,-4].map(d=>sr+d).find(x=>x>=0&&x<=CW-w&&fits(c,x,0)&&!sam(x));
+ const cur={cells:c.map(q=>q.slice()),n,p,x:x0==null?sr:x0,y:0,t:0,hint:false,col:pick(COLS)};
  if(!fits(cur.cells,cur.x,0)){boardFull();return}
  G.cur=cur;G.mode='play';
  prob(question(n,p));hint('');

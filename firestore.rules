@@ -19,7 +19,8 @@ service cloud.firestore {
                     && request.resource.data.ime.size() <= 20
                     && request.resource.data.bodovi is int
                     && request.resource.data.bodovi >= 0
-                    && request.resource.data.bodovi < 1000000
+                    // najviše što se u igri može skupiti, uz rezervu: engleske igre oko 3100, ostale oko 1500
+                    && request.resource.data.bodovi <= (request.resource.data.igra.matches('^(uhvati|pcela|majmun|ducan)[0-9]$') ? 4000 : 2500)
                     && request.resource.data.vrijeme is int
                     && request.resource.data.podaci is string
                     && request.resource.data.podaci.size() <= 600;

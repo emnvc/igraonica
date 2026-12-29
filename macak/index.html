@@ -13,8 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mačak na tabli</title>
 <meta name="description" content="Dječija igra pogađanja riječi slovo po slovo na školskoj tabli.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Patrick Hand';src:url(../fonts/patrick-hand-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Patrick Hand';src:url(../fonts/patrick-hand-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--f:"Patrick Hand","Comic Sans MS",cursive;--w:400;--wh:400;--ink:#F4F3EA;--papir:#2B574A;--polje:#1E4137;--kar:#234A3F;--rub:#7FA296;--mut:#D3E0D8;--nas:#F7D774;--gl:#F7D774;--glt:#1D3A31;--iz:#F7D774;--izt:#1D3A31;--ok:#5F9C7B;--gr:#FFB9BE;--src:#F29CA3;--ban:#F7D774;--fokus:#F7D774;--bg:#A56E37;--veo:rgba(15,35,29,.66);--r:14px;--rs:10px;--sj:0 0 0 12px #A56E37,0 0 0 15px #7A4C22,0 24px 50px rgba(0,0,0,.45);--sjd:none}
 
@@ -297,7 +296,7 @@ l[ije]vo|2B05|Suprotno od desno.|
 v[ije]sti|1F4F0|Čitamo ih u novinama.|
 sm[ije]h|1F602|Čuje se poslije šale.|smješko
 str[ije]lac|1F3F9|Gađa metu iz luka.|
-don[ije]ti|1F4E6|Kad nešto daleko uzmeš i vratiš se s tim.|
+don[ije]ti|1F4E6|Kad odeš po nešto i vratiš se s tim.|
 poned[je]ljak|1F4C5|Prvi dan sedmice.|
 ned[je]lja|1F4C6|Zadnji dan sedmice.|
 r[je]čnik|1F4D6|Knjiga puna riječi.|riječ
@@ -714,7 +713,7 @@ const bonus=()=>G.prac||IGRA.bezBonusa?0:Math.round(10*clamp(1-Math.max(0,G.qt-1
 /* ---------- tok ---------- */
 const HEART=on=>`<svg viewBox="0 0 26 24" aria-hidden="true"><path d="M13 23C4 16 1 12 1 7.500A6 6 0 0 1 13 5a6 6 0 0 1 12 2.500C25 12 22 16 13 23z" fill="${on?'var(--src)':'var(--rub)'}"/></svg>`;
 function hud(){$('#score').textContent=G.score;$('#progt').textContent=G.inLevel+'/'+GOAL;$('#prog i').style.width=G.inLevel/GOAL*100+'%';$('#lvl').textContent=t('nivo')+' '+G.level;
-  $('#lives').innerHTML=G.prac?t('vjezba'):Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
+  $('#lives').innerHTML=G.prac?t('vjezba'):G.lives>3&&(innerWidth<900||innerHeight<500)?HEART(1)+G.lives:Array.from({length:Math.max(3,G.lives)},(_,i)=>HEART(i<G.lives)).join('');$('#lives').setAttribute('aria-label',G.prac?t('vjezba'):t('zivoti')+': '+G.lives);IGRA.hud&&IGRA.hud()}
 function banner(x){const b=$('#banner');b.textContent=x;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 function plus(x,el){const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='plus';d.textContent=x;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+'px';document.body.append(d);d.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px)',opacity:0}],{duration:1100}).onfinish=()=>d.remove()}
 /* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
@@ -724,7 +723,8 @@ function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.t
 let winTimer=0;
 function startLevel(L){
   clearTimeout(winTimer);snd('tick');S.level=L;GOAL=ciljZa(L);save();posao=[];$('#fw').innerHTML='';
-  Object.assign(G,{run:(G.run||0)+1,mode:'play',level:L,prac:S.prac,sp:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,paused:false,p:null,pitanje:false,qt:0,pom:0,t:0,lastId:null,deck:IGRA.spil(L)});
+  Object.assign(G,{run:(G.run||0)+1,mode:'play',level:L,prac:S.prac,sp:1,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,paused:false,p:null,pitanje:false,qt:0,pom:0,t:0,lastId:null,baza:0,prije:0,deck:IGRA.spil(L)});
+  if(IGRA.baza&&!G.prac)G.score=G.baza=IGRA.baza(L);G.katOd=G.score;
   ucitajSlike(G.deck);show('');document.body.classList.add('play');hud();IGRA.pocni&&IGRA.pocni(L);dalje(true)}
 function dalje(prvi){G.p=G.deck.shift();G.qt=0;G.pom=0;G.pitanje=false;$('#sro').textContent=G.p.rec;IGRA.zadatak(G.p,prvi===true)}
 const pitaj=()=>{G.pitanje=true;G.qt=0};
@@ -734,14 +734,14 @@ function ok(el,osnova){
   const pts=(osnova==null?10:osnova)+Math.min(G.streak-1,5)*2+b;G.score+=pts;snd('ok');if(el)plus('+'+pts,el);
   const st=G.inLevel>=Math.ceil(GOAL*.7)?3:G.inLevel>=Math.ceil(GOAL*.35)?2:1;
   if(st>G.sp&&!G.prac&&!IGRA.bezBonusa&&G.inLevel<GOAL){G.sp=st;kasnije(500,()=>{banner(t('brze'));snd('up')})}
-  else if(!G.prac&&G.streak%10===0&&G.lives<3){G.lives++;kasnije(500,()=>{banner(t('zivot'));snd('life')})}
+  else if(!G.prac&&G.streak%10===0&&G.lives<5){G.lives++;kasnije(500,()=>{banner(t('zivot'));snd('life')})}
   hud();return G.inLevel>=GOAL}
 /* pogrešno: riječ se vrati poslije tri druge; vraća true kad nema više života */
 function krivo(vrati){
   G.pitanje=false;G.wrong++;G.streak=0;snd('bad');if(!G.prac)G.lives--;
   if(vrati!==false)G.deck.splice(Math.min(3,G.deck.length),0,G.p);hud();
   if(!G.prac&&G.lives<=0){G.mode='ending';return true}return false}
-function record(){if(G.prac||G.score<=0)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel,b:G.best,l:G.level,ts:Date.now()})}
+function record(){if(G.prac||G.score<=G.baza)return 0;G.lastId=Date.now()+'-'+Math.floor(R()*1e6);return addScore(G.level,{id:G.lastId,n:S.name,s:G.score,c:G.inLevel+G.prije,b:G.best,l:G.level,ts:Date.now()})}
 function endHud(){document.body.classList.remove('play');G.pitanje=false;G.p=null;hush();IGRA.kraj&&IGRA.kraj()}
 function levelDone(){
   const L=G.level;if(!G.prac)G.score+=G.lives*25;const rank=record();G.mode='menu';endHud();snd('up');vatromet();
@@ -749,10 +749,10 @@ function levelDone(){
   $('#wm').textContent=broj(GOAL,TX.rijeci)+', '+(G.prac?t('uvjezba'):broj(G.score,TX.bod))+(rank?', '+t('mjesto',{m:rank}):'')+'.'+(S.auto&&L<ZADNJI?' '+t('sam'):'');
   const nx=$('#wnext'),ag=$('#wagain');if(L<ZADNJI){nx.textContent=t('igrajn',{n:L+1});nx.onclick=()=>startLevel(L+1)}else{nx.textContent=t('promijeni');nx.onclick=toMenu}
   ag.textContent=t('ponovin',{n:L});ag.onclick=()=>startLevel(L);show('win');if(S.auto&&L<ZADNJI)winTimer=setTimeout(()=>{if($('#win').classList.contains('on'))startLevel(L+1)},4500)}
-function gameOver(){
-  snd('over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
+function gameOver(mirno){
+  snd(mirno===true?'up':'over');G.mode='menu';endHud();const rank=record(),tot=G.correct+G.wrong;
   $('#ovt').textContent=t(G.inLevel>0?'bravo':'pokusaj',{i:S.name});$('#ovs').textContent=G.score;
-  $('#ovm').textContent=G.prac?t('krajvj'):rank===1?t('rekord'):rank?t('nalisti',{m:rank}):t(G.score>0?'nije':'nula');
+  $('#ovm').textContent=G.prac?t('krajvj'):rank===1?t('rekord'):rank?t('nalisti',{m:rank}):t(G.score>G.baza?'nije':'nula');
   $('#ovst').innerHTML=[[G.inLevel+'/'+GOAL,t('tacnih')],[G.best,t('niz')],[(tot?Math.round(G.correct/tot*100):0)+'%',t('tacnost')],[G.level,t('nivo')]].map(([b,x])=>`<div><b>${b}</b><span>${x}</span></div>`).join('');show('over')}
 function vatromet(){if(RM)return;const f=$('#fw');f.innerHTML='';for(let s=0;s<5;s++){const cx=innerWidth*(.15+R()*.7),cy=innerHeight*(.12+R()*.4);for(let i=0;i<22;i++){const e=document.createElement('i');e.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(IGRA.boje)};opacity:0`;f.append(e);const a=i/22*6.283,d=70+R()*120;e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.1}px,${Math.sin(a)*d+130}px)`,opacity:0}],{duration:1500,delay:s*420,easing:'cubic-bezier(.1,.7,.4,1)'})}}setTimeout(()=>{if(!f.dataset.x)f.innerHTML=''},4200)}
 function toMenu(){clearTimeout(winTimer);G.mode='menu';G.paused=false;show('menu');$('#nm').value=S.name;renderMenu()}

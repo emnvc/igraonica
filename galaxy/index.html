@@ -14,8 +14,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Galaktičko sabiranje</title>
 <meta name="claude:search" content="Dječija igra sabiranja u svemiru: dijete upravlja raketom i skuplja planetu s tačnim rezultatom, a izbjegava pogrešne. Šest nivoa težine, životi, nizovi i lokalna top 10 lista. Neonske planete u napuhanom claymorphic stilu na tamnom svemiru, za laptop i tablet.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Baloo 2';src:url(../fonts/baloo-2-latin-ext.woff2) format('woff2');font-weight:500 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Baloo 2';src:url(../fonts/baloo-2-latin.woff2) format('woff2');font-weight:500 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{--ink:#140a36;--panel:#22154f;--panel2:#2d1d66;--pink:#ff2fd2;--cyan:#22f0ff;--sun:#fff35c;--lime:#7dff4d;--orange:#ff7a1a;--txt:#f6f1ff;--mut:#c9bdf0;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -100,7 +99,7 @@ input[type=text]::placeholder{color:#8f82c0}
 .sc{--g:rgba(255,243,92,.5);font-size:24px;color:var(--sun)}
 .lvl{--g:rgba(125,255,77,.4);font-size:17px;min-height:40px;color:var(--lime);padding:4px 14px}
 #prob{--g:rgba(34,240,255,.6);font-size:clamp(28px,5vw,46px);padding:6px 28px;min-height:64px;color:#fff;justify-self:center;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.7,.5,1),color .2s}
-#prob.ok{color:var(--lime);transform:scale(1.12)}
+#midrow{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* zadatak stoji uz raketu; ovo je za čitač ekrana */
 .r{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
 #lives{--g:rgba(255,47,210,.5);gap:4px;padding:8px 14px}
 #lives svg{width:26px;height:26px;fill:var(--pink);filter:drop-shadow(0 2px 0 #6a0a5c)}
@@ -371,7 +370,7 @@ function spawnWave(){
   for(const q of G.planets){q.r=PR*q.rs;q.x=q.bx}
 }
 function showProb(solved){
-  const el=$('#prob');if(!G.prob){el.textContent='';return}
+  const el=$('#prob');if(!G.prob){el.textContent='';return}G.rijeseno=!!solved;
   el.textContent=solved?G.prob.full:G.prob.q;el.classList.toggle('ok',!!solved);
 }
 function measureHud(){const r=$('#mid').getBoundingClientRect();if(r.height)hudB=r.bottom+6;$('#hint').style.top=(r.bottom+8)+'px'}
@@ -530,11 +529,11 @@ function draw(){
   }
   // zadatak u balončiću iznad rakete
   if(G.prob&&(G.mode==='play'||G.mode==='count')){
-    const t=G.prob.q,fs=clamp(SR*.78,17,26);c.font=`700 ${fs}px Fredoka,'Baloo 2',system-ui,sans-serif`;
+    const t=G.rijeseno?G.prob.full:G.prob.q,fs=clamp(SR*1.1,26,42);c.font=`700 ${fs}px Fredoka,'Baloo 2',system-ui,sans-serif`;
     const w=c.measureText(t).width+fs*1.1,h=fs*1.6,bx=clamp(s.x,w/2+6,W-w/2-6)-w/2,by=s.y-SR*2.6-h;
     c.save();c.globalAlpha=.94;c.fillStyle='rgba(34,21,79,.92)';c.strokeStyle='#22f0ff';c.lineWidth=2.5;c.shadowColor='rgba(34,240,255,.6)';c.shadowBlur=12;
     c.beginPath();c.roundRect?c.roundRect(bx,by,w,h,h*.45):c.rect(bx,by,w,h);c.fill();c.shadowBlur=0;c.stroke();
-    c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,bx+w/2,by+h/2+1);c.restore();
+    c.fillStyle=G.rijeseno?'#7dff4d':'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,bx+w/2,by+h/2+1);c.restore();
   }
   // particles
   for(const q of G.parts){
