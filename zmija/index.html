@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="zmija2" data-key="zs.scores.l2"></script>
 <script src="../razred.js" data-igra="zmija3" data-key="zs.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zmija</title>
 <meta name="claude:search" content="Dječija igra sabiranja u stilu školske bilježnice: zelena zmija nacrtana bojicom nosi zbir na glavi i jede jabuku s tačnim rezultatom, npr. 8 + 5. Tri nivoa po 20 zadataka (do 20, do 100 bez prelaza i s prelazom), tri brzine, pomoć, vježba bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,6 +121,8 @@ ol.top li.empty{display:block;color:var(--mut)}
  #hud .q{position:absolute;left:0;right:0;top:4px;margin:0;pointer-events:none}#prog{flex:none;width:110px}#prog .bar{display:none}#hud .top{min-height:50px}#prob{font-size:34px}#say{width:44px;height:44px}.ib{width:44px;height:44px}#lives{font-size:22px;letter-spacing:0}#hint{height:28px;line-height:26px;font-size:21px;margin:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
+@media(max-height:500px){#menu .toprow{flex-direction:row;align-items:center}#menu .panel{padding-bottom:8px}#menu .row3{position:sticky;bottom:-8px;background:inherit;z-index:1;padding-bottom:6px}}
 </style>
 </head>
 <body>
@@ -152,7 +154,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
   <div class="panel">
     <div class="toprow">
       <div><h1>Zmija</h1><p class="lead">Saberi i pojedi jabuku s tačnim rezultatom. Zmija raste sa svakim tačnim!</p></div>
-      <div><label class="f" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+      <div><label class="f" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="lbl" id="lvlab">Izaberi nivo</div>
@@ -246,7 +248,9 @@ function chain(start,len,step){
 const upTo=(T,lo,hi)=>(v,left)=>{const r=T-v;if(left===1)return r>=lo&&r<=hi?r:0;const m=Math.min(hi,r-lo*(left-1));return m<lo?0:rnd(lo,m)};
 const noCarry=(v,left)=>{const t=Math.floor(v/10),u=v%10,k=R();let dt=k<.35?0:rnd(1,3),du=k>=.35&&k<.6?0:rnd(1,4);if(!dt&&du<2)return 0;return t+dt<=9&&u+du<=9?dt*10+du:0};
 const carry=(v,left)=>{const u=v%10;if(u<2)return 0;const du=rnd(10-u,9),dt=R()<.45?0:rnd(1,2),b=dt*10+du;return v+b<=100?b:0};
-function deck(L){
+/* od više izmiješanih nizova uzmi onaj u kojem se zadaci najmanje ponavljaju */
+function deck(L){let naj=null,m=99;for(let i=0;i<120&&m>0;i++){const d=noviDeck(L),n=d.length-new Set(d.map(p=>p.a+' '+p.b)).size;if(n<m){m=n;naj=d}}return naj}
+function noviDeck(L){
   const s=(a,b)=>()=>rnd(a,b);let out=[];
   if(L===1){for(const n of shuffle([3,3,4]))out.push(...chain(s(1,4),n,upTo(10,1,5)));for(const n of shuffle([3,3,4]))out.push(...chain(s(5,9),n,upTo(20,2,9)))}
   else if(L===2){for(let i=0;i<2;i++)out.push(...chain(()=>rnd(1,2)*10,3,(v,l)=>upTo(10,1,5)(v/10,l)*10));for(const n of shuffle([5,5,4]))out.push(...chain(()=>rnd(1,2)*10+rnd(1,2),n,noCarry))}
@@ -274,6 +278,7 @@ function hintHTML(p,L){
 /* ---------- postavke i rang liste ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('zs.set2',{}));S.level=clamp(S.level,1,3);
 const old=store.get('zs.set',null);if(old&&!S.name&&old.name)S.name=old.name;
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('zs.set2',S);
 const KEYS=['zs.scores.l1','zs.scores.l2','zs.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -486,8 +491,8 @@ $('#rgo').onclick=()=>{const n=rotWait||S.level;rotWait=0;startLevel(n)};
 function rotCheck(){if(rotWait&&upright()&&$('#rot').classList.contains('on')){const n=rotWait;rotWait=0;setTimeout(()=>startLevel(n),250)}}
 function start(){
   const n=$('#nm').value.trim();
-  if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
-  $('#err').textContent='';S.name=n;save();$('#nm').blur();begin(S.level);
+  if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
+  $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);save();$('#nm').blur();begin(S.level);
 }
 function startLevel(n){
   clearTimeout(winTimer);S.level=n;save();snd('tick');
@@ -522,6 +527,9 @@ function gameOver(){
   show('over');G.mode='menu';
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;G.parts=[];show('menu');$('#nm').value=S.name;renderMenu()}
+/* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
+let listaOd='menu';
+function otvoriListu(){const e=document.querySelector('.scr.on');if(e&&e.id!=='board')listaOd=e.id;show('board')}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50)}
 function pause(on){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.held=-1;show(on?'pause':'');if(on)hush();else{if(document.activeElement)document.activeElement.blur();last=performance.now()}}
 $('#pz').onclick=()=>pause(true);
@@ -530,9 +538,9 @@ $('#quit').onclick=()=>{G.paused=false;gameOver()};
 $('#again').onclick=()=>begin(G.level);
 $('#tomenu').onclick=toMenu;
 $('#go').onclick=start;
-const board=n=>{clearTimeout(winTimer);renderBoard(n,G.lastId);show('board')};
+const board=n=>{clearTimeout(winTimer);renderBoard(n,G.lastId);otvoriListu()};
 $('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.level);
-$('#bclose').onclick=toMenu;
+$('#bclose').onclick=()=>listaOd==='menu'?toMenu():show(listaOd);
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
@@ -579,6 +587,7 @@ function drawTile(t,now){
   let sc=RM?1:(born<1?1-Math.pow(1-born,3)+Math.sin(born*Math.PI)*.15:1),al=t.fade?.25:1;
   if(t.gone){const g=clamp((now-t.gone)/(t.cross?1200:380),0,1);if(g>=1)return;al*=1-g;if(!t.cross)sc=1+g*.3}
   const txt=String(t.val),fs=c*(txt.length>2?.5:.68),r=c*.47;
+  if(c<54)sc*=1.32; /* na telefonu su polja sitna: jabuka i broj su veći od polja */
   cx.save();cx.globalAlpha=al;cx.translate(x,y);cx.scale(sc,sc);
   if(t.ok&&G.tried&&!t.gone){const p=.5+.5*Math.sin(now/180);cx.fillStyle=`rgba(255,228,92,${.45+.45*p})`;wobble(cx,0,0,r*1.45,r*1.45,t.seed+3,.1);cx.fill()}
   wobble(cx,0,0,r,r*.95,t.seed,.04);cx.fillStyle='#fff';cx.fill();cx.fillStyle=TILE_COLS[t.c][0];cx.fill();

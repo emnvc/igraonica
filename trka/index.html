@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="trka2" data-key="tm.scores.l2"></script>
 <script src="../razred.js" data-igra="trka3" data-key="tm.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Utrka množenja</title>
 <meta name="claude:search" content="Dječija igra množenja u stilu retro arkadne trke: plavo kockasto auto vozi pikseliziranom cestom, a dijete bira traku i prolazi ispod table s tačnim rezultatom. Tri nivoa: brojevi od 2 do 5, od 6 do 9 i sve izmiješano, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -130,6 +130,9 @@ ol.top li.empty{display:block;background:none;border:0;color:var(--mut)}
  #gear{display:none}#pm{gap:8px}#prog{position:fixed;left:12px;top:112px;min-height:34px;padding:3px 8px;font-size:11px}#prog .bar{width:60px;height:14px}#prob{font-size:22px;padding:11px 14px}#say{width:46px;height:46px}#hint{font-size:14px;padding:4px 12px}}
 @media(prefers-reduced-motion:reduce){#banner.on{animation-duration:.01s}body.wait #gas:not(.on){animation:none}}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
+@media(max-height:500px){#menu .toprow{flex-direction:row;align-items:center}#menu .panel{padding-bottom:8px}#menu .row3{position:sticky;bottom:-8px;background:inherit;z-index:1;padding-bottom:6px}}
+@media(max-height:500px){#menu .lbl{display:none}#menu .togs{gap:0 30px;margin:4px 0 6px}#menu .toprow{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -154,7 +157,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
   <div class="panel">
     <div class="toprow">
       <div><h1>Utrka množenja</h1><p class="lead">Vozi auto i prođi ispod table s tačnim rezultatom.</p></div>
-      <div><label class="f" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+      <div><label class="f" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="lbl" id="lvlab">Izaberi nivo</div>
@@ -276,6 +279,7 @@ function hintText(p,done){
 /* ---------- settings / storage ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('tm.set2',{}));S.level=clamp(S.level,1,3);
 const old=store.get('tm.set',null);if(old&&!S.name&&old.name)S.name=old.name;
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('tm.set2',S);
 const KEYS=['tm.scores.l1','tm.scores.l2','tm.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -428,7 +432,9 @@ function gas(on){
   if(on&&!G.gas&&G.mode==='play')snd('gas');
   G.gas=on;$('#gas').classList.toggle('on',on);if(on)drive();
 }
+/* dva zadatka zaredom bez ijednog dodira, a zadnji pogrešan: dijete nije tu, pa igra stane */
 function resolve(){
+  G.afk=G.dirnuo?0:(G.afk||0)+1;G.dirnuo=false;
   const g=G.gate,p=G.prob,good=G.li===g.ok;g.res=good?'ok':'no';g.pick=G.li;
   const cx=lw/2+(G.carX-G.camX)*RW*(port?.8:1),cy=lh-40*CS-(port?100/PS:0);
   gas(false);G.deck.shift();$('#prob').textContent=p.full;
@@ -452,6 +458,7 @@ function resolve(){
     $('#prob').className='box ok';hint(hintText(p,1));
     G.deck.splice(Math.min(2,G.deck.length),0,p);G.wave=.3; /* isti zadatak se vrati poslije dva druga */
     if(!G.prac&&G.lives<=0){G.mode='ending';setTimeout(gameOver,2200)}
+    else if(!G.prac&&G.afk>1){G.afk=0;setTimeout(()=>pause(true,1),1600)}
   }
   hud();
 }
@@ -509,6 +516,9 @@ function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('on')
 /* ---------- flow ---------- */
 let cdShown=0,winTimer=0,rotWait=0;
 function countTick(){const n=Math.ceil(G.cd);if(n!==cdShown&&n>0){cdShown=n;banner(String(n));snd('tick')}if(G.cd<=0){G.mode='play';banner('Kreni!');snd('go');cdShown=0;G.wave=1.1}}
+/* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
+let listaOd='menu';
+function otvoriListu(){const e=document.querySelector('.scr.on');if(e&&e.id!=='board')listaOd=e.id;show('board')}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50)}
 /* položen mobitel: prije starta zamoli da se okrene uspravno */
 const isPhone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
@@ -522,8 +532,8 @@ $('#rgo').onclick=()=>{const L=rotWait||S.level;rotWait=0;startLevel(L)};
 function rotCheck(){if(rotWait&&upright()&&$('#rot').classList.contains('on')){const L=rotWait;rotWait=0;setTimeout(()=>startLevel(L),250)}}
 function start(){
   const n=$('#nm').value.trim();
-  if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
-  $('#err').textContent='';S.name=n;save();begin(S.level);
+  if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
+  $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);save();begin(S.level);
 }
 function startLevel(L){
   clearTimeout(winTimer);snd('tick');S.level=L;save();
@@ -564,7 +574,7 @@ function gameOver(){
   show('over');G.mode='menu';G.sp=1;
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;G.sp=1;show('menu');$('#nm').value=S.name;renderMenu()}
-function pause(on){if(G.mode!=='play'&&G.mode!=='count')return;gas(false);G.paused=on;show(on?'pause':'');if(on)hush();else last=performance.now()}
+function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;gas(false);G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');if(on)hush();else last=performance.now()}
 function move(d){if(G.mode!=='play'&&G.mode!=='count')return;if(G.paused||G.hold>0)return;const n=clamp(G.li+d,0,2);if(n!==G.li){G.li=n;snd('lane')}}
 $('#pz').onclick=()=>pause(true);
 $('#res').onclick=()=>pause(false);
@@ -572,9 +582,9 @@ $('#quit').onclick=()=>{G.paused=false;G.mode='ending';gameOver()};
 $('#again').onclick=()=>begin(G.level);
 $('#tomenu').onclick=toMenu;
 $('#go').onclick=start;
-const board=L=>{clearTimeout(winTimer);renderBoard(L,G.lastId);show('board')};
+const board=L=>{clearTimeout(winTimer);renderBoard(L,G.lastId);otvoriListu()};
 $('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.level);
-$('#bclose').onclick=toMenu;
+$('#bclose').onclick=()=>listaOd==='menu'?toMenu():show(listaOd);
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
@@ -617,6 +627,7 @@ C.addEventListener('pointercancel',()=>sw=null);
 const hold=(el,d)=>el.addEventListener('pointerdown',e=>{e.preventDefault();document.body.classList.add('touch');move(d)});
 hold($('#al'),-1);hold($('#ar'),1);
 let gasId=null;
+for(const t of['pointerdown','keydown'])addEventListener(t,()=>{G.dirnuo=true},true);
 $('#gas').addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType!=='mouse')document.body.classList.add('touch');gasId=e.pointerId;gas(true)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===gasId){gasId=null;gas(false)}});
 for(const q of['#gas','#al','#ar'])$(q).addEventListener('contextmenu',e=>e.preventDefault());

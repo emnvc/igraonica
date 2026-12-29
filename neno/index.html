@@ -55,7 +55,7 @@ input::placeholder{color:#77769e}
 .big:active,.sec:active,.ans:active,.ico:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .hint2{color:var(--soft);font-size:15px;margin-top:14px}
 /* igra */
-#ui{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;z-index:3;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#ui{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;z-index:3;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #ui.on{display:flex}
 #ui button{pointer-events:auto}
 #top{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:start}
@@ -138,8 +138,8 @@ ol.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol.top li.m
  <div class="toprow"><div><h1>Neno na traci</h1><p class="lead" data-t="lead"></p></div><div><label class="f" for="nm" data-t="ask"></label><input type="text" id="nm" maxlength="16" autocomplete="off"></div></div>
  <p class="err" id="err" role="alert"></p>
  <div class="lv" id="lv" role="group"></div>
- <div class="togs"><label class="tog"><input type="checkbox" id="auto"><i></i><span><span data-t="auto"></span><small data-t="auto2"></small></span></label>
- <label class="tog"><input type="checkbox" id="prac"><i></i><span><span data-t="prac"></span><small data-t="prac2"></small></span></label></div>
+ <div class="togs"><label class="tog"><input type="checkbox" id="prac"><i></i><span><span data-t="prac"></span><small data-t="prac2"></small></span></label>
+ <label class="tog"><input type="checkbox" id="auto"><i></i><span><span data-t="auto"></span><small data-t="auto2"></small></span></label></div>
  <div class="row3"><button class="big" id="go" data-t="go"></button><button class="sec" id="tb" data-t="boards"></button><a class="sec home" href="../" target="_top" data-t="exit"></a></div>
  <p class="hint2" data-t="keys"></p>
 </div></section>
@@ -279,7 +279,7 @@ x|1F389|Danas {mamo} zadaću.||Danas {mamo} domaći.`};
 let LG='bs';try{const s=localStorage.getItem('igraonica.lang');if(s==='hr'||s==='sr')LG=s}catch(e){}
 document.documentElement.lang=LG==='sr'?'sr-Latn':LG;
 const BS={
- lead:'Pomozi robotu Neni: piše li se „ne“ spojeno ili odvojeno?',ask:'Kako se zoveš?',ph:'Upiši ime',need:'Upiši svoje ime da te upišemo na listu.',
+ lead:'Pomozi robotu Neni: piše li se „ne“ spojeno ili odvojeno?',ask:'Tvoj nadimak (vide ga svi)',ph:'Upiši nadimak',need:'Upiši nadimak da te stavimo na listu.',
  lvl:'Nivo',lv:[['Glagoli','ne znam, nemam'],['Imenice i pridjevi','nesreća, nevidljiv'],['Sve pomiješano','nestati, ne vidi']],
  auto:'Sam pređi na sljedeći nivo',auto2:'Isključeno: poslije nivoa biraš šta dalje',prac:'Vježba',prac2:'Bez života i bez rang liste',
  go:'Kreni',boards:'Rang liste',exit:'Napusti igru',ok:'Jasno',pause:'Pauza',resume:'Nastavi',end:'Završi igru',again:'Igraj ponovo',change:'Promijeni nivo',close:'Zatvori',next:'Dalje',
@@ -295,7 +295,7 @@ const BS={
  faster:'Brže!',streak:'Niz',life:'+1 život',bravo:'Bravo',try:'Dobar pokušaj',won:'Nivo # je savladan!',wonAll:'Svi nivoi su savladani!',play:'Igraj nivo #',repeat:'Ponovi nivo #',
  place:'#. mjesto na listi',first:'Novi rekord! Prvo mjesto na listi!',no10:'Ovaj put nije za top 10. Probaj ponovo!',zero:'Pogodi bar jednu riječ da uđeš na listu.',pracEnd:'Vježba je završena.',
  good:'Tačnih',best:'Najduži niz',acc:'Tačnost',rep:'Zapamti:',empty:'Još nema rezultata.',top:'Top 10',pts:['bod','boda','bodova'],soon:'Sljedeći nivo kreće sam.',cv:'Robot Neno u fabrici riječi drži blok s natpisom ne iznad trake'};
-const HR=Object.assign({},BS,{need:'Upiši svoje ime da te upišemo na ljestvicu.',lvl:'Razina',lv:[['Glagoli','ne znam, nemam'],['Imenice i pridjevi','nesreća, nevidljiv'],['Sve izmiješano','nestati, ne vidi']],
+const HR=Object.assign({},BS,{need:'Upiši nadimak da te stavimo na ljestvicu.',lvl:'Razina',lv:[['Glagoli','ne znam, nemam'],['Imenice i pridjevi','nesreća, nevidljiv'],['Sve izmiješano','nestati, ne vidi']],
  lead:'Pomozi robotu Neni: piše li se „ne“ sastavljeno ili rastavljeno?',auto:'Sam prijeđi na sljedeću razinu',auto2:'Isključeno: nakon razine biraš što dalje',prac2:'Bez života i bez ljestvice',boards:'Ljestvice',again:'Igraj ponovno',change:'Promijeni razinu',
  keys:'Tipkovnica: strelica lijevo je ljepilo, strelica desno je razmak. Tablet i mobitel: dodirni gumb. Razina ima 20 riječi, a pogreška uzima život.',glue2:'piše se sastavljeno',gap2:'piše se rastavljeno',
  r1:['Kad ide razmak?','Glagol kaže što netko radi ili osjeća. Uz glagol „ne“ pišemo rastavljeno.',['ne pada','ne spava','ne volim'],1],
@@ -344,6 +344,7 @@ function deck(L){
 
 /* ---------- postavke i liste ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('ne.set',{}));S.level=clamp(S.level|0,1,3);
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const KEYS=['ne.scores.l1','ne.scores.l2','ne.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
 function addScore(L,e){const l=scores(L);l.push(e);l.sort((a,b)=>b.s-a.s||a.ts-b.ts);const t=l.slice(0,10);store.set(KEYS[L-1],t);return t.findIndex(x=>x.id===e.id)+1}
@@ -361,7 +362,7 @@ function snd(k){if(muted)return;try{
  ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
  const q={tick:[[520,.05,'square']],glue:[[260,.07,'sine',520],[520,.08,'sine',300]],gap:[[700,.05,'triangle'],[930,.09,'triangle']],ok:[[784,.07,'triangle'],[1047,.07,'triangle'],[1319,.15,'triangle']],bad:[[233,.12,'sawtooth',180],[175,.22,'sawtooth',120]],pack:[[150,.07,'square',90],[620,.07,'triangle']],up:[[523,.09,'square'],[659,.09,'square'],[784,.09,'square'],[1047,.2,'square']],over:[[440,.16,'triangle'],[349,.16,'triangle'],[262,.32,'triangle']],win:[[523,.11,'square'],[659,.11,'square'],[784,.11,'square'],[1047,.18,'square'],[784,.1,'square'],[1047,.36,'square']]}[k];
  let t=ac.currentTime;for(const[f,d,ty,f2]of q){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);const v=ty==='square'||ty==='sawtooth'?.05:.16;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);t+=d*.85}}catch(e){}}
-function setMute(){$('#mute').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#25235c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6.5" cy="18" r="2.8" fill="#25235c"/><circle cx="17.5" cy="16" r="2.8" fill="#25235c"/>'+(muted?'<path d="M3 3l18 18" stroke="#e8432a" stroke-width="3.4"/>':'')+'</svg>';$('#mute').setAttribute('aria-label',muted?T.mOff:T.mOn)}
+function setMute(){$('#mute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#25235c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#25235c"/><path d="${muted?'M17 9l5 6M22 9l-5 6':'M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12'}"/></svg>`;$('#mute').setAttribute('aria-label',muted?T.mOff:T.mOn)}
 $('#mute').onclick=()=>{muted=!muted;store.set('ne.mute',muted);setMute();if(!muted)snd('tick')};setMute();
 
 /* ---------- stanje ---------- */
@@ -485,7 +486,7 @@ function begin(L){
  $('#ui').classList.add('on');$('#sent').textContent='';$('#emo').textContent='';hud();hint('');layout();
  rule(T['r'+L],nextQ);
 }
-function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent=T.need;$('#nm').focus();return}$('#err').textContent='';S.name=n;snd('tick');begin(S.level)}
+function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent=T.need;$('#nm').focus();return}$('#err').textContent='';S.name=n;store.set('igraonica.ime',n);snd('tick');begin(S.level)}
 function card(done){const q=G.q;$('#emo').textContent=q.e;$('#sent').innerHTML=esc(q.pre)+(done?`<b class="done">${esc(q.form)}</b>`:`<span class="gap" role="img" aria-label="${T.blank}"></span>`)+esc(q.post)}
 function nextQ(){
  if(G.level===1&&!G.xCard&&G.deck.length&&G.deck[0].k==='x'){G.xCard=true;G.q=null;rule(T.rx,nextQ);return}

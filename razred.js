@@ -10,6 +10,9 @@
   if(!G||!KEY||!window.localStorage)return;
   var B='https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents';
   var LS=window.localStorage, set0=Storage.prototype.setItem, PK='razred.cekaju.'+G;
+  /* jedno ime za sve igre: ako ga još nema, uzmi ono koje je dijete već upisalo u nekoj igri */
+  try{if(!LS.getItem('igraonica.ime'))['mg','po','tm','zs','lo','mt','mb','hr','ci','vj','ma','ne','uh','pc','ms','du'].some(function(k){
+    var o=JSON.parse(LS.getItem(k+(k==='ne'?'.set':'.set2'))||'null');if(o&&o.name){set0.call(LS,'igraonica.ime',JSON.stringify(o.name));return true}})}catch(e){}
   function rd(k){try{return JSON.parse(LS.getItem(k)||'[]')||[]}catch(e){return[]}}
   function wr(k,v){try{set0.call(LS,k,JSON.stringify(v))}catch(e){}}
   function srt(a){var seen={},o=[];a.forEach(function(e){if(e&&e.id!=null&&!seen[e.id]){seen[e.id]=1;o.push(e)}});
@@ -28,8 +31,11 @@
       vrijeme:{integerValue:String(Math.round(+e.ts||Date.now()))},podaci:{stringValue:d}}}}
   function send(e){return fetch(B+'/rezultati?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(doc(e))})
     .then(function(r){if(!r.ok&&r.status!==400)throw r.status})} /* 400 = neispravan zapis, ne šalji ponovo; ostalo pokušaj kasnije */
-  function fetchTop(){return fetch(B+':runQuery?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({structuredQuery:{from:[{collectionId:'rezultati'}],where:{fieldFilter:{field:{fieldPath:'igra'},op:'EQUAL',value:{stringValue:G}}},limit:3000}})})
+  function upit(q){q.from=[{collectionId:'rezultati'}];q.where={fieldFilter:{field:{fieldPath:'igra'},op:'EQUAL',value:{stringValue:G}}};
+    return fetch(B+':runQuery?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:q})})}
+  /* čita samo najboljih 10. Za to baza treba indeks (rezultati: igra rastuće, bodovi opadajuće); dok ga nema, vrati 400 pa čitamo po starom */
+  function fetchTop(){return upit({orderBy:[{field:{fieldPath:'bodovi'},direction:'DESCENDING'}],limit:10})
+    .then(function(r){return r.status===400?upit({limit:3000}):r})
     .then(function(r){if(!r.ok)throw r.status;return r.json()})
     .then(function(rows){var out=[];(rows||[]).forEach(function(x){var f=x.document&&x.document.fields;if(!f)return;
       var e={};try{e=JSON.parse(f.podaci.stringValue)||{}}catch(_){}

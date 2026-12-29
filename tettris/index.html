@@ -10,7 +10,7 @@
 <script src="../razred.js" data-igra="tettris2" data-key="mt.scores.l2"></script>
 <script src="../razred.js" data-igra="tettris3" data-key="mt.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tettris</title>
 <meta name="claude:search" content="Dječija igra sabiranja i oduzimanja s padajućim oblicima u retro stilu starih igrica u boji. Dijete spušta oblik na broj koji daje cilj i oba nestaju. Tri nivoa: do 10, do 20 i do 100, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,6 +129,8 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{display:block;background:none
 @media(max-height:500px){.panel{padding:10px 16px}.toprow{align-items:center}h1{font-size:28px;margin:0}.lead,.lv span,.tog small{display:none}.err{min-height:0;margin:2px}input[type=text]{height:48px}.lv button{padding:5px}.lv i{font-size:16px}.lv small{font-size:13px}.togs,.row3{margin-top:8px}.big,.sec{min-height:48px}.stars svg{width:34px;height:34px}h2{margin:0 0 8px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
+@media(max-height:500px){#menu .lbl{display:none}#menu .togs{gap:0 30px;margin:4px 0 6px}#menu .toprow{margin-bottom:6px}}
 </style>
 </head>
 <body>
@@ -159,7 +161,7 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{display:block;background:none
   <div class="panel">
     <div class="toprow">
       <div><h1>Tettris</h1><p class="lead">Spusti oblik na broj koji daje tačan rezultat. Oba nestaju!</p></div>
-      <div><label class="f" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+      <div><label class="f" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="lbl" id="lvlab">Izaberi nivo</div>
@@ -275,6 +277,7 @@ function hintHTML(n,p){
 /* ---------- postavke i tri rang liste ---------- */
 const S=Object.assign({name:'',level:1,auto:false,prac:false},store.get('mt.set2',{}));S.level=clamp(S.level,1,3);
 const old=store.get('mt.set',null);if(old&&!S.name&&old.name)S.name=old.name;
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('mt.set2',S);
 const KEYS=['mt.scores.l1','mt.scores.l2','mt.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -461,7 +464,7 @@ function resolve(){
  const full=[];for(let y=0;y<RH;y++)if(G.grid[y].every(v=>v))full.push(y);
  if(full.length&&G.inLevel<GOAL){
   for(const y of full)for(let x=0;x<CW;x++){G.flash.push({x,y,l:1});burst(x+.5,y+.5,G.pc[G.grid[y][x]].col,RM?1:2)}
-  G.score+=Math.round(10*LV[G.level-1].f)*full.length;snd('row');banner('Pun red!');
+  if(G.inLevel>0)G.score+=Math.round(10*LV[G.level-1].f)*full.length; /* prije prvog tačnog odgovora red ne nosi bodove */ snd('row');banner('Pun red!');
   for(const y of full){G.grid.splice(y,1);G.grid.unshift(Array(CW).fill(0))}
   sweep();G.mode='settle';G.wait=300;hud();return;
  }
@@ -570,10 +573,13 @@ function draw(now){
 }
 
 /* ---------- petlja ---------- */
+const IDLE=25; /* toliko sekundi bez dodira, pa igra stane sama */
+for(const t of['pointerdown','pointermove','keydown'])addEventListener(t,()=>{if(G)G.idle=0},true);
 let last=performance.now();
 const REST=['resolve','settle','hold','gap','refill','ending'];
 function update(dt){
  if(G.mode==='play'&&G.cur){
+  if(!G.prac){G.idle=(G.idle||0)+dt/1000;if(G.idle>IDLE){pause(true,1);return}}
   G.cur.t+=dt;G.acc+=dt;
   if(!G.cur.hint&&G.cur.t>=(G.prac?5000:interval()*4)){G.cur.hint=true;hint(hintHTML(G.cur.n,G.cur.p))}
   if(G.prac&&G.cur.t>=10000)G.hl=G.cur.n;
@@ -630,7 +636,7 @@ function startLevel(L){
  setPart(0);addSeeds();document.body.classList.add('play');show('');hud();prob(bigTarget());hint('');layout();banner(bigTarget());last=performance.now();
 }
 function record(){
- if(G.prac||G.score<=0)return 0;lastId=Date.now()+'-'+rnd(1,1e6);
+ if(G.prac||G.score<=0||!G.inLevel)return 0;lastId=Date.now()+'-'+rnd(1,1e6);
  return addScore(G.level,{id:lastId,n:S.name,s:G.score,c:Math.min(GOAL,G.inLevel),b:G.best,l:G.level,ts:Date.now()});
 }
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
@@ -653,7 +659,7 @@ function gameOver(){
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G={mode:'menu'};document.body.classList.remove('play');renderMenu();show('menu')}
 const playing=()=>G.mode==='play'||REST.includes(G.mode);
-function pause(on){if(!playing())return;G.paused=on;G.soft=false;if(on)hush();show(on?'pause':'');last=performance.now()}
+function pause(on,sam){if(!playing())return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';G.soft=false;if(on)hush();show(on?'pause':'');last=performance.now()}
 $('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;gameOver()};
 $('#again').onclick=()=>begin(G.level);$('#tomenu').onclick=toMenu;
@@ -670,8 +676,8 @@ function renderMenu(){
 }
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.name=$('#nm').value.trim()||S.name;S.level=+b.dataset.l;save();renderMenu();snd('tick');$(`#lv [data-l="${S.level}"]`).focus()});
 $('#auto').onchange=e=>{S.auto=e.target.checked;save()};$('#prac').onchange=e=>{S.prac=e.target.checked;save()};
-function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
- $('#err').textContent='';S.name=n;save();begin(S.level)}
+function start(){const n=$('#nm').value.trim();if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
+ $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);save();begin(S.level)}
 $('#go').onclick=start;$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 
 /* ---------- upravljanje ---------- */

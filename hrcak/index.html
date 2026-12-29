@@ -11,7 +11,7 @@
 <script src="../razred.js" data-igra="hrcak2" data-key="hr.scores.l2"></script>
 <script src="../razred.js" data-igra="hrcak3" data-key="hr.scores.l3"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Super Hrčak</title>
 <meta name="claude:search" content="Dječija 16-bit platformska igra računanja. Bijeli hrčak s plavim šalom trči sam, a dijete otvara veliki prsten tačnim rezultatom: odgovor gore znači skok, odgovor dolje znači trčanje. Tri nivoa: plus i minus do 20, plus i minus do 100, množenje i dijeljenje, po 20 tačnih, uz tri brzine, pomoć, vježbu bez života i tri rang liste. Za laptop, tablet i telefon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,7 +131,7 @@ ol.top li.empty{display:block;background:none;color:var(--mut);text-align:center
 }
 @media(max-height:500px){
  .panel{padding:16px 22px}.lead,.keys,.lv span,.tog small{display:none}h1{font-size:28px;margin:0}h2{font-size:22px;margin:0 0 6px}.err{min-height:0;margin:3px 0}
- .toprow{align-items:center}.toprow .lbl{display:none}input[type=text]{height:46px}.lv button{padding:5px 8px}.lv i{font-size:22px}.lv small{font-size:20px}.lv b{line-height:1.1}
+ .toprow{align-items:center}.toprow .lbl{font-size:15px;margin:0 0 2px}input[type=text]{height:46px}.lv button{padding:5px 8px}.lv i{font-size:22px}.lv small{font-size:20px}.lv b{line-height:1.1}
  .togs,.row3{margin-top:8px}.tog{min-height:44px;font-size:17px}.big,.sec{min-height:46px;font-size:18px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
  .stars img{width:32px}.stars{margin-bottom:4px}.score{font-size:32px}.stats{margin:6px 0}.stats div{padding:3px 10px}.stats b{font-size:20px}.msg{margin:4px 0;font-size:17px}
@@ -139,6 +139,8 @@ ol.top li.empty{display:block;background:none;color:var(--mut);text-align:center
  .pad{width:92px;height:92px;bottom:10px}.rotpic{margin:6px 0 10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}body.wait .pad:not(.on){animation:none}}
+html,body{touch-action:manipulation}canvas,.pad,#gas{touch-action:none}button,input,a,label{touch-action:manipulation}
+@media(max-width:700px),(max-height:500px){#stats{font-size:21px;gap:9px}#prog{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -162,7 +164,7 @@ ol.top li.empty{display:block;background:none;color:var(--mut);text-align:center
  <div class="panel">
   <div class="toprow">
    <div><h1>Super Hrčak</h1><p class="lead">Hrčak trči sam. Ako je tačan odgovor gore, skoči. Ako je dolje, pusti ga da trči.</p></div>
-   <div><label class="lbl" for="nm">Kako se zoveš?</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši ime"></div>
+   <div><label class="lbl" for="nm">Tvoj nadimak (vide ga svi)</label><input type="text" id="nm" maxlength="16" autocomplete="off" placeholder="Upiši nadimak"></div>
   </div>
   <p class="err" id="err" role="alert"></p>
   <div class="lv" id="lv" role="group" aria-label="Izaberi nivo"></div>
@@ -439,6 +441,7 @@ function hintHTML(p,done){
 
 /* ================= postavke i liste ================= */
 const S=Object.assign({name:store.get('hr.name',''),level:1,auto:false,prac:false},store.get('hr.set2',{}));S.level=clamp(S.level,1,3);
+S.name=store.get('igraonica.ime','')||S.name; /* jedno ime za sve igre */
 const save=()=>store.set('hr.set2',S);
 const KEYS=['hr.scores.l1','hr.scores.l2','hr.scores.l3'];
 const scores=L=>store.get(KEYS[L-1],[]);
@@ -624,8 +627,10 @@ function ring(o){
   if(G.ringSum%BON===0&&!G.prac&&G.lives<5){G.lives++;pop('+1 život',G.px,G.py-40,'#8CFF5A');sfx('level')}}
  hud();
 }
+/* dva zadatka zaredom bez ijednog dodira, a zadnji pogrešan: dijete nije tu, pa igra stane */
 function takeBub(o){
  const g=o.gate;if(g.taken||!g.p)return;g.taken=o;
+ G.afk=G.dirnuo?0:(G.afk||0)+1;G.dirnuo=false;
  g.bubs.forEach(b=>{b.used=true;if(b!==o)b.fade=1});o.popT=1;
  G.deck.shift();G.showQ=false;$('#q').textContent=g.p.full;
  if(o.good){
@@ -638,6 +643,7 @@ function takeBub(o){
   pop(G.prac?'Nije '+o.v:'-1 život',o.x,o.y-26,'#ffb0a6');
   $('#q').className='bad';setHint(hintHTML(g.p,1));
   G.deck.splice(Math.min(2,G.deck.length),0,g.p); /* isti zadatak se vrati poslije dva druga */
+  if(!G.prac&&G.lives>0&&G.afk>1){G.afk=0;const ova=G;setTimeout(()=>{if(G===ova)pause(true,1)},900)}
  }
  hud();
 }
@@ -780,6 +786,9 @@ function loop(t){
 
 /* ================= sučelje ================= */
 let winTimer=0,rotWait=0;
+/* Zatvori na rang listi vraća na ekran s kojeg je otvorena */
+let listaOd='menu';
+function otvoriListu(){const e=document.querySelector('.scr.on');if(e&&e.id!=='board')listaOd=e.id;show('board')}
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50);else if(!id&&document.activeElement)document.activeElement.blur()}
 function renderMenu(){
  $('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>Nivo ${i+1}</b><i>${l.n}</i><span>${l.d}</span><small>${l.ex}</small></button>`).join('');
@@ -796,18 +805,18 @@ function rotCheck(){if(rotWait&&flat()&&$('#rot').classList.contains('on')){cons
 $('#rgo').onclick=()=>{const L=rotWait||S.level;rotWait=0;startLevel(L)};
 function start(){
  const n=$('#nm').value.trim();
- if(!n){$('#err').textContent='Upiši svoje ime da te stavimo na listu.';$('#nm').focus();return}
+ if(!n){$('#err').textContent='Upiši nadimak da te stavimo na listu.';$('#nm').focus();return}
  if(!ready)return;
- $('#err').textContent='';S.name=n;save();ac();begin(S.level);
+ $('#err').textContent='';S.name=n;store.set('igraonica.ime',n);save();ac();begin(S.level);
 }
 $('#go').onclick=start;$('#nm').onkeydown=e=>{if(e.key==='Enter')start()};
 $('#again').onclick=()=>begin(G.lv);
 function toMenu(){clearTimeout(winTimer);rotWait=0;G=null;renderMenu();show('menu')}
-$('#tomenu').onclick=toMenu;$('#bclose').onclick=toMenu;
-const board=L=>{clearTimeout(winTimer);renderBoard(L);show('board')};
+$('#tomenu').onclick=toMenu;$('#bclose').onclick=()=>listaOd==='menu'?toMenu():show(listaOd);
+const board=L=>{clearTimeout(winTimer);renderBoard(L);otvoriListu()};
 $('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.lv);
 const active=()=>G&&G.st!=='over'&&G.st!=='win';
-function pause(on){if(!active()||G.paused===on)return;G.paused=on;inp.down=false;if(on)hush();show(on?'pause':'')}
+function pause(on,sam){if(!active()||G.paused===on)return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';inp.down=false;if(on)hush();show(on?'pause':'')}
 $('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;gameOver()};
 addEventListener('blur',()=>pause(true));
@@ -828,6 +837,7 @@ $('#say').onclick=()=>{
 };
 
 /* ================= komande ================= */
+for(const t of['pointerdown','keydown'])addEventListener(t,()=>{if(G)G.dirnuo=true},true);
 const playing=()=>active()&&!G.paused;
 function doJump(){if(!playing()||G.st==='count')return;ac();if(G.st==='wait')runOn();inp.jumpBuf=.14}
 function doDown(){if(!playing())return;if(G.st==='wait')runOn();else inp.down=true}
