@@ -52,7 +52,6 @@ button{cursor:pointer;border:0;padding:0;background:none}
 #t2{font-size:42px;line-height:1.1;white-space:nowrap}
 #t2.txt{font-size:30px}
 #prob.ok{background-color:#cdeec6}
-#say{pointer-events:auto;width:60px;height:60px;display:grid;place-items:center;background-color:var(--yel);flex:none}
 #tray{display:flex;justify-content:center;gap:14px;align-items:stretch;pointer-events:auto}
 #tray.hide{display:none}
 .opt{position:relative;padding:12px 14px 8px;min-width:92px;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:rotate(var(--r,0deg));transition:opacity .4s}
@@ -132,7 +131,7 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{color:var(--mut);font-weight:
  .lv{grid-template-columns:1fr;gap:10px}.lv button{display:grid;grid-template-columns:1fr auto;text-align:left;padding:8px 14px;align-items:center}.lv b,.lv i,.lv span.d{grid-column:1}.lv b{line-height:1}.lv i{font-size:24px}.lv small{grid-column:2;grid-row:1/4;font-size:26px;margin:0}
  .togs{gap:0 26px;margin-top:8px}.row3{flex-wrap:wrap;gap:10px}.row3 .big{flex:1 1 100%}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
- #pm{top:108px;gap:8px}#prog .bar{width:110px}#t2{font-size:36px}#t2.txt{font-size:22px}#t1{font-size:16px}#prob{padding:6px 16px 8px}#say{width:52px;height:52px}
+ #pm{top:108px;gap:8px}#prog .bar{width:110px}#t2{font-size:36px}#t2.txt{font-size:22px}#t1{font-size:16px}#prob{padding:6px 16px 8px}
  #tray{gap:10px}.opt{min-width:84px}#hint{font-size:21px}#lives svg{width:22px;height:20px}#gas{width:112px;height:112px;font-size:26px}
 }
 @media(max-height:500px){
@@ -145,7 +144,7 @@ ol.top li.me{background:var(--yel)}ol.top li.empty{color:var(--mut);font-weight:
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}.stars svg{width:36px;height:36px}#win h2{font-size:20px}.bigs{font-size:40px}.stats{margin:6px 0}.stats div{padding:3px 10px}
  #pm{top:8px;gap:7px}#prog{font-size:14px;padding:3px 10px}#prog .bar{width:70px;height:10px}
  #score{font-size:20px;padding:4px 12px}#lvl{font-size:14px;padding:3px 10px}
- #prob{min-height:44px;padding:2px 16px 4px;flex-direction:row;align-items:center;gap:10px}#t1{font-size:16px;max-width:120px;line-height:1.1}#t2{font-size:28px}#t2.txt{font-size:20px}#say{width:46px;height:46px}
+ #prob{min-height:44px;padding:2px 16px 4px;flex-direction:row;align-items:center;gap:10px}#t1{font-size:16px;max-width:120px;line-height:1.1}#t2{font-size:28px}#t2.txt{font-size:20px}
  .opt{min-height:66px;padding:7px 12px 4px;gap:3px}.opt .pl{height:14px}.opt .lb{font-size:25px}#hint{font-size:18px;padding:3px 14px}
  #lives{padding:4px 7px;min-height:44px}#lives svg{width:19px;height:17px}.ib{width:44px;height:44px}.tr{gap:5px}#gas{width:100px;height:100px;font-size:24px}
 }
@@ -162,7 +161,7 @@ html,body{touch-action:manipulation}canvas,.pad,#gas{touch-action:none}button,in
  <div class="tr"><div id="lives" class="pp" role="img"></div><button class="pp ib" id="mute" aria-label="Zvuk"></button><button class="pp ib" id="pz" aria-label="Pauza"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2h6v18H2zM12 2h6v18h-6z" fill="#2b2b2b"/></svg></button></div>
  <div id="pm">
   <div id="prog" class="pp"><span id="progt">0/20</span><div class="bar"><i></i></div></div>
-  <div class="q"><div id="prob" class="pp" aria-live="polite"><div id="t1"></div><div id="t2"></div></div><button class="pp" id="say" aria-label="Pročitaj zadatak naglas"><svg width="38" height="36" viewBox="0 0 38 36" aria-hidden="true"><path d="M3 3h32v22H18l-9 9v-9H3z" fill="#2b2b2b"/><path d="M10 12h4v4h-4zM17 12h4v4h-4zM24 12h4v4h-4z" fill="#f2c230"/></svg></button></div>
+  <div class="q"><div id="prob" class="pp" aria-live="polite"><div id="t1"></div><div id="t2"></div></div></div>
   <div id="tray" class="hide" role="group" aria-label="Ponuđene daske"></div>
   <div id="hint" aria-live="polite"></div>
  </div>
@@ -270,7 +269,7 @@ function build(t){
   far=pick([d-3,d-2,d+2,d+3].filter(v=>v>1&&Math.abs(v-near)>1));
   ok=m(d);near=m(near);far=m(far);
   b.t1=`Most je dug ${L} m. Treba ${k} ${k<5?'iste daske':'istih dasaka'}.`;
-  b.q=`${L} : ${k} = ?`;b.full=`${L} : ${k} = ${d}`;b.say=`${L} podijeljeno sa ${k}. Koliko je to?`;
+  b.q=`${L} : ${k} = ?`;b.full=`${L} : ${k} = ${d}`;
   b.hint=`${k} × ? = ${L}`;b.done=`${k} × ${d} = ${L}`;
  }else if(t.kind==='frac'){
   const{a,n}=t,f=(p,q)=>({v:p/q,lab:'',html:fr(p,q),len:p/q}),dif=(x,y)=>Math.abs(x.v-y.v)>1e-6;
@@ -281,7 +280,6 @@ function build(t){
   const fs=a===1?[2,3,4,5,6,8].map(q=>f(1,q)).filter(o=>Math.abs(1/o.v-n)>1):[f(1,n),f(a,n+1),f(a,n+2),f(a-1,n)];
   far=(a===1?shuffle(fs):fs).find(o=>o.v<1&&dif(o,ok)&&dif(o,near));
   b.t1='Prebroji jednake dijelove mosta.';b.q='Koji dio fali?';b.txt=1;b.full=fr(a,n)+' '+ime(a,n);
-  b.say='Prebroji jednake dijelove mosta. Koji dio fali?';
   b.hint=`Dijelova: ${n}. Fali: ${a}.`;b.done=`Fali ${a} od ${n}`;
  }else{
   const{a,n,m}=t,L=n*m,x=a*m,o=v=>({v,lab:v+' m',html:v+' m',len:v/L});b.L=L;
@@ -289,7 +287,6 @@ function build(t){
   far=[L-x,x+3,x+4].find(v=>v!==x&&v!==near&&Math.abs(v-x)>1);
   near=o(near);far=o(far);
   b.t1=`Most je dug ${L} m. Fali ${ime(a,n)}.`;b.q=`${fr(a,n)} od ${L} = ?`;b.full=`${fr(a,n)} od ${L} = ${x}`;
-  b.say=`Most je dug ${L} metara. Koliko je ${ime(a,n)} od ${L}?`;
   b.hint=a===1?`${L} : ${n} = ?`:`${L} : ${n} = ${m}, pa ${a} × ${m} = ?`;b.done=a===1?`${L} : ${n} = ${x}`:`${L} : ${n} = ${m}, pa ${a} × ${m} = ${x}`;
  }
  b.opts=shuffle([ok,near,far]);b.ok=b.opts.indexOf(ok);b.far=b.opts.indexOf(far);
@@ -465,7 +462,7 @@ const curBridge=()=>G.cur;
 function setBridge(b){
  G.cur=b;b.t=0;const T=b.task;
  $('#t1').textContent=T.t1;$('#t2').innerHTML=T.q;$('#t2').classList.toggle('txt',!!T.txt);$('#prob').classList.remove('ok');
- hint('');$('#tray').classList.add('hide');$('#say').style.visibility='';hud();
+ hint('');$('#tray').classList.add('hide');hud();
  const ks=T.kind==='div'&&LV[0][G.level-1].ks;
  if(ks&&T.k>G.maxK){const first=!G.maxK;G.maxK=T.k;setTimeout(()=>{if(alive())banner((first?'Drži GAS! Dijeli sa ':'Dijeli sa ')+T.k)},first?150:300)}
 }
@@ -544,7 +541,7 @@ function record(){
 }
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
 let winTimer=0;
-function endHud(){release();hush();$('#hud').classList.remove('on')}
+function endHud(){release();$('#hud').classList.remove('on')}
 function levelDone(){
  if(G.state!=='ride')return;
  G.state='win';if(!G.prac)G.score+=G.lives*25;const rank=record(),L=G.level,g=G;
@@ -586,7 +583,7 @@ function toMenu(){clearTimeout(winTimer);rotWait=0;G=null;$('#hud').classList.re
 $('#tomenu').onclick=toMenu;$('#bclose').onclick=()=>listaOd==='menu'?toMenu():show(listaOd);
 const board=()=>{clearTimeout(winTimer);boardM=S.mode;boardL=S.level;renderBoard();otvoriListu()};
 $('#tb').onclick=$('#wtb').onclick=$('#otb').onclick=board;
-function pause(on){if(!alive()||G.paused===on)return;G.paused=on;show(on?'pause':'');if(on){release();hush()}}
+function pause(on){if(!alive()||G.paused===on)return;G.paused=on;show(on?'pause':'');if(on)release()}
 $('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;gameOver()};
 const ICO=m=>`<svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M2 8h5l7-6v20l-7-6H2z" fill="#2b2b2b"/>${m?'<path d="M17 8l7 8M24 8l-7 8" stroke="#cf3522" stroke-width="3"/>':'<path d="M17 7q4 5 0 10M20 3q7 9 0 18" fill="none" stroke="#2b2b2b" stroke-width="2.500"/>'}</svg>`;
@@ -601,12 +598,6 @@ $('#op').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.level=+b.dataset.l;save();renderMenu();sfx('tick');$(`#lv [data-l="${S.level}"]`).focus()});
 $('#auto').onchange=()=>{S.auto=$('#auto').checked;save()};$('#prac').onchange=()=>{S.prac=$('#prac').checked;save()};
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-const TTS=window.speechSynthesis;
-function hush(){if(TTS)TTS.cancel()}
-function voice(){const v=TTS.getVoices();return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(TTS)TTS.getVoices();else $('#say').style.display='none';
-$('#say').onclick=()=>{if(!G||!G.cur||!TTS)return;hush();const u=new SpeechSynthesisUtterance(G.cur.task.say),v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);$('#say').blur()};
 
 /* ---------- upravljanje: samo gas ---------- */
 const held=new Set();

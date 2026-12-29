@@ -13,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Podvodno oduzimanje</title>
-<meta name="claude:search" content="Dječija igra oduzimanja pod morem: dijete upravlja žutom podmornicom i skuplja morsko biće s tačnim rezultatom, a izbjegava pogrešne. Tri nivoa po 20 zadataka (do 20, do 100 bez prelaza, do 100 s prelazom), pomoć, izgovor zadatka, vježba bez života, tri top 10 liste. Naziv igre: Podvodno oduzimanje. Ručno slikana tiki pozadina i 3D morska bića, za laptop i tablet.">
+<meta name="claude:search" content="Dječija igra oduzimanja pod morem: dijete upravlja žutom podmornicom i skuplja morsko biće s tačnim rezultatom, a izbjegava pogrešne. Tri nivoa po 20 zadataka (do 20, do 100 bez prelaza, do 100 s prelazom), pomoć, vježba bez života, tri top 10 liste. Naziv igre: Podvodno oduzimanje. Ručno slikana tiki pozadina i 3D morska bića, za laptop i tablet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -110,8 +110,6 @@ ol.top li.me{background:var(--sun)}ol.top li.me small{color:var(--ink)}
 #prob::after{content:"";position:absolute;left:50%;bottom:-16px;width:18px;height:18px;background:inherit;border-right:5px solid var(--ink);border-bottom:5px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
 #qb.dn #prob::after{bottom:auto;top:-16px;transform:translateX(-50%) rotate(225deg)}
 #prob.ok{background:#BFF5DA}
-#say{pointer-events:auto;width:50px;height:50px;border-radius:50%;background:var(--sun);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
-#say:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #hint{position:fixed;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;display:none;max-width:94vw;text-align:center;border-radius:20px;padding:6px 18px 8px;background:rgba(229,248,251,.94);border:4px dashed var(--ink);font-weight:600;font-size:clamp(17px,2.4vw,22px)}
 #hint .dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:4px}
 #hint .dots i{width:20px;height:20px;border-radius:50%;background:var(--coral);border:3px solid var(--ink);position:relative;flex:none}
@@ -152,7 +150,7 @@ html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulati
   <div id="mid"><div class="pill" id="prog"><span id="progt">0/20</span><div class="bar"><i></i></div></div></div>
   <div class="r"><div class="pill" id="lives" role="img" aria-label="Životi"></div><button class="pill" id="mute" aria-label="Zvuk"></button><button class="pill" id="pz" aria-label="Pauza"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><rect x="2" y="2" width="6" height="20" rx="2" fill="#1A2340"/><rect x="14" y="2" width="6" height="20" rx="2" fill="#1A2340"/></svg></button></div>
 </div>
-<div id="qb"><div id="prob" aria-live="polite"></div><button id="say" aria-label="Pročitaj zadatak naglas"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 3h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 6v-6H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#1A2340"/><path d="M8 10.500h.1M13 10.500h.1M18 10.500h.1" stroke="#FFD23F" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+<div id="qb"><div id="prob" aria-live="polite"></div></div>
 <div id="hint" aria-live="polite"></div>
 <div id="fix"><span id="fixt"></span></div>
 <div id="streak"></div>
@@ -702,7 +700,7 @@ function record(){
   const id=Date.now()+'-'+Math.floor(R()*1e6);
   return{id,rank:addScore(G.level,{id,n:S.name,s:G.score,c:G.inLevel,b:G.best,l:G.level,ts:Date.now()})};
 }
-function endHud(){$('#hud').classList.remove('on');$('#streak').style.display='none';hint(0);$('#fix').style.display='none';if(window.speechSynthesis)speechSynthesis.cancel()}
+function endHud(){$('#hud').classList.remove('on');$('#streak').style.display='none';hint(0);$('#fix').style.display='none';}
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
 function levelDone(){
   if(G.mode!=='play')return;
@@ -733,7 +731,7 @@ function gameOver(){
   G.planets=[];G.prob=null;G.wave=.5;G.mode='menu';
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;G.prob=null;show('menu');$('#nm').value=S.name;renderMenu()}
-function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');if(!on)last=performance.now();if(on&&window.speechSynthesis)speechSynthesis.cancel()}
+function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');if(!on)last=performance.now();}
 $('#pz').onclick=()=>pause(true);
 $('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;G.mode='ending';gameOver()};
@@ -747,16 +745,6 @@ $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-function voice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}else $('#say').style.display='none';
-function say(){
-  if(!G.prob||!window.speechSynthesis)return;
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(`${G.prob.a} minus ${G.prob.b}. Koliko je to?`);
-  const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;speechSynthesis.speak(u);
-}
-$('#say').onclick=e=>{e.stopPropagation();say()};
-$('#say').addEventListener('pointerdown',e=>e.stopPropagation());
 
 /* meni */
 function renderMenu(){

@@ -52,7 +52,6 @@ input[type=text]::placeholder{color:#8f82c0}
 .row3{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}.row3 .big{flex:2 1 260px;margin:0}.row3 .sec{flex:1 1 150px;margin:0;min-height:70px}
 #mid{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 #midrow{display:flex;align-items:center;gap:10px}
-#say{pointer-events:auto;width:54px;height:54px;justify-content:center;padding:0;font-size:22px}
 #prog{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--lime);font-size:18px}
 #prog .bar{width:min(300px,42vw);height:16px;border-radius:99px;background:#120838;box-shadow:inset 2px 3px 6px rgba(0,0,0,.6);overflow:hidden}
 #prog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7dff4d,#22f0ff);box-shadow:0 0 12px #7dff4d;transition:width .4s cubic-bezier(.3,1.4,.5,1)}
@@ -145,7 +144,7 @@ html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulati
 
 <div id="hud">
   <div class="l"><div class="pill sc" id="scp"><span aria-hidden="true">★</span><b id="score">0</b></div><div class="pill lvl" id="lvl">Nivo 1</div></div>
-  <div id="mid"><div id="midrow"><div class="pill" id="prob" aria-live="polite"></div><button class="pill" id="say" aria-label="Pročitaj zadatak naglas"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 3h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-6 6v-6H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#fff"/><path d="M8 10.500h.1M13 10.500h.1M18 10.500h.1" stroke="#22154f" stroke-width="3" stroke-linecap="round"/></svg></button></div><div id="prog"><div class="bar"><i></i></div><span id="progt">0 / 20</span></div></div>
+  <div id="mid"><div id="midrow"><div class="pill" id="prob" aria-live="polite"></div></div><div id="prog"><div class="bar"><i></i></div><span id="progt">0 / 20</span></div></div>
   <div class="r"><div class="pill" id="lives" aria-label="Životi"></div><button class="pill" id="mute" aria-label="Zvuk"></button><button class="pill" id="pz" aria-label="Pauza">❚❚</button></div>
 </div>
 <div id="hint" aria-live="polite"></div>
@@ -622,7 +621,7 @@ function gameOver(){
   G.planets=[];G.wave=.5;G.mode='menu';
 }
 function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;show('menu');$('#nm').value=S.name;renderMenu()}
-function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');if(!on)last=performance.now();if(on&&window.speechSynthesis)speechSynthesis.cancel()}
+function pause(on,sam){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';show(on?'pause':'');if(!on)last=performance.now();}
 $('#pz').onclick=()=>pause(true);
 $('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;G.mode='ending';gameOver()};
@@ -636,15 +635,6 @@ $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-function voice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}else $('#say').style.display='none';
-function say(){
-  if(!G.prob||!window.speechSynthesis)return;
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(`${G.prob.a} plus ${G.prob.b}. Koliko je to?`);
-  const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;speechSynthesis.speak(u);
-}
-$('#say').onclick=e=>{e.stopPropagation();say()};
 
 /* menu controls */
 function renderMenu(){

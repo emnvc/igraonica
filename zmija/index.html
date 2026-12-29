@@ -78,7 +78,6 @@ input[type=text]:focus{outline:none;background:rgba(255,228,92,.45)}
 #prob{font-size:clamp(38px,5vw,54px);line-height:1.1;padding:2px 26px;background:#fff;border:3px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;white-space:nowrap}
 #prob b{font-weight:400;color:var(--grn)}
 #prob.ok{background:#d9f2dc}
-#say{pointer-events:auto;background:var(--hl);width:54px;height:54px}
 #hint{text-align:center;font-size:25px;line-height:32px;height:34px;margin-top:4px;color:var(--blu);white-space:nowrap}
 #hint .d{display:inline-block;width:17px;height:17px;border-radius:50%;background:#58B368;margin:0 2px;vertical-align:-2px}#hint .d.b{background:#d8648e}#hint .gp{margin:0 5px}
 #pad{position:fixed;z-index:3;display:none;pointer-events:none;width:200px;height:200px}
@@ -115,10 +114,10 @@ ol.top li.empty{display:block;color:var(--mut)}
  .lv{grid-template-columns:1fr;gap:10px}.lv button{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;text-align:left;padding:4px 18px}.lv i{font-size:28px;line-height:1}.lv b{font-size:19px;line-height:1}.lv small{grid-column:2;grid-row:1/4;margin:0}
  .row3{flex-wrap:wrap;gap:8px}.row3 .big{flex:1 1 100%;min-height:56px}.row3 .sec{font-size:21px;min-height:46px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}.stats{grid-template-columns:1fr 1fr}
- #hud{padding-left:12px;padding-right:12px}#hud .top{gap:10px}#lvl{display:none}#sc{font-size:22px}#lives{font-size:26px;letter-spacing:0}.ib{width:44px;height:44px}#prog{order:-1;flex:none;min-width:0;font-size:22px}#prog .bar{display:none}#prob{font-size:38px}#say{width:48px;height:48px}#hint{font-size:22px;height:30px;line-height:28px;margin-top:2px}#hint .d{width:14px;height:14px;margin:0 1.5px}}
+ #hud{padding-left:12px;padding-right:12px}#hud .top{gap:10px}#lvl{display:none}#sc{font-size:22px}#lives{font-size:26px;letter-spacing:0}.ib{width:44px;height:44px}#prog{order:-1;flex:none;min-width:0;font-size:22px}#prog .bar{display:none}#prob{font-size:38px}#hint{font-size:22px;height:30px;line-height:28px;margin-top:2px}#hint .d{width:14px;height:14px;margin:0 1.5px}}
 @media(max-height:500px){.panel{padding-top:10px;padding-bottom:10px}.lead,.keys,.lv span,.tog small{display:none}.toprow h1{font-size:34px;margin:0}input[type=text]{height:46px}label.f{font-size:19px;margin:0}.err{min-height:0;margin:2px}.lv button{padding:4px}.lv i,.lv small{font-size:22px;margin:0}.togs,.row3{margin-top:6px}.tog{min-height:44px}.big,.sec{min-height:48px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}.stars{font-size:36px}
- #hud .q{position:absolute;left:0;right:0;top:4px;margin:0;pointer-events:none}#prog{flex:none;width:110px}#prog .bar{display:none}#hud .top{min-height:50px}#prob{font-size:34px}#say{width:44px;height:44px}.ib{width:44px;height:44px}#lives{font-size:22px;letter-spacing:0}#hint{height:28px;line-height:26px;font-size:21px;margin:0}}
+ #hud .q{position:absolute;left:0;right:0;top:4px;margin:0;pointer-events:none}#prog{flex:none;width:110px}#prog .bar{display:none}#hud .top{min-height:50px}#prob{font-size:34px}.ib{width:44px;height:44px}#lives{font-size:22px;letter-spacing:0}#hint{height:28px;line-height:26px;font-size:21px;margin:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulation}
@@ -137,7 +136,7 @@ html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulati
       <button class="ib" id="mute" aria-label="Zvuk"></button>
       <button class="ib" id="pz" aria-label="Pauza"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M3 2 Q4 10 3 18 M13 2 Q14 10 13 18" stroke="#2F3640" stroke-width="4" stroke-linecap="round" fill="none"/></svg></button></div>
   </div>
-  <div class="q"><div id="prob" aria-live="polite"></div><button class="ib" id="say" aria-label="Pročitaj zadatak naglas"><svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><path d="M4 4 Q15 1 26 4 Q29 11 25 18 Q18 20 13 19 L7 25 L8 18 Q3 17 3 11 Z" fill="#fff" stroke="#2F3640" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 11h.1M15 11h.1M20 11h.1" stroke="#2F3640" stroke-width="3.5" stroke-linecap="round"/></svg></button></div>
+  <div class="q"><div id="prob" aria-live="polite"></div></div>
   <div id="hint" aria-live="polite"></div>
 </div>
 <div class="sr" id="sro" aria-live="polite"></div>
@@ -500,7 +499,7 @@ function startLevel(n){
   G.prob=G.deck[0];G.v=G.prob.a;showProb(false);hint('Pojedi jabuku s tačnim rezultatom');hud();
   show('');$('#hud').classList.add('on');if(touch)$('#pad').classList.add('on');layout();placeSnake(3);banner('3','#2F6FB8');
 }
-function endHud(){$('#hud').classList.remove('on');$('#pad').classList.remove('on');G.after=null;G.held=-1;G.tiles=[];hush()}
+function endHud(){$('#hud').classList.remove('on');$('#pad').classList.remove('on');G.after=null;G.held=-1;G.tiles=[]}
 function record(){
   if(G.prac||G.score<=0)return 0;
   G.lastId=Date.now()+'-'+Math.floor(R()*1e6);
@@ -531,7 +530,7 @@ function toMenu(){clearTimeout(winTimer);rotWait=0;G.mode='menu';G.fw=0;G.parts=
 let listaOd='menu';
 function otvoriListu(){const e=document.querySelector('.scr.on');if(e&&e.id!=='board')listaOd=e.id;show('board')}
 function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);const f={pause:'#res',over:'#again',board:'#bclose',win:'#wnext',rot:'#rgo'}[id];if(f)setTimeout(()=>$(f).focus({preventScroll:true}),50)}
-function pause(on){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.held=-1;show(on?'pause':'');if(on)hush();else{if(document.activeElement)document.activeElement.blur();last=performance.now()}}
+function pause(on){if(G.mode!=='play'&&G.mode!=='count')return;G.paused=on;G.held=-1;show(on?'pause':'');if(!on){if(document.activeElement)document.activeElement.blur();last=performance.now()}}
 $('#pz').onclick=()=>pause(true);
 $('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;gameOver()};
@@ -545,15 +544,6 @@ $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 addEventListener('blur',()=>pause(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-const TTS=window.speechSynthesis;
-function hush(){if(TTS)TTS.cancel()}
-function voice(){const v=TTS.getVoices();return v.find(x=>/^bs/i.test(x.lang))||v.find(x=>/^hr/i.test(x.lang))||v.find(x=>/^sr.*latn/i.test(x.lang))||v.find(x=>/^sr/i.test(x.lang))||null}
-if(TTS)TTS.getVoices();else $('#say').style.display='none';
-$('#say').onclick=()=>{
-  $('#say').blur();if(!G.prob||!TTS)return;hush();const u=new SpeechSynthesisUtterance(`${G.prob.a} plus ${G.prob.b}. Koliko je to?`);
-  const v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);
-};
 
 function renderMenu(){
   $('#lv').innerHTML=LV.map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${S.level===i+1}"><b>Nivo ${i+1}</b><i>${l.n}</i><span>${l.d}</span><small>${l.ex}</small></button>`).join('');

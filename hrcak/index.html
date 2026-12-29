@@ -44,7 +44,6 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 #q{background:var(--gold);color:var(--navy);border:4px solid var(--navy);box-shadow:inset 0 -5px 0 var(--gold2),inset 0 4px 0 #fff3a6;padding:9px 24px 13px;font:700 clamp(30px,4.4vw,48px)/1 var(--w);white-space:nowrap;text-align:center}
 #q.ok{background:#4fd13a;box-shadow:inset 0 -5px 0 #2a8f1e,inset 0 4px 0 #9cff8a}
 #q.bad{background:#ff8d7c;box-shadow:inset 0 -5px 0 #b8322a,inset 0 4px 0 #ffc2b9}
-#say{pointer-events:auto;flex:none;width:54px;height:54px}
 #hint{display:none;background:#e8f8ff;color:var(--navy);border:3px solid var(--navy);padding:7px 14px;font:600 clamp(17px,2vw,22px)/1.2 var(--w);text-align:center}
 #hint.on{display:block}
 .dots{display:flex;gap:4px;justify-content:center}
@@ -135,7 +134,7 @@ ol.top li.empty{display:block;background:none;color:var(--mut);text-align:center
  .togs,.row3{margin-top:8px}.tog{min-height:44px;font-size:17px}.big,.sec{min-height:46px;font-size:18px}
  .tabs{display:flex}.cols3{grid-template-columns:1fr}.col3{display:none}.col3.on{display:block}
  .stars img{width:32px}.stars{margin-bottom:4px}.score{font-size:32px}.stats{margin:6px 0}.stats div{padding:3px 10px}.stats b{font-size:20px}.msg{margin:4px 0;font-size:17px}
- #pm{gap:5px}#prog{font-size:11px}#prog .bar{height:12px;width:110px}#q{font-size:28px;padding:5px 16px 9px}#say{width:46px;height:46px}#hint{font-size:16px;padding:4px 10px}.dots i{width:12px;height:12px}.dots i.x::before,.dots i.x::after{top:3px;height:2px}.dots{gap:3px}
+ #pm{gap:5px}#prog{font-size:11px}#prog .bar{height:12px;width:110px}#q{font-size:28px;padding:5px 16px 9px}#hint{font-size:16px;padding:4px 10px}.dots i{width:12px;height:12px}.dots i.x::before,.dots i.x::after{top:3px;height:2px}.dots{gap:3px}
  .pad{width:92px;height:92px;bottom:10px}.rotpic{margin:6px 0 10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}body.wait .pad:not(.on){animation:none}}
@@ -150,7 +149,7 @@ html,body{touch-action:manipulation}canvas,.pad,#gas{touch-action:none}button,in
  <div id="stats"><div class="sc" id="hs">0</div><div class="rg"><img id="ri" alt="Prstenovi"><span id="hr">0</span></div></div>
  <div id="pm">
   <div id="prog"><div class="bar"><i></i></div><span id="progt">0/20</span></div>
-  <div class="qr"><div id="q" aria-live="polite"></div><button class="tb" id="say" aria-label="Pročitaj zadatak naglas"><svg width="34" height="34" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 3h8v5H6v1H5v1H4V8H2z" fill="#14122a"/><path d="M4 5h1v1H4zM6 5h1v1H6zM8 5h1v1H8z" fill="#ffd700"/></svg></button></div>
+  <div class="qr"><div id="q" aria-live="polite"></div></div>
   <div id="hint" aria-live="polite"></div>
  </div>
  <div id="right"><div id="lives" role="img" aria-label="Životi"></div><div id="tools"><button class="tb" id="mute"></button><button class="tb" id="pz" aria-label="Pauza"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2h6v18H2zM12 2h6v18h-6z" fill="#14122a"/></svg></button></div></div>
@@ -666,7 +665,7 @@ function record(){
  return addScore(G.lv,{id:lastId,n:S.name,s:G.score,c:G.correct,b:G.best,l:G.lv,ts:Date.now()});
 }
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
-function endHud(){setWait(false);hush();$('#hud').classList.remove('on');$('#toast').classList.remove('on')}
+function endHud(){setWait(false);$('#hud').classList.remove('on');$('#toast').classList.remove('on')}
 function levelDone(){
  const L=G.lv;if(!G.prac)G.score+=G.lives*25;const rank=record();
  G.st='win';G.fw=5;G.objs=G.objs.filter(o=>o.t==='ring');G.gates=[];G.genX=1e12;endHud();sfx('level');
@@ -816,7 +815,7 @@ $('#tomenu').onclick=toMenu;$('#bclose').onclick=()=>listaOd==='menu'?toMenu():s
 const board=L=>{clearTimeout(winTimer);renderBoard(L);otvoriListu()};
 $('#tb').onclick=()=>board(S.level);$('#wtb').onclick=$('#otb').onclick=()=>board(G.lv);
 const active=()=>G&&G.st!=='over'&&G.st!=='win';
-function pause(on,sam){if(!active()||G.paused===on)return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';inp.down=false;if(on)hush();show(on?'pause':'')}
+function pause(on,sam){if(!active()||G.paused===on)return;G.paused=on;G.idle=0;$('#pause h2').textContent=sam?'Još si tu?':'Pauza';inp.down=false;show(on?'pause':'')}
 $('#pz').onclick=()=>pause(true);$('#res').onclick=()=>pause(false);
 $('#quit').onclick=()=>{G.paused=false;gameOver()};
 addEventListener('blur',()=>pause(true));
@@ -825,16 +824,6 @@ const ICO={on:'<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="
 function setMute(){$('#mute').innerHTML=muted?ICO.off:ICO.on;$('#mute').setAttribute('aria-label',muted?'Uključi zvuk':'Isključi zvuk')}
 $('#mute').onclick=()=>{muted=!muted;store.set('hr.mute',muted);setMute();$('#mute').blur()};setMute();
 
-/* glas: čita zadatak (glas uređaja, bosanski/hrvatski/srpski ako postoji) */
-const TTS=window.speechSynthesis;
-function hush(){if(TTS)TTS.cancel()}
-function voice(){const v=TTS.getVoices();return v.find(q=>/^bs/i.test(q.lang))||v.find(q=>/^hr/i.test(q.lang))||v.find(q=>/^sr.*latn/i.test(q.lang))||v.find(q=>/^sr/i.test(q.lang))||null}
-if(TTS)TTS.getVoices();else $('#say').style.display='none';
-const WORD={'+':'plus',[M]:'minus',[X]:'puta',':':'podijeljeno sa'};
-$('#say').onclick=()=>{
- $('#say').blur();const g=G&&curGate();if(!g||!g.p||!G.showQ||!TTS)return;hush();
- const u=new SpeechSynthesisUtterance(`${g.p.a} ${WORD[g.p.op]} ${g.p.b}. Koliko je to?`),v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='hr-HR';u.rate=.85;TTS.speak(u);
-};
 
 /* ================= komande ================= */
 for(const t of['pointerdown','keydown'])addEventListener(t,()=>{if(G)G.dirnuo=true},true);
