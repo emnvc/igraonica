@@ -423,7 +423,7 @@ function correct(p){
     if(!G.prac&&G.streak%10===0&&G.lives<5){G.lives++;float(W/2,H*.53,'+1 život','#ff2fd2',34)}}
   if(G.level===1&&G.inLevel===10){setTimeout(()=>{banner('Do 20!');snd('up')},350)}
   else if(G.inLevel<GOAL&&speedStep(G.level,G.inLevel)>speedStep(G.level,G.inLevel-1)){setTimeout(()=>{banner('Brže!');snd('up')},350)}
-  if(G.inLevel>=GOAL){G.wave=1e9;setTimeout(levelDone,700)}
+  if(G.inLevel>=GOAL){G.wave=1e9;setTimeout(krajNivoa,700)}
   hud();
 }
 function wrong(p){
@@ -591,6 +591,8 @@ function record(){
 }
 function endHud(){$('#hud').classList.remove('on');$('#streak').style.display='none';hint(0);$('#fix').style.display='none'}
 const bod=n=>{const d=n%10,h=n%100;return d===1&&h!==11?'bod':d>=2&&d<=4&&(h<12||h>14)?'boda':'bodova'};
+/* na pauzi čeka dok dijete ne nastavi */
+function krajNivoa(){if(G.mode==='play'&&G.inLevel>=GOAL){if(G.paused)setTimeout(krajNivoa,300);else levelDone()}}
 function levelDone(){
   if(G.mode!=='play')return;
   const L=G.level,bonus=G.prac?0:G.lives*25;G.score+=bonus;

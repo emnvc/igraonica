@@ -424,11 +424,18 @@ function lock(){
  G.mode='resolve';G.wait=60;
 }
 /* ---------- računanje polja ---------- */
+/* Spušteni blok nestaje samo s brojem koji je pitanje tražilo (kod „5 − ? = 2“ to je 3, a ne 7).
+   Odbijeni dodir se pamti u G.ne, da se isti par kasnije ne ukloni sam od sebe. */
+const spoj=(a,b)=>[a,b].sort((x,y)=>x-y).join('-');
+function smije(a,b,prefer){
+ if(!ok(G.pc[a].n,G.pc[b].n)||G.ne.has(spoj(a,b)))return false;
+ if(prefer&&(a===prefer||b===prefer)&&G.pc[a===prefer?b:a].n!==G.lastCur.p){G.ne.add(spoj(a,b));return false}
+ return true}
 function findPairs(prefer){
  const m=cellsById(),used=new Set(),out=[],ids=Object.keys(m).map(Number);
  if(prefer&&m[prefer]){ids.splice(ids.indexOf(prefer),1);ids.unshift(prefer)}
  for(const id of ids){if(used.has(id))continue;const cnt={};
-  for(const[x,y]of m[id])for(const dy of[1,-1]){const o=G.grid[y+dy]&&G.grid[y+dy][x];if(o&&o!==id&&!used.has(o)&&ok(G.pc[id].n,G.pc[o].n))cnt[o]=(cnt[o]||0)+1}
+  for(const[x,y]of m[id])for(const dy of[1,-1]){const o=G.grid[y+dy]&&G.grid[y+dy][x];if(o&&o!==id&&!used.has(o)&&smije(id,o,prefer))cnt[o]=(cnt[o]||0)+1}
   // jedan leži na drugom preko bar 2 kockice (1 ako je neki dio širok samo 1 stupac)
   const best=Object.keys(cnt).map(Number).filter(o=>cnt[o]>=Math.min(2,width(m[id]),width(m[o]))).sort((a,b)=>cnt[b]-cnt[a])[0];
   if(best){used.add(id);used.add(best);out.push([id,best])}
@@ -468,11 +475,12 @@ function resolve(){
 function miss(id,m){
  const L=G.lastCur,cnt={};
  for(const[x,y]of m[id]){const o=y+1<RH&&G.grid[y+1][x];if(o&&o!==id)cnt[o]=(cnt[o]||0)+1}
- const under=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),near=under.find(o=>ok(L.n,G.pc[o].n))||
-  m[id].flatMap(([x,y])=>[G.grid[y][x-1],G.grid[y][x+1]]).find(o=>o&&o!==id&&ok(L.n,G.pc[o].n));
- G.streak=0;G.mode='hold';G.held=0;G.hl=L.n;G.hlSkip=id;
+ const under=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),near=under.find(o=>G.pc[o].n===L.p)||
+  m[id].flatMap(([x,y])=>[G.grid[y][x-1],G.grid[y][x+1]]).find(o=>o&&o!==id&&G.pc[o].n===L.p),obrnut=under.find(o=>ok(L.n,G.pc[o].n));
+ G.streak=0;G.mode='hold';G.held=0;G.hl=L.p;G.hlSkip=id;
  if(near){prob(eq(L.n,G.pc[near].n),'ok');hint(`Skoro! Spusti ravno na broj ${G.pc[near].n}.`);G.wait=2400;snd('tick');return}
  G.wrong++;snd('bad');G.wait=2600;
+ if(obrnut&&!G.tg.op.includes('+')){prob(question(L.n,L.p),'no');hint((L.p<L.n?`Od ${L.n} oduzimaš: &nbsp;`:`Oduzimaš ${L.n}: &nbsp;`)+eq(L.n,L.p));return}
  if(under.length){prob(eq(L.n,G.pc[under[0]].n),'no');hint(`Treba ${G.tg.T}: &nbsp;${eq(L.n,L.p)}`)}
  else{prob(eq(L.n,L.p),'ok');hint(`Spusti ga na broj ${L.p}.`)}
 }
@@ -548,7 +556,7 @@ function draw(now){
  const m=cellsById(),off=id=>-(G.pc[id].drop||0)*s;
  for(const id in m)for(const[x,y]of m[id])cell(c,x*s,y*s+off(id),s,G.pc[id].col);
  for(const id in m){pieceOutline(c,m[id],0,off(id),s,'#2E3A6B',2.5);
-  if(G.hl!=null&&+id!==G.hlSkip&&ok(G.hl,G.pc[id].n)){c.globalAlpha=RM?1:.6+.4*Math.sin(now/140);pieceOutline(c,m[id],0,off(id),s,'#ffffff',7);pieceOutline(c,m[id],0,off(id),s,'#C81E5E',3);c.globalAlpha=1}}
+  if(G.hl!=null&&+id!==G.hlSkip&&G.pc[id].n===G.hl){c.globalAlpha=RM?1:.6+.4*Math.sin(now/140);pieceOutline(c,m[id],0,off(id),s,'#ffffff',7);pieceOutline(c,m[id],0,off(id),s,'#C81E5E',3);c.globalAlpha=1}}
  for(const id in m){const an=anchor(m[id]);numAt(c,G.pc[id].n,(an[0]+.5)*s,(an[1]+.5)*s+off(id),s,wideAt(m[id],an))}
  if(G.cur&&G.mode==='play'){
   const gy=ghostY();
@@ -574,7 +582,7 @@ function update(dt){
   if(!G.prac){G.idle=(G.idle||0)+dt/1000;if(G.idle>IDLE){pause(true,1);return}}
   G.cur.t+=dt;G.acc+=dt;
   if(!G.cur.hint&&G.cur.t>=(G.prac?5000:interval()*4)){G.cur.hint=true;hint(hintHTML(G.cur.n,G.cur.p))}
-  if(G.prac&&G.cur.t>=10000)G.hl=G.cur.n;
+  if(G.prac&&G.cur.t>=10000){G.hl=G.cur.p;G.hlSkip=0}
   const iv=G.soft?55:G.prac?1e9:interval();if(G.prac&&!G.soft)G.acc=0;
   while(G.acc>=iv&&G.cur&&G.mode==='play'){G.acc-=iv;stepDown()}
  }else if(REST.includes(G.mode)){
@@ -624,7 +632,7 @@ $('#rgo').onclick=()=>{const L=rotWait||S.level;rotWait=0;startLevel(L)};
 function rotCheck(){if(rotWait&&upright()&&$('#rot').classList.contains('on')){const L=rotWait;rotWait=0;setTimeout(()=>startLevel(L),250)}}
 function startLevel(L){
  clearTimeout(winTimer);snd('tick');S.level=L;save();lastId=null;
- G={mode:'gap',wait:1500,level:L,prac:S.prac,sp:1,part:0,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,grid:newGrid(),pc:{},cur:null,tg:null,acc:0,parts:[],floats:[],flash:[],chain:0,soft:false,paused:false,shake:0,hl:null,fw:0};
+ G={mode:'gap',wait:1500,level:L,prac:S.prac,sp:1,part:0,score:0,lives:3,streak:0,best:0,correct:0,wrong:0,inLevel:0,grid:newGrid(),pc:{},cur:null,tg:null,acc:0,parts:[],floats:[],flash:[],chain:0,soft:false,paused:false,shake:0,hl:null,fw:0,ne:new Set()};
  setPart(0);addSeeds();document.body.classList.add('play');show('');hud();prob(bigTarget());hint('');layout();banner(bigTarget());last=performance.now();
 }
 function record(){
