@@ -31,7 +31,7 @@ header{position:relative;z-index:5;display:flex;justify-content:flex-end;padding
 #globe:active{transform:scale(.92)}
 #menu{position:absolute;right:0;top:72px;background:#fff;border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:4px;width:190px;
  transform-origin:top right;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s}
-#menu[hidden]{display:flex;opacity:0;transform:scale(.6);pointer-events:none}
+#menu[hidden]{display:flex;visibility:hidden;transition:transform .25s,opacity .15s,visibility 0s .15s;opacity:0;transform:scale(.6);pointer-events:none}
 #menu button{font:800 17px Nunito,sans-serif;color:var(--ink);text-align:left;background:none;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;min-height:50px}
 #menu button:hover{background:#F1F3F6}
 #menu button[aria-checked=true]{background:#E6EBF1}
@@ -304,7 +304,7 @@ let W=0,H=0;function size(){W=document.documentElement.clientWidth;H=Math.max(do
 size();addEventListener('resize',size);new ResizeObserver(size).observe(document.body);
 let px=-9999,py=-9999;
 addEventListener('pointermove',e=>{px=e.pageX;py=e.pageY},{passive:true});
-addEventListener('pointerdown',e=>{px=e.pageX;py=e.pageY;
+addEventListener('pointerdown',e=>{if(reduce)return;px=e.pageX;py=e.pageY;
  B.forEach(b=>{const hx=b.x*W,hy=b.y*H,dx=hx+b.ox-px,dy=hy+b.oy-py,d=Math.hypot(dx,dy)||1;if(d<260){const k=(1-d/260)*28;b.vx+=dx/d*k;b.vy+=dy/d*k}})},{passive:true});
 addEventListener('pointerleave',()=>{px=py=-9999});
 document.addEventListener('pointerout',e=>{if(!e.relatedTarget&&e.pointerType==='mouse'){px=py=-9999}});
@@ -317,7 +317,9 @@ function tick(now){const t=(now-t0)/1000;
   const bob=reduce?0:Math.sin(t*1.3+b.ph)*6,sp=Math.min(Math.hypot(b.vx,b.vy)/30,.25),
    ang=Math.atan2(b.vy,b.vx)*180/Math.PI;
   b.el.style.transform='translate('+(hx+b.ox).toFixed(1)+'px,'+(hy+b.oy+bob).toFixed(1)+'px) rotate('+(b.r+b.vx*1.2).toFixed(1)+'deg) rotate('+ang.toFixed(0)+'deg) scale('+(1+sp)+','+(1-sp*.7)+') rotate('+(-ang).toFixed(0)+'deg)'});
- requestAnimationFrame(tick)}
+ if(!reduce)requestAnimationFrame(tick)}
+/* uz smanjeno kretanje ukrasi stoje; raspored se računa samo kad se promijeni veličina stranice */
+if(reduce)new ResizeObserver(()=>{size();tick(t0)}).observe(document.body);
 requestAnimationFrame(tick);
 }
 </script>

@@ -160,7 +160,7 @@ html,body{touch-action:manipulation}button,input,a,label{touch-action:manipulati
     <p class="err" id="err"></p>
     <div class="lv" id="lv" role="group" aria-label="Izaberi nivo"></div>
     <div class="togs">
-    <label class="tog"><input type="checkbox" id="prac"><i></i><span>Vježba<small>Bez života i bez rang liste, greške se ne broje</small></span></label>
+    <label class="tog"><input type="checkbox" id="prac"><i></i><span>Vježba<small>Bez života i bez rang liste. Na kraju vidiš tačnost</small></span></label>
     <label class="tog"><input type="checkbox" id="auto"><i></i><span>Sam pređi na sljedeći nivo<small>Isključeno: poslije nivoa biraš šta dalje</small></span></label>
     </div>
     <div class="row3"><button class="big" id="go">Kreni</button><button class="sec" id="tb">Rang liste</button><a class="sec home" href="../" target="_top">Napusti igru</a></div>
@@ -600,7 +600,7 @@ function levelDone(){
   G.mode='win';G.fw=4;G.planets=[];endHud();snd('win');
   for(let i=0;i<3;i++)setTimeout(()=>burst(W*(.2+i*.3),H*.3,60,null,460),i*250);
   $('#wt').textContent=`Bravo, ${S.name}!`;
-  $('#wl').textContent=L<3?`Nivo ${L} je savladan!`:'Svi nivoi su savladani!';
+  $('#wl').textContent=L<3?`Nivo ${L} je savladan!`:'Treći nivo je savladan!';
   $('#wm').textContent=G.prac?`${GOAL} tačnih odgovora · vježba`:`${GOAL} tačnih odgovora · ${G.score} ${bod(G.score)}`+(rank?` · ${rank}. mjesto na listi`:'');
   const nx=$('#wnext'),ag=$('#wagain');
   if(L<3){nx.textContent=`Igraj nivo ${L+1}`;nx.onclick=()=>begin(L+1)}else{nx.textContent='Promijeni nivo';nx.onclick=toMenu}
@@ -672,5 +672,6 @@ G.ship.x=W/2;G.ship.y=H*.8;
 (document.fonts?document.fonts.load('700 40px Fredoka').catch(()=>{}):Promise.resolve()).finally(()=>{spr={};requestAnimationFrame(t=>{last=t;frame(t)})});
 }
 </script>
+<script src="../upute.js" data-igra="galaxy"></script>
 </body>
 </html>
