@@ -711,7 +711,7 @@ function levelDone(){
   G.mode='win';G.fw=4;G.planets=[];G.prob=null;endHud();snd('up');
   for(let i=0;i<3;i++)setTimeout(()=>burst(W*(.2+i*.3),H*.3,60,null,460),i*250);
   $('#wt').textContent=`Bravo, ${S.name}!`;
-  $('#wl').textContent=L<3?`Nivo ${L} je savladan!`:'Svi nivoi su savladani!';
+  $('#wl').textContent=L<3?`Nivo ${L} je savladan!`:'Treći nivo je savladan!';
   $('#wm').textContent=G.prac?`${GOAL} tačnih odgovora · vježba`:`${GOAL} tačnih odgovora · ${G.score} ${bod(G.score)}`+(rank?` · ${rank}. mjesto na listi`:'');
   const nx=$('#wnext'),ag=$('#wagain');
   if(L<3){nx.textContent=`Igraj nivo ${L+1}`;nx.onclick=()=>begin(L+1)}else{nx.textContent='Promijeni nivo';nx.onclick=toMenu}
@@ -785,5 +785,6 @@ Promise.all([...loads,fonts]).finally(()=>{ready=true;resize();requestAnimationF
 
 }
 </script>
+<script src="../upute.js" data-igra="podmornica"></script>
 </body>
 </html>
